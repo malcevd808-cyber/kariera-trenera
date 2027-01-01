@@ -1,0 +1,309 @@
+/* ---------- вид 5.3: графит, один акцент, узкий шрифт. Подключён последним ---------- */
+:root {
+  --ln: rgb(var(--i3) / 0.11);
+}
+/* счётчики и отметки цвета клуба, а не кислотные */
+.u-bd1,
+.u-tb sup {
+  background: var(--k, rgb(var(--p3))) !important;
+  color: rgb(var(--d3)) !important;
+}
+.u-hnt {
+  border-left: 3px solid var(--k);
+}
+/* разделы: слева главное, справа список с тонкими линиями вместо шести одинаковых плиток */
+.u-tcs:not(.g2) {
+  gap: 0 !important;
+}
+.u-tcs:not(.g2) .u-tc {
+  position: relative;
+  border-radius: 0;
+  background: none;
+  border-top: 1px solid var(--ln);
+}
+.u-tcs:not(.g2) .u-tc:first-child {
+  border-top: 0;
+}
+.u-tcs:not(.g2) .u-tc:active {
+  background: rgb(var(--i3) / 0.07);
+}
+.u-tc:after {
+  bottom: auto;
+  top: 50%;
+  margin-top: -0.25rem;
+  border-color: rgb(var(--i3) / 0.5);
+}
+.tb .u-tcs:not(.g2) .u-tc {
+  padding: 0 2rem 0 0.6rem;
+}
+.u-tc > span .wd,
+.tb .u-tc > span .wd {
+  font-size: 1.12rem;
+}
+.tb .u-tc > span .wd {
+  font-size: 1.36rem;
+}
+.u-tc.z .u-tv {
+  opacity: 0.28;
+}
+.u-tcs.g2 .u-tc {
+  background: rgb(var(--i3) / 0.045);
+}
+/* крупная карточка раздела */
+.u-hc,
+.u-bf {
+  border-radius: 0.5rem;
+}
+.c5a,
+.zd-r,
+.gv-a,
+.gv-b,
+.c5j button {
+  border-radius: 0.45rem;
+}
+.zd-r,
+.gv-b,
+.c5j button {
+  background: rgb(var(--i3) / 0.06);
+}
+.c5j .hot,
+.c5j button.hot {
+  background: rgb(var(--i3) / 0.06);
+  box-shadow: inset 3px 0 var(--k);
+  border-color: transparent;
+}
+.tic.hot,
+.c5j .tic.hot {
+  background: var(--k) !important;
+  color: rgb(var(--d3)) !important;
+}
+.c5w.td {
+  background: var(--k);
+  color: rgb(var(--d3));
+}
+.c5a:before {
+  background: var(--k);
+  filter: none;
+}
+.c5a {
+  background:
+    linear-gradient(95deg, rgb(var(--d3) / 0.96) 26%, rgb(var(--d3) / 0.7) 60%, rgb(var(--d3) / 0.3)),
+    var(--p) 70% 40% / cover,
+    rgb(var(--d3)) !important;
+}
+/* полосы: акцент на своём показателе */
+.u-br i u,
+.u-br i {
+  border-radius: 0;
+}
+.u-br i u {
+  background: var(--k, rgb(var(--i3)));
+}
+/* кнопки */
+.u-bt.pri,
+.u-ft button.pri {
+  background: rgb(var(--p3));
+  color: rgb(var(--d3));
+}
+.u-bk {
+  border-radius: 0.45rem !important;
+  background: rgb(var(--i3) / 0.1);
+}
+.u-ft button {
+  border-color: transparent;
+  background: rgb(var(--i3) / 0.09);
+}
+.u-hl {
+  background: rgb(var(--i3) / 0.1) !important;
+  border: 0 !important;
+  border-radius: 0.35rem;
+  box-shadow: inset 3px 0 var(--k) !important;
+}
+.u-hl:before,
+.u-hl:after {
+  display: none;
+}
+/* ---------- фото с матчей ---------- */
+.nw-i.ph img {
+  filter: none !important;
+  object-position: 50% 45%;
+}
+.ph-b {
+  position: absolute;
+  inset: 0 48% 0 0;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, #000 72%, transparent);
+  mask: linear-gradient(90deg, #000 72%, transparent);
+}
+.ph-b img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+.ph-b:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, var(--c), transparent 24%), linear-gradient(0deg, var(--c) 6%, transparent 46%);
+}
+.u-pst.fo #uHl {
+  display: none;
+}
+.ph-n {
+  margin-bottom: 0.5rem;
+  color: rgb(var(--i3) / 0.72);
+  font-size: 0.8rem;
+}
+.mz-k.ph {
+  left: auto;
+  right: 1.4rem;
+  top: 4.2rem;
+  bottom: 1.2rem;
+  width: min(60rem, calc(100% - 2.8rem));
+  max-width: none;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+}
+.ph-g {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.8rem;
+  align-content: start;
+  margin-top: 0.7rem;
+}
+.ph-g figure {
+  margin: 0;
+}
+.ph-g img {
+  width: 100%;
+  aspect-ratio: 16/10;
+  object-fit: cover;
+  display: block;
+  border-radius: 0.3rem;
+}
+.ph-g figcaption {
+  display: grid;
+  padding-top: 0.3rem;
+  line-height: 1.3;
+}
+.ph-g small {
+  color: rgb(var(--i3) / 0.72);
+}
+.nw-i.ph i,
+.nw-i.ph:after {
+  display: none;
+}
+
+/* ---------- темы ---------- */
+html[data-fo='w'] {
+  --wd: 'Flex Old', 'Golos Text', sans-serif;
+}
+html[data-fo='w'] .u-tc > span .wd {
+  font-size: 0.98rem;
+}
+html[data-th='kl'] .u-bg svg {
+  display: block;
+  opacity: 0.35;
+}
+html[data-th='kl'] .u-bg:before {
+  opacity: 0.22;
+}
+html[data-th='kl'] .u-bg:after {
+  background: radial-gradient(70% 88% at 78% 30%, var(--a), transparent);
+}
+html[data-th='ch'] .u-bg:before {
+  opacity: 0.16;
+}
+.th-g {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.1rem 1rem;
+}
+.th-c {
+  display: grid;
+  text-align: left;
+  line-height: 1.3;
+}
+.th-c svg {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  border-radius: 0.4rem;
+  box-shadow: 0 0 0 1px rgb(var(--i3) / 0.16);
+}
+.th-c.on svg {
+  box-shadow: 0 0 0 3px rgb(var(--p3));
+}
+.th-c small,
+.th-f small {
+  color: rgb(var(--i3) / 0.74);
+}
+.th-f {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.6rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--ln);
+}
+.th-f > span {
+  display: grid;
+  line-height: 1.3;
+}
+/* ---------- цвет 3D-сцен: глубже тени, без молочной дымки ---------- */
+.p3-cv {
+  filter: contrast(1.12) saturate(1.05) brightness(0.97);
+}
+.pr3 canvas {
+  filter: contrast(1.07) saturate(1.04);
+}
+.pr3:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(75% 85% at 50% 46%, transparent 55%, rgb(var(--d3) / 0.42));
+}
+/* текст загрузки лежит на тёмном: снимок под ним почти не виден */
+.ld-v {
+  background:
+    linear-gradient(90deg, var(--b) 26%, rgb(var(--d3) / 0) 78%),
+    linear-gradient(0deg, rgb(var(--d3) / 0.7), transparent 60%);
+}
+/* карточка новости со снимком гола: игрок виден целиком, счёт стоит внизу слева */
+.u-cp:has(.nw-i.ph) .fd-sc,
+.tb .c5 .u-cp:has(.nw-i.ph) .fd-sc {
+  inset: auto auto 0.5rem 0.6rem;
+  height: auto;
+  gap: 0.4rem;
+}
+.u-cp:has(.nw-i.ph) .fd-sc .bdg,
+.tb .c5 .u-cp:has(.nw-i.ph) .fd-sc .bdg {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+.u-cp:has(.nw-i.ph) .fd-sc b,
+.tb .u-cp:has(.nw-i.ph) .fd-sc b {
+  font-size: 1.4rem;
+}
+.u-cp:has(.nw-i.ph) .u-cb {
+  display: none;
+}
+.tb .c5 .u-cp:has(.nw-i.ph) .fd-sc {
+  bottom: 40%;
+}
+/* на планшете все темы стоят в одну строку, под ними остальные настройки вида */
+.tb .th-g {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.9rem;
+}
+.tb .th-c small {
+  display: none;
+}

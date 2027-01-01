@@ -1,0 +1,1705 @@
+/* ---------- вид «Цвет»: у каждого раздела свой цвет и своя 3D-фигура, стеклянные карточки, крупные цифры, мало слов.
+   --d3 тёмный тон раздела, --m3 средний, --l3 светлый: их ставит cvet.js ---------- */
+@font-face {
+  font-family: 'Cvet';
+  font-weight: 200 900;
+  src: url(fonts/u-l.woff2) format('woff2');
+  size-adjust: 78%;
+  ascent-override: 100%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2212, U+2713;
+}
+@font-face {
+  font-family: 'Cvet';
+  font-weight: 200 900;
+  src: url(fonts/u-e.woff2) format('woff2');
+  size-adjust: 78%;
+  ascent-override: 100%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+  unicode-range: U+0100-02FF, U+1E00-1EFF;
+}
+@font-face {
+  font-family: 'Cvet';
+  font-weight: 200 900;
+  src: url(fonts/u-c.woff2) format('woff2');
+  size-adjust: 78%;
+  ascent-override: 100%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+  unicode-range: U+0400-045F, U+0490-0491, U+2116;
+}
+#cvb {
+  display: none;
+}
+html.cv {
+  --m3: 207 23 35;
+  --l3: 255 90 60;
+  --p3: 255 255 255;
+  --rd3: 255 214 196;
+  --gn3: 178 255 208;
+  --yl3: 255 232 128;
+  --wd: 'Cvet', 'Golos Text', sans-serif;
+  --gl: rgb(var(--d3) / 0.42);
+  --ed: rgb(255 255 255 / 0.16);
+  --good: rgb(var(--gn3));
+}
+html.cv #stage {
+  background: rgb(var(--m3));
+}
+html.cv #cvb {
+  position: fixed;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background: linear-gradient(120deg, rgb(var(--d3)), rgb(var(--m3)) 60%);
+}
+#cvb i {
+  position: absolute;
+  inset: 0;
+  background-position: 100% 50%;
+  background-size: cover;
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 0.42s linear,
+    transform 1.1s cubic-bezier(0.16, 0.8, 0.3, 1);
+}
+#cvb .on {
+  opacity: 1;
+  transform: none;
+}
+#cvb:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(var(--d3) / 0.72), rgb(var(--d3) / 0.3) 46%, rgb(var(--d3) / 0) 70%),
+    linear-gradient(0deg, rgb(var(--d3) / 0.5), rgb(var(--d3) / 0) 36%);
+}
+html[data-hub='1'] #cvb:after {
+  background:
+    linear-gradient(90deg, rgb(var(--d3) / 0.5), rgb(var(--d3) / 0) 56%),
+    linear-gradient(0deg, rgb(var(--d3) / 0.5), rgb(var(--d3) / 0) 40%);
+}
+html.cv .ux:not(.u-ful):not(.dc):not(.int) > .u-bg {
+  display: none;
+}
+html.cv .wd {
+  text-transform: none;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+html.cv .ux {
+  --m: rgb(255 255 255 / 0.74);
+  --ln: rgb(255 255 255 / 0.12);
+}
+/* ---------- капсула разделов ---------- */
+html.cv .kr {
+  background: none;
+  border: 0;
+  pointer-events: none;
+}
+html.cv .kr > * {
+  pointer-events: auto;
+}
+html.cv .kr-l {
+  background: rgb(var(--d3) / 0.5);
+  box-shadow: inset 0 0 0 1px var(--ed);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+html.cv .kr-l button {
+  color: #fff;
+  opacity: 0.78;
+}
+html.cv .kr-l span {
+  display: none;
+}
+html.cv .kr-l .on {
+  opacity: 1;
+  background: rgb(255 255 255 / 0.2);
+  box-shadow: none;
+}
+html.cv .kr-g {
+  background: #fff;
+  color: rgb(var(--d3));
+  font-family: var(--wd);
+  font-weight: 600;
+}
+html.cv .kr .kr-g:active {
+  transform: scale(0.96);
+}
+html.cv .kr .u-bd1 {
+  background: #fff !important;
+  color: rgb(var(--d3)) !important;
+}
+html.cv.rb .kr {
+  bottom: 0.95rem;
+  height: 3.5rem;
+  padding: 0 1.9rem;
+  justify-content: space-between;
+  align-items: center;
+}
+html.cv.rb .kr-l {
+  flex: none;
+  gap: 0.15rem;
+  height: 3.5rem;
+  padding: 0.4rem;
+  border-radius: 1.75rem;
+}
+html.cv.rb .kr-l button {
+  flex: none;
+  width: 2.95rem;
+  height: 2.7rem;
+  border-radius: 1.35rem;
+  justify-content: center;
+  gap: 0.5rem;
+}
+html.cv.rb .kr-l svg {
+  width: 1.45rem;
+  height: 1.45rem;
+}
+html.cv.rb .kr-l .on {
+  width: auto;
+  padding: 0 1rem 0 0.8rem;
+}
+html.cv.rb .kr-l .on span {
+  display: inline;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+html.cv.rb .kr .u-bd1 {
+  right: 0.2rem;
+  top: -0.1rem;
+}
+html.cv.rb .kr-g {
+  width: auto;
+  height: 3.5rem;
+  padding: 0 1.6rem 0 1.15rem;
+  border-radius: 1.75rem;
+  gap: 0.4rem;
+  font-size: 1.22rem;
+}
+html.cv.rb .kr-g svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+html.cv.rb .kr-g.ma,
+html.cv .kr-g.ma {
+  background: #e8ff4a;
+  color: #1a2200;
+}
+html.cv.rb .kr ~ .ux {
+  bottom: 0;
+}
+/* ---------- верх ---------- */
+html.cv .kr-s {
+  background: none;
+  border: 0;
+}
+html.cv .kr-t button {
+  color: rgb(255 255 255 / 0.72);
+}
+html.cv .kr-t .on {
+  color: #fff;
+}
+html.cv .kr-t .on:after {
+  height: 0.22rem;
+  border-radius: 0.11rem;
+  background: #fff;
+}
+html.cv .kr-i {
+  color: #fff;
+}
+html.cv .kr-m b {
+  font: 600 1.12rem/1 var(--wd);
+}
+html.cv .kr-m small {
+  display: none;
+}
+html.cv.tb {
+  --st: 3.5rem;
+}
+html.cv.tb .kr-s {
+  padding: 0 1.9rem 0 1.1rem;
+}
+html.cv.tb .kr-t button {
+  padding: 0 0.85rem;
+  font-size: 0.94rem;
+}
+html.cv .u-bd1,
+html.cv .u-tb sup {
+  background: #fff !important;
+  color: rgb(var(--d3)) !important;
+}
+html.cv .u-hd h1 {
+  font: 600 1.55rem/1 var(--wd);
+}
+html.cv .u-dv {
+  display: none;
+}
+html.cv .u-hd .u-n {
+  display: none;
+}
+html.cv .u-bk {
+  width: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.18);
+}
+html.cv.tb .u-bk {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+}
+html.cv .u-bk > span {
+  display: none;
+}
+html.cv .u-tb button {
+  color: rgb(255 255 255 / 0.72);
+}
+html.cv .u-tb .on {
+  color: #fff;
+}
+html.cv .cv-s {
+  align-self: center;
+  margin: 0;
+}
+html.cv .cv-s button,
+html.cv .u-pi,
+html.cv .u-hd .u-fl {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 1.3rem;
+  background: rgb(255 255 255 / 0.17);
+  box-shadow: none;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+html.cv .cv-s svg {
+  width: 0.72rem;
+}
+.cv-o {
+  position: absolute;
+  right: 0.55rem;
+  top: 0.55rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #e8ff4a;
+}
+.cv-s .cv-o {
+  right: 0.1rem;
+  top: 0.05rem;
+}
+/* ---------- кнопки ---------- */
+html.cv .u-bt {
+  border-radius: 1.4rem;
+  background: rgb(255 255 255 / 0.18);
+  color: #fff;
+}
+html.cv .u-bt.w,
+html.cv .u-bt.pri,
+html.cv .u-ft button.pri {
+  background: #fff;
+  color: rgb(var(--d3));
+  font-weight: 700;
+}
+html.cv.tb .u-bt {
+  min-height: 2.7rem;
+  padding: 0 1.5rem;
+  font-size: 0.94rem;
+}
+html.cv .u-ft button {
+  border-radius: 1.3rem;
+  background: rgb(255 255 255 / 0.18);
+  box-shadow: none;
+  font-weight: 600;
+}
+html.cv.tb .u-ft button {
+  min-height: 2.5rem;
+  padding: 0 1.3rem;
+  font-size: 0.86rem;
+}
+html.cv .u-sg {
+  padding: 0.18rem;
+  border-radius: 1.35rem;
+  background: rgb(var(--d3) / 0.42);
+}
+html.cv .u-sg button {
+  border-radius: 1.2rem;
+  color: rgb(255 255 255 / 0.8);
+}
+html.cv.tb .u-sg button {
+  min-height: 2.1rem;
+  font-size: 0.8rem;
+}
+html.cv .u-sg .on {
+  background: #fff;
+  color: rgb(var(--d3));
+}
+/* ---------- первая страница раздела ---------- */
+.cv-h {
+  position: absolute;
+  inset: 0;
+}
+.cv-m {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 62%;
+}
+.cv-k {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.86);
+}
+.cv-k .cpic {
+  width: 1.9rem;
+  height: 1.9rem;
+  object-fit: contain;
+}
+.cv-c {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.85rem;
+  white-space: nowrap;
+}
+.cv-c .bdg {
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+}
+.cv-c .wd {
+  line-height: 1.15;
+}
+.cv-w {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 1.15rem 0 1.05rem;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+.cv-w .wd {
+  font-size: 2.9rem;
+  line-height: 1;
+}
+.cv-w em {
+  margin-left: 0.4rem;
+  padding: 0.32rem 0.85rem;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.18);
+  font-style: normal;
+  font-weight: 600;
+  font-size: 0.84rem;
+}
+.cv-w.big .wd {
+  font-size: 6.6rem;
+  letter-spacing: -0.04em;
+}
+.cv-w.big span {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.cv-d {
+  display: block;
+  margin: 0.8rem 0 1.5rem;
+  font-size: 3.6rem;
+  line-height: 1.12;
+}
+.cv-m .u-bs {
+  gap: 0.6rem;
+}
+html.cv .cv-o1 {
+  width: 2.7rem;
+  padding: 0 !important;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.cv-o1 svg {
+  width: 1.3rem;
+}
+/* плитки: цифра и одно слово */
+.cv-g {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 0.8rem;
+}
+.cv-t {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 6.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0.9rem 1.1rem 0.8rem;
+  border-radius: 1.4rem;
+  background: rgb(var(--d3) / 0.36);
+  box-shadow: inset 0 0 0 1px var(--ed);
+  text-align: left;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.cv-t:active {
+  background: rgb(255 255 255 / 0.2);
+}
+.cv-t > span:last-of-type {
+  margin-top: auto;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.88);
+}
+.cv-t > .wd {
+  line-height: 1.2;
+}
+.cv-t.cv-2 {
+  flex-grow: 1.9;
+}
+.cv-t .cv-r {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: -0.2rem 0 0 -0.2rem;
+}
+.cv-r {
+  position: relative;
+  display: grid;
+  place-items: center;
+  font: 600 1.15rem/1 var(--wd);
+}
+.cv-r svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.cv-r circle {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.2);
+  stroke-width: 6;
+}
+.cv-r circle + circle {
+  stroke: #fff;
+  stroke-linecap: round;
+}
+.cv-n {
+  display: flex;
+  gap: 1.1rem;
+}
+.cv-n i {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  font-style: normal;
+}
+.cv-n .bdg {
+  width: 2.3rem;
+  height: 2.3rem;
+}
+.cv-n small {
+  font-size: 0.76rem;
+  color: rgb(255 255 255 / 0.8);
+}
+.cv-t .u-cq {
+  position: absolute;
+  right: 0.7rem;
+  top: 0.7rem;
+  width: 3.6rem;
+  height: 4rem;
+}
+.cv-t .u-cq * {
+  max-width: 100%;
+  max-height: 100%;
+}
+.cv-f {
+  display: flex;
+  gap: 0.1rem;
+}
+.cv-f img {
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: contain;
+}
+.cv-t > svg {
+  width: 2rem;
+  height: 2rem;
+}
+.cv-l {
+  display: block;
+  width: 21rem;
+  padding: 0.4rem;
+  border-radius: 1.3rem;
+  background: var(--gl);
+  box-shadow: inset 0 0 0 1px var(--ed);
+  text-align: left;
+}
+.cv-l > span {
+  display: grid;
+  grid-template-columns: 1.6rem 1.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  height: 2.05rem;
+  padding: 0 0.9rem;
+  border-radius: 0.9rem;
+}
+.cv-l .me {
+  background: #fff;
+  color: rgb(var(--d3));
+  font-weight: 700;
+}
+.cv-l i {
+  font-style: normal;
+  opacity: 0.8;
+}
+.cv-l .bdg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.cv-b {
+  display: grid;
+  gap: 0.9rem;
+  width: 19rem;
+}
+/* ---------- списки ---------- */
+html.cv .u-ls {
+  margin-left: 0;
+  padding: 0.35rem 0.3rem 0.3rem;
+  border-radius: 1.4rem;
+  background: var(--gl);
+  box-shadow: inset 0 0 0 1px var(--ed);
+}
+html.cv .u-rh:after {
+  background: rgb(255 255 255 / 0.2);
+}
+html.cv .u-hl {
+  background: rgb(255 255 255 / 0.2) !important;
+  border-radius: 1rem;
+  box-shadow: none !important;
+}
+html.cv .u-rh .sr.c,
+html.cv .u-rw .sr.c {
+  background: none;
+}
+html.cv .u-sl {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 2.4rem), rgba(0, 0, 0, 0.12));
+}
+html.cv .u-sd {
+  padding: 1rem 1.15rem 1.1rem;
+  border-radius: 1.4rem;
+  background: rgb(var(--d3) / 0.46);
+  box-shadow: inset 0 0 0 1px var(--ed);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+html.cv .u-sd:empty {
+  display: none;
+}
+html.cv .u-hr {
+  -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 97%);
+  mask-image: linear-gradient(180deg, #000 74%, transparent 97%);
+}
+html.cv .u-dm:before {
+  display: none;
+}
+html.cv .u-dm .cv-r {
+  width: 100%;
+  height: 100%;
+  font-size: 1.25em;
+}
+html.cv .u-dm em {
+  bottom: 17%;
+}
+html.cv .u-br i {
+  height: 0.3rem;
+  border-radius: 0.15rem;
+  background: rgb(255 255 255 / 0.2);
+}
+html.cv .u-br i u {
+  border-radius: 0.15rem;
+  background: #fff;
+}
+/* ---------- окна ---------- */
+html.cv .modal > div {
+  border-radius: 1.5rem;
+  background: linear-gradient(160deg, rgb(var(--m3)), rgb(var(--d3)));
+  box-shadow:
+    inset 0 0 0 1px var(--ed),
+    0 1.2rem 3.4rem rgb(0 0 0 / 0.35);
+}
+html.cv .u-st h2 {
+  font: 600 1.3rem/1.2 var(--wd);
+}
+/* ---------- планшет: размеры ---------- */
+html.cv.tb .ux {
+  --rw: 2.85rem;
+  --fs: 0.86rem;
+  --sx: 1.9rem;
+}
+html.cv.rb .kr-p .u-hd {
+  top: 0.35rem;
+  height: 2.7rem;
+}
+html.cv.rb .kr-p .u-bd {
+  top: 3.55rem;
+}
+html.cv.rb .kr-n .u-bd {
+  top: 0.7rem;
+}
+html.cv.rb .kr ~ .ux .u-bd {
+  bottom: 5.3rem !important;
+}
+html.cv.rb .kr ~ .ux .u-ft {
+  left: auto;
+  right: 12.1rem;
+  bottom: 1.45rem;
+  gap: 0.45rem;
+}
+html.cv.rb .kr ~ .ux .u-ft button {
+  min-width: 0;
+  padding: 0 1.05rem;
+}
+/* в одной строке с «Дальше» главная только она */
+html.cv.rb .kr ~ .ux .u-ft button {
+  background: rgb(255 255 255 / 0.18);
+  color: #fff;
+}
+html.cv.tb .cv-p .u-bd {
+  top: 1.3rem;
+}
+html.cv.tb .cv-main .u-hr {
+  right: 4.3rem;
+  top: -2.6rem;
+  width: 25.5rem;
+  height: 25.5rem;
+}
+html.cv .c6e {
+  right: 0;
+  top: -0.3rem;
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+}
+html.cv .cv-main .u-bd {
+  display: block;
+  left: var(--sx);
+  right: var(--sx);
+}
+
+html.cv .u-hd {
+  pointer-events: none;
+}
+html.cv .u-hd > * {
+  pointer-events: auto;
+}
+/* ---------- карточка справа: цифры в строку, подписи под ними ---------- */
+html.cv .u-sd .u-dd {
+  min-height: 0;
+  margin-top: 0.85rem;
+}
+html.cv .u-sd .u-b3,
+html.cv .u-sd .u-b2,
+html.cv .u-cd1 .u-b3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem 1.2rem;
+}
+html.cv .u-sd .u-br,
+html.cv .u-cd1 .u-br {
+  grid-template-columns: 1fr;
+  row-gap: 0.28rem;
+}
+html.cv .u-sd .u-br b,
+html.cv .u-cd1 .u-br b {
+  order: -1;
+  font: 600 1.3rem/1.1 var(--wd);
+}
+html.cv .u-sd .u-br span,
+html.cv .u-cd1 .u-br span {
+  font-size: 0.8rem;
+}
+html.cv .u-sd .u-br i,
+html.cv .u-cd1 .u-br i {
+  grid-column: 1;
+}
+html.cv .u-sd .u-f3 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem 1rem;
+}
+html.cv .u-sd .u-f3 div {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0.15rem;
+  padding: 0;
+  border: 0;
+}
+html.cv .u-sd .u-f3 b {
+  font-size: 1.05rem;
+}
+html.cv .u-sd .u-f3 span {
+  font-size: 0.8rem;
+}
+html.cv.tb .u-sq > .u-hr {
+  right: -1.2rem;
+  top: -0.9rem;
+  width: 27rem;
+  height: 27rem;
+}
+html.cv.tb .u-sd {
+  margin: 0 0 0 1.3rem;
+}
+/* ---------- поиск: отбор в одной строке с выбором списка ---------- */
+html.cv .u-hd .u-pz {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  -webkit-mask: none;
+  mask: none;
+}
+html.cv .u-hd:has(.u-pz) .u-sp {
+  order: 1;
+}
+html.cv .u-hd:has(.u-pz) .u-qi {
+  order: 2;
+}
+html.cv .u-qi {
+  border-radius: 1.3rem;
+  background: rgb(var(--d3) / 0.42);
+}
+html.cv.tb .u-qi {
+  height: 2.5rem;
+  padding: 0 1rem;
+}
+html.cv .u-qi input::placeholder {
+  color: rgb(255 255 255 / 0.7);
+}
+/* ---------- тактика ---------- */
+html.cv .u-6 {
+  display: none;
+}
+html.cv .u-tx {
+  padding: 1rem 0.9rem 0.3rem;
+  border-radius: 1.4rem;
+  background: var(--gl);
+  box-shadow: inset 0 0 0 1px var(--ed);
+}
+
+/* эмблема стоит в самой фигуре, под ней карточка с цифрами */
+html.cv .u-sd:has(> .u-cr) {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.cv .u-sd:has(> .u-cr) .u-dd {
+  padding: 1rem 1.15rem 1.1rem;
+  border-radius: 1.4rem;
+  background: rgb(var(--d3) / 0.46);
+  box-shadow: inset 0 0 0 1px var(--ed);
+}
+
+/* ---------- страницы: что убрано и что стоит на стекле ---------- */
+.cv-e {
+  padding-top: 1.5rem;
+  width: 24rem;
+}
+.cv-e .wd {
+  display: block;
+  font-size: 2.9rem;
+  line-height: 1.15;
+}
+.cv-e p {
+  margin-top: 1rem;
+  font-size: 1rem;
+  color: rgb(255 255 255 / 0.84);
+}
+html.cv .u-aca .u-nm small,
+html.cv .u-trn .u-nt,
+html.cv .u-ls:has(> .nw-f) .u-rw small,
+html.cv .u-ls:has(> .nw-f) ~ .u-lr .nw-w img,
+html.cv .te-c small,
+html.cv .te-e,
+html.cv .u-se .u-em ~ p,
+html.cv .nt-q .m,
+html.cv .kb-li small,
+html.cv .kb-de > p,
+html.cv .kb-hint,
+html.cv .u-tc small,
+html.cv .kb-sd > p.m,
+html.cv .sp-in,
+html.cv .sp-pt,
+html.cv .sp-rt > p.m,
+html.cv .u-ofc .u-ol > p,
+html.cv .u-gr > span:first-child small,
+html.cv .mf-l,
+html.cv .mf-t span,
+html.cv .gv-w > p.m,
+html.cv .gv-h,
+html.cv .nw-b,
+html.cv .u-rw:has(.fd-t) small,
+html.cv .st3-go small,
+html.cv .u-ofc .u-ol > .u-b3 > .u-br:first-child:nth-last-child(3),
+html.cv .u-tg small,
+html.cv .pl-l > .m,
+html.cv .pl-o .gv-h,
+html.cv .pl-r > p:nth-of-type(n + 3),
+html.cv .u-lr ~ .nw-i,
+html.cv .u-lr .nw-i,
+html.cv .fd-l small,
+html.cv .fm-nt {
+  display: none;
+}
+/* почта и лента */
+html.cv .u-ls:has(> .nw-f) .u-rw b {
+  font-weight: 500;
+}
+html.cv .u-ls:has(> .nw-f) .u-rw.new b {
+  font-weight: 700;
+}
+html.cv .nw-f {
+  margin: 0.3rem 0.3rem 0.5rem;
+  background: rgb(var(--d3) / 0.3);
+}
+html.cv .u-lr {
+  padding: 1.5rem 1.7rem;
+  border-radius: 1.4rem;
+  background: var(--gl);
+  box-shadow: inset 0 0 0 1px var(--ed);
+}
+html.cv .u-lr h2 {
+  font: 600 1.75rem/1.25 var(--wd);
+  text-transform: none;
+}
+html.cv .u-lr .u-lt {
+  font-size: 1.08rem;
+}
+html.cv .fd-co {
+  padding: 1rem 1.1rem;
+  border-radius: 1.4rem;
+  background: var(--gl);
+}
+html.cv .u-cd {
+  border-radius: 1.4rem;
+  background: rgb(var(--d3) / 0.6);
+}
+html.cv .u-cd:after {
+  border-radius: 1.4rem;
+  box-shadow: inset 0 0 0 1px var(--ed);
+}
+/* телефон */
+html.cv.tb .te-c {
+  width: 17rem;
+}
+html.cv .te-c button {
+  border-radius: 1.4rem;
+  background: var(--gl);
+}
+html.cv .te-c .on {
+  background: rgb(255 255 255 / 0.22);
+  box-shadow: none;
+}
+html.cv .te-p {
+  border: 0;
+  border-radius: 1.8rem;
+  background: rgb(var(--d3) / 0.55);
+  box-shadow: inset 0 0 0 1px var(--ed);
+}
+html.cv .te-p header {
+  background: none;
+}
+html.cv .te-m p {
+  background: rgb(255 255 255 / 0.16);
+}
+html.cv .te-m p.me {
+  background: #fff;
+  color: rgb(var(--d3));
+}
+html.cv .te-p footer {
+  background: none;
+}
+/* офис и стадион */
+html.cv .u-ofc .u-ol,
+html.cv .u-ofc .u-or {
+  padding: 1.3rem 1.5rem;
+  border-radius: 1.4rem;
+  background: var(--gl);
+  box-shadow: inset 0 0 0 1px var(--ed);
+}
+html.cv .u-ofc .u-hu {
+  margin-bottom: 0.9rem;
+}
+html.cv .u-ofc .u-gr {
+  min-height: 3.6rem;
+}
+html.cv .kb-li button {
+  border-radius: 1.4rem;
+  background: var(--gl);
+}
+html.cv .kb-li > .on {
+  background: rgb(255 255 255 / 0.24);
+  color: #fff;
+  box-shadow: none;
+}
+html.cv .kb-de,
+html.cv .kb-sd {
+  padding: 1.3rem 1.5rem;
+  border-radius: 1.4rem;
+  background: var(--gl);
+  box-shadow: inset 0 0 0 1px var(--ed);
+}
+html.cv .kb-de .kb-ct .wd {
+  font-size: 1.5rem;
+}
+html.cv .kb-row .u-bt {
+  min-width: 8rem;
+}
+html.cv .kb-sr {
+  border-radius: 1.4rem;
+}
+html.cv .kb-sr.on {
+  background: rgb(255 255 255 / 0.22);
+  box-shadow: none;
+}
+html.cv .sp-pl button,
+html.cv .sp-of {
+  border-radius: 1.4rem;
+  background: var(--gl);
+}
+html.cv .sp-pl .on {
+  background: rgb(255 255 255 / 0.22);
+  box-shadow: none;
+}
+html.cv .sp-of .u-bs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+html.cv .sp-of .u-bt {
+  min-width: 0;
+  padding: 0 0.6rem;
+}
+
+/* телефон: собеседники слева, разговор рядом */
+html.cv.tb .ux:has(.te-p) .u-bd {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 32rem);
+  gap: 1.3rem;
+}
+html.cv.tb .te-c,
+html.cv.tb .te-p {
+  width: auto;
+}
+/* эмблема в фигуре */
+html.cv.tb .u-sd:has(> .u-cr) {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  max-height: 100%;
+}
+html.cv.tb .u-sd > .u-cr .bdg {
+  width: 6.4rem;
+  height: 6.4rem;
+}
+/* профиль */
+html.cv .u-nn > span {
+  font: 400 1rem/1.3 'Golos Text';
+  color: rgb(255 255 255 / 0.86);
+}
+html.cv.tb .u-pl .u-r {
+  padding: 1rem 1.2rem;
+  border-radius: 1.4rem;
+  background: var(--gl);
+  box-shadow: inset 0 0 0 1px var(--ed);
+}
+/* тактика */
+html.cv .pl-r {
+  padding: 1rem 1.1rem;
+  border-radius: 1.4rem;
+  background: var(--gl);
+  box-shadow: inset 0 0 0 1px var(--ed);
+}
+html.cv .pl-e > div,
+html.cv .pl-s button {
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.13);
+}
+html.cv .pl-p {
+  border-radius: 1.4rem;
+  overflow: hidden;
+}
+html.cv.tb .u-tx .u-sg button {
+  flex: 1 1 auto;
+  padding: 0 0.3rem;
+  font-size: 0.76rem;
+}
+html.cv .u-fg button {
+  border-radius: 1rem;
+}
+html.cv .u-pp .u-ph1 > b {
+  border-radius: 50%;
+}
+/* финансы */
+html.cv .mf-g i {
+  border-radius: 0.3rem;
+}
+html.cv .mf-g .in,
+html.cv .mf-h .in {
+  background: #fff;
+}
+html.cv .mf-g .ou,
+html.cv .mf-h .ou {
+  background: rgb(255 255 255 / 0.38);
+}
+html.cv .mf-g .on {
+  border-radius: 0.9rem;
+}
+/* настройки: два вида */
+.cv-vs {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+  margin-bottom: 0.6rem;
+}
+.cv-v {
+  display: grid;
+  gap: 0.6rem;
+  text-align: left;
+  font-size: 1rem;
+}
+.cv-v > span {
+  display: flex;
+  height: 9.5rem;
+  overflow: hidden;
+  border-radius: 1.3rem;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.16);
+}
+.cv-v.on > span {
+  box-shadow: 0 0 0 4px #fff;
+}
+.cv-v i {
+  flex: 1;
+}
+.cv-v svg {
+  width: 100%;
+  height: auto;
+}
+
+html.cv.tb .u-lr {
+  flex: 1;
+  width: auto;
+  margin-left: 1.3rem;
+}
+
+/* ---------- перед матчем: два лидера, кубок и три полосы ---------- */
+html.cv .kr-l.no {
+  visibility: hidden;
+}
+html.cv .u-pre .pl-b,
+html.cv .u-pre .u-pfm,
+html.cv .u-pre .fm-sel,
+html.cv .u-pre .mo-g,
+html.cv .u-pre .u-ps2 .m {
+  display: none;
+}
+html.cv.rb .u-pre .u-ft {
+  left: var(--sx) !important;
+  right: auto !important;
+}
+html.cv.tb .u-pre .u-pcn {
+  align-self: center;
+}
+html.cv.tb .u-pre > .u-hr {
+  top: 1.2rem;
+  width: 29rem;
+  height: 29rem;
+}
+html.cv .u-md .fm-sel {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  padding: 0.6rem;
+}
+html.cv .u-md .fm-sel button {
+  border-radius: 1.1rem;
+  background: rgb(255 255 255 / 0.14);
+}
+html.cv .u-md .fm-sel .on {
+  background: #fff;
+  color: rgb(var(--d3));
+}
+/* ---------- расчёт матча ---------- */
+html.cv .rs-p {
+  display: none;
+}
+html.cv .rs > .u-bg {
+  display: none;
+}
+html.cv .rs-c button {
+  border-radius: 1.4rem;
+  background: rgb(var(--d3) / 0.5);
+  box-shadow: inset 0 0 0 1px var(--ed);
+}
+html.cv .rs-c button:active {
+  background: rgb(255 255 255 / 0.24);
+}
+html.cv .rs-c svg {
+  stroke: #fff;
+}
+html.cv .rs-c .me {
+  background: #fff;
+}
+html.cv .rs-c .me svg {
+  stroke: rgb(var(--d3));
+}
+html.cv.tb .rs-s b {
+  font-size: 7.2rem;
+}
+html.cv.tb .rs-t .wd {
+  font-size: 1.7rem !important;
+}
+html.cv .rs-s span {
+  font-size: 1.3rem;
+  color: #fff;
+}
+html.cv .rs-l {
+  height: 0.4rem;
+}
+/* ---------- мелочи меню и новой карьеры ---------- */
+html.cv .u-sd .u-ls {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+html.cv .ux.u-ml .u-lr {
+  max-width: none;
+}
+html.cv.tb .ux.u-ml .u-bd {
+  gap: 0;
+}
+html.cv .u-sd h2,
+html.cv .u-sd .wd {
+  max-width: 100%;
+}
+html.cv .u-fx {
+  gap: 0.35rem;
+}
+html.cv .u-r .u-fx span {
+  font-size: 0.7em;
+}
+html.cv .u-mm .u-bt,
+html.cv .u-mm button[class*='mu'] {
+  border-radius: 1.2rem;
+}
+
+html.cv .rs-g p {
+  justify-content: flex-start;
+  margin-bottom: 0.35rem;
+  padding: 0.45rem 1rem;
+  border-radius: 1.2rem;
+  background: rgb(var(--d3) / 0.34);
+  color: #fff;
+}
+/* ---------- матч: табло и кнопки ---------- */
+html.cv .sb {
+  align-items: center;
+  height: 2.9rem;
+  padding: 0 0.3rem 0 0.9rem;
+  border: 0;
+  border-radius: 1.45rem !important;
+  clip-path: none;
+  transform: none;
+  background: rgb(var(--d3) / 0.78);
+  box-shadow: none;
+  font: 600 1.15rem/1 var(--wd);
+}
+html.cv .sb .k {
+  width: 0.5rem;
+  height: 1.35rem;
+  border-radius: 0.25rem;
+}
+html.cv .sb .n {
+  padding: 0 0.6rem;
+  letter-spacing: 0;
+}
+html.cv .sb .s {
+  padding: 0.28rem 0.85rem;
+  border-radius: 1.1rem;
+  background: #fff;
+  color: rgb(var(--d3));
+  font-size: 1.5rem;
+}
+html.cv .sb .t {
+  min-width: 3.4rem;
+  margin-left: 0.6rem;
+  background: none;
+  color: #e8ff4a;
+  font-size: 1.05rem;
+  text-align: center;
+}
+html.cv .mc button {
+  min-width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 1.4rem;
+  background: rgb(var(--d3) / 0.66);
+  color: #fff;
+}
+html.cv .mc .mo-h {
+  padding: 0 1.1rem;
+}
+html.cv .mc .mo-h.on {
+  background: #fff;
+  color: rgb(var(--d3));
+}
+html.cv #par,
+html.cv .cm {
+  border: 0;
+  border-radius: 1.3rem;
+  background: rgb(var(--d3) / 0.7);
+}
+html.cv .cm {
+  padding: 0.6rem 1.3rem;
+}
+html.cv .cm.g {
+  background: #fff;
+  color: rgb(var(--d3));
+}
+html.cv .cm.g b {
+  color: rgb(var(--d3));
+}
+html.cv #plw {
+  display: none;
+}
+html.cv .gb b.cd {
+  font: 600 1.5rem/1.2 var(--wd);
+  text-transform: none;
+}
+html.cv .gb .huge {
+  font-size: 4rem !important;
+}
+html.cv .hd-q {
+  border: 0;
+  border-radius: 1.5rem;
+  background: linear-gradient(150deg, rgb(var(--m3) / 0.94), rgb(var(--d3) / 0.94));
+  box-shadow: inset 0 0 0 1px var(--ed);
+}
+html.cv .hd-q > .wd {
+  font-size: 1.35rem;
+}
+html.cv .hd-q button {
+  border-radius: 1.1rem;
+  background: rgb(255 255 255 / 0.17);
+  color: #fff;
+}
+html.cv .hd-q button:active {
+  background: #fff;
+  color: rgb(var(--d3));
+}
+/* ---------- календарь: сетка на стекле ---------- */
+html.cv .cv-cal,
+html.cv .u-cal .u-cg {
+  border-radius: 1.4rem;
+  background: var(--gl);
+}
+/* ---------- телефон ---------- */
+html.cv:not(.tb) .kr {
+  background: rgb(var(--d3) / 0.55);
+  pointer-events: auto;
+}
+html.cv:not(.tb) .kr-l {
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.cv:not(.tb) .kr-g {
+  margin: 0.25rem;
+  height: 2.9rem;
+  border-radius: 1rem;
+  font-size: 0.7rem;
+}
+html.cv:not(.tb) .kr-l button {
+  margin: 0 0.3rem;
+  border-radius: 0.9rem;
+}
+html.cv:not(.tb) .cv-p .u-bd {
+  top: 0.35rem;
+  bottom: 0.6rem !important;
+}
+html.cv:not(.tb) .cv-k {
+  font-size: 0.86rem;
+}
+html.cv:not(.tb) .cv-k .cpic {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+html.cv:not(.tb) .cv-c {
+  gap: 0.7rem;
+  margin-top: 0.4rem;
+}
+html.cv:not(.tb) .cv-c .bdg {
+  width: 2.3rem;
+  height: 2.3rem;
+}
+html.cv:not(.tb) .cv-w {
+  gap: 0.6rem;
+  margin: 0.45rem 0 0.5rem;
+  font-size: 0.78rem;
+}
+html.cv:not(.tb) .cv-w .wd {
+  font-size: 1.9rem;
+}
+html.cv:not(.tb) .cv-w.big .wd {
+  font-size: 4.2rem;
+}
+html.cv:not(.tb) .cv-d {
+  margin: 0.4rem 0 0.7rem;
+  font-size: 2.3rem;
+}
+html.cv:not(.tb) .cv-g {
+  gap: 0.45rem;
+}
+html.cv:not(.tb) .cv-t {
+  height: 4rem;
+  padding: 0.5rem 0.75rem 0.45rem;
+  border-radius: 1rem;
+}
+html.cv:not(.tb) .cv-t > span:last-of-type {
+  font-size: 0.76rem;
+}
+html.cv:not(.tb) .cv-t > .wd {
+  line-height: 1;
+}
+html.cv:not(.tb) .cv-t .cv-r {
+  width: 2.3rem;
+  height: 2.3rem;
+  font-size: 0.78rem;
+}
+html.cv:not(.tb) .cv-n {
+  gap: 0.6rem;
+}
+html.cv:not(.tb) .cv-n .bdg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+html.cv:not(.tb) .cv-n small,
+html.cv:not(.tb) .cv-l,
+html.cv:not(.tb) .cv-b {
+  display: none;
+}
+html.cv:not(.tb) .cv-t .u-cq {
+  width: 2.1rem;
+  height: 2.4rem;
+  top: 0.4rem;
+}
+html.cv:not(.tb) .cv-f img {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+html.cv:not(.tb) .u-sd {
+  padding: 0.6rem 0.75rem;
+  border-radius: 1.1rem;
+}
+html.cv:not(.tb) .u-ls {
+  border-radius: 1.1rem;
+}
+html.cv:not(.tb) .u-sd .u-dd {
+  margin-top: 0.45rem;
+}
+html.cv:not(.tb) .u-sd .u-br b {
+  font-size: 1rem;
+}
+html.cv:not(.tb) .u-ofc .u-ol,
+html.cv:not(.tb) .u-ofc .u-or {
+  padding: 0.7rem 0.9rem;
+  border-radius: 1.1rem;
+}
+html.cv:not(.tb) .u-tx {
+  padding: 0.55rem 0.5rem 0.2rem;
+  border-radius: 1.1rem;
+}
+html.cv:not(.tb) .u-lr h2 {
+  font-size: 1.15rem;
+}
+html.cv:not(.tb) .u-lr {
+  padding: 0.8rem 1rem;
+}
+html.cv:not(.tb) .cv-e .wd {
+  font-size: 1.8rem;
+}
+html.cv:not(.tb) .u-pre .u-hr {
+  top: 1rem;
+}
+
+html.cv:not(.tb) .kr-g {
+  font-size: 0.6rem;
+}
+
+html.cv:not(.tb) .u-sd > .u-cr .bdg {
+  width: 2.3rem;
+  height: 2.3rem;
+}
+html.cv:not(.tb) .u-sd > .u-cr .wd {
+  font-size: 0.92rem !important;
+}
+html.cv:not(.tb) .u-sd:has(> .u-cr) .u-dd {
+  margin-top: 0.3rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 1.1rem;
+}
+html.cv:not(.tb) .u-sd .u-f3 {
+  gap: 0.3rem 0.7rem;
+}
+html.cv:not(.tb) .u-sd .u-f3 b {
+  font-size: 0.86rem;
+}
+html.cv:not(.tb) .u-sd .u-f3 span {
+  font-size: 0.68rem;
+}
+html.cv:not(.tb) .u-sd > .u-cr ~ .u-dd .u-bt {
+  min-height: 2.4rem;
+}
+
+/* окна: крупнее строки */
+html.cv .u-md {
+  background: rgb(var(--d3) / 0.56);
+}
+html.cv.tb .u-md > div {
+  width: 22rem;
+  padding: 1.2rem 1rem 1rem;
+}
+html.cv.tb .u-op {
+  min-height: 2.9rem;
+  font-size: 0.94rem;
+}
+html.cv .u-op {
+  border-radius: 1rem;
+}
+html.cv .u-op + .u-op {
+  box-shadow: none;
+}
+html.cv .u-op.on {
+  background: rgb(255 255 255 / 0.2);
+}
+.cv-z .gv-r,
+.cv-z .zd-h > span:first-child {
+  display: none;
+}
+.cv-z {
+  padding: 0 0.4rem;
+}
+.cv-z .zd-r {
+  border-radius: 1.1rem;
+}
+html.cv .nt-q {
+  padding: 1.3rem 1.5rem;
+  border-radius: 1.4rem;
+  background: var(--gl);
+}
+html.cv .nt-l > .nt-h {
+  display: none;
+}
+html.cv .u-aca .u-dd > .u-bt {
+  margin-top: 0.7rem;
+}
+html.cv [data-a^='fmEd'] small {
+  display: none;
+}
+
+/* ---------- загрузка ---------- */
+.ld-c {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgb(var(--d3)), rgb(var(--m3)) 60%);
+  background-position: 100% 50%;
+  background-size: cover;
+}
+html.cv .ld-c ~ .ld-v {
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.34), rgb(0 0 0 / 0) 60%);
+}
+html.cv .ld-c ~ .ld-v:before {
+  display: none;
+}
+html.cv .ld-c ~ .ld-b p {
+  display: none;
+}
+html.cv .ld .ld-b .br {
+  height: 0.4rem;
+  border-radius: 0.2rem;
+  background: rgb(255 255 255 / 0.25);
+}
+html.cv .ld .ld-b .br i {
+  border-radius: 0.2rem;
+  background: #fff;
+}
+html.cv .ld-b small {
+  font-size: 0.95rem;
+}
+/* ---------- пауза матча: непрозрачная страница ---------- */
+html.cv .u-ov .ux.ux.ux.ux.ux > .u-bg {
+  display: block;
+  background: linear-gradient(125deg, rgb(var(--d3)), rgb(var(--m3)) 70%);
+}
+html.cv .u-ov .ux > .u-bg:before {
+  display: none;
+}
+html.cv .u-ov .ux > .u-bg:after {
+  background: radial-gradient(46rem 30rem at 78% 46%, rgb(var(--l3) / 0.5), transparent);
+}
+html.cv .u-ov .u-hd h1 {
+  font: 600 1.5rem/1 var(--wd);
+}
+html.cv .u-ov .u-lg {
+  border: 0;
+}
+html.cv .modal .b {
+  border-radius: 1.3rem;
+  background: rgb(255 255 255 / 0.18);
+  color: #fff;
+}
+html.cv .modal .b.p {
+  background: #fff;
+  color: rgb(var(--d3));
+}
+html.cv .modal > div > h2 {
+  font: 600 1.3rem/1.25 var(--wd);
+}
+/* ---------- поверх 3D-поля ---------- */
+html.cv .p3-lt {
+  border: 0;
+  border-radius: 1.8rem;
+  background: rgb(var(--d3) / 0.8);
+}
+html.cv .p3-lt b {
+  font-family: var(--wd);
+  font-weight: 600;
+}
+
+/* после матча и в паузе: цифры на стекле */
+html.cv .u-pst .u-dl > div,
+html.cv .u-ov .u-ls {
+  border-radius: 1.1rem;
+}
+
+/* поле в паузе зелёное, как на странице тактики */
+html.cv .u-ov .u-pi2 > path {
+  fill: #0a7a46;
+  opacity: 0.94;
+}
+
+/* ---------- две команды: у каждой половины свой цвет и своя фигура ---------- */
+#cvb b {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: 100% 50%;
+}
+#cvb .v0 {
+  transform: scaleX(-1);
+}
+#cvb .v1 {
+  clip-path: polygon(55% 0, 100% 0, 100% 100%, 45% 100%);
+}
+html[data-vs='1'] #cvb:after {
+  background: linear-gradient(0deg, rgb(0 0 0 / 0.34), rgb(0 0 0 / 0) 42%);
+}
+html.cv .u-pre .u-cmp i,
+html.cv .u-pre .u-pcn i {
+  border-radius: 0.2rem;
+}
+/* ---------- появление страницы ---------- */
+@keyframes cvu {
+  from {
+    opacity: 0;
+    transform: translateY(0.9rem);
+  }
+}
+#app:not(.ns) .cv-m > * {
+  animation: cvu 0.36s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+#app:not(.ns) .cv-m > :nth-child(2) {
+  animation-delay: 0.04s;
+}
+#app:not(.ns) .cv-m > :nth-child(3) {
+  animation-delay: 0.08s;
+}
+#app:not(.ns) .cv-m > :nth-child(n + 4) {
+  animation-delay: 0.12s;
+}
+#app:not(.ns) .cv-t {
+  animation: cvu 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+#app:not(.ns) .cv-t:nth-child(2) {
+  animation-delay: 0.05s;
+}
+#app:not(.ns) .cv-t:nth-child(3) {
+  animation-delay: 0.1s;
+}
+#app:not(.ns) .cv-t:nth-child(4) {
+  animation-delay: 0.15s;
+}
+#app:not(.ns) .cv-t:nth-child(5) {
+  animation-delay: 0.2s;
+}
+.cv-t {
+  transition: transform 0.14s;
+}
+.cv-t:active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  #app .cv-m > *,
+  #app .cv-t,
+  #cvb i {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.cv-pf {
+  margin-bottom: 0.9rem;
+  color: rgb(255 255 255 / 0.86);
+  font-size: 0.9rem;
+}
+html.cv .u-sd .u-pr {
+  border-top: 0;
+  padding-top: 0;
+}
+/* рейтинг на поле в круге, как везде */
+html.cv .u-ph1 b:before {
+  border-radius: 50%;
+  transform: none;
+}
+html.cv .u-tx,
+html.cv .u-r,
+html.cv .pl-r {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+/* приглашение на турнир */
+html.cv .ps-x {
+  display: none;
+}
+html.cv .ps-c {
+  border-radius: 1.4rem;
+}

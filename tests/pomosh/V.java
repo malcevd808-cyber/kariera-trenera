@@ -1,0 +1,2 @@
+import com.android.apksig.ApkVerifier;import java.io.File;import java.security.*;
+public class V{public static void main(String[] a)throws Exception{var r=new ApkVerifier.Builder(new File(a[0])).build().verify();System.out.println("verified="+r.isVerified());for(var c:r.getSignerCertificates()){var d=MessageDigest.getInstance("SHA-256").digest(c.getEncoded());var s=new StringBuilder();for(byte b:d)s.append(String.format("%02X",b));System.out.println("cert "+s);}}}

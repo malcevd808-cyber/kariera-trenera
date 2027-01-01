@@ -1,0 +1,356 @@
+/* ---------- тактические решения: подготовка, стандарты, заготовки, вопросы и команды в матче ---------- */
+.hd-l {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.hd-i > h3,
+.hd-p > h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.92rem;
+}
+.hd-i > div + h3 {
+  margin-top: 0.5rem;
+}
+.tb .hd-i > div {
+  padding-bottom: 0.6rem;
+}
+.hd-n {
+  margin: 0 0 0.9rem;
+  color: rgb(var(--i3) / 0.66);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+/* разбор соперника: зелёная полоса под удачным выбором, красная под неудачным */
+.u-sg .gd,
+.u-sg .bd {
+  position: relative;
+}
+.u-sg .gd:after,
+.u-sg .bd:after {
+  content: '';
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  bottom: 0.18rem;
+  height: 0.16rem;
+  border-radius: 0.1rem;
+  background: #45d28a;
+}
+.u-sg .bd:after {
+  background: rgb(var(--rd3));
+}
+/* стандарты */
+.hd-b {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border-radius: 0.5rem;
+  background: linear-gradient(#24432f, rgb(var(--d3)));
+}
+.hd-b text {
+  font-family: 'Golos Text', sans-serif;
+}
+.hd-r {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+}
+.hd-r button {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 0.4rem;
+  background: rgb(var(--i3) / 0.06);
+  text-align: left;
+}
+.hd-r span {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.hd-r small,
+.hd-k small {
+  color: rgb(var(--i3) / 0.66);
+  font-size: 0.72rem;
+}
+/* подготовка */
+.hd-s {
+  flex: 1.05;
+  overflow: hidden;
+}
+.hd-k {
+  display: grid;
+  grid-template-columns: 4.4rem minmax(0, 1fr);
+  align-items: end;
+  gap: 0.9rem;
+  border-bottom: 1px solid var(--ln);
+}
+.hd-k .fc {
+  width: 4.4rem;
+  height: 4.6rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.hd-k span {
+  display: grid;
+  padding-bottom: 0.4rem;
+}
+.hd-k b {
+  font-size: 1.1rem;
+}
+.hd-f p {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.42rem 0;
+  border-bottom: 1px solid var(--ln);
+}
+.hd-f span {
+  color: rgb(var(--i3) / 0.72);
+}
+html:not(.tb) .hd-f p {
+  padding: 0.16rem 0;
+}
+html:not(.tb) .hd-k {
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+}
+html:not(.tb) .hd-k .fc {
+  width: 2.6rem;
+  height: 2.7rem;
+}
+html:not(.tb) .hd-s .gv-h {
+  display: none;
+}
+.hd-p {
+  flex: 1.25;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hd-p .sc {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+}
+.hd-p button {
+  display: grid;
+  grid-template-columns: 1.9rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 3rem;
+  padding: 0.2rem 1rem;
+  border-radius: 0.45rem;
+  background: rgb(var(--i3) / 0.06);
+  text-align: left;
+}
+.hd-p button span {
+  display: grid;
+  line-height: 1.3;
+}
+.hd-p small {
+  color: rgb(var(--i3) / 0.7);
+  font-size: 0.78rem;
+}
+.hd-p svg {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+.hd-p .on {
+  background: rgb(var(--p3));
+  color: rgb(var(--d3));
+}
+.hd-p .on small {
+  color: #41464d;
+}
+/* заготовки */
+.hd-u {
+  flex: 1;
+  min-width: 0;
+}
+.hd-u section {
+  padding: 0.2rem 0 1.1rem;
+}
+.hd-u h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+.hd-c {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.hd-c button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 0.4rem;
+  background: rgb(var(--i3) / 0.07);
+  font-size: 0.84rem;
+}
+.tb .hd-c button {
+  min-height: 2.4rem;
+  padding: 0 0.9rem;
+}
+.hd-c .on {
+  background: rgb(var(--p3));
+  color: rgb(var(--d3));
+  font-weight: 700;
+}
+html:not(.tb) .hd-u section {
+  padding-bottom: 0.35rem;
+}
+html:not(.tb) .hd-u h3 {
+  margin-bottom: 0.2rem;
+  font-size: 0.82rem;
+}
+html:not(.tb) .hd-c {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+html:not(.tb) .hd-c button {
+  flex: none;
+}
+/* вопрос в матче: внизу по центру, большие ответы */
+#hdq {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 1.2rem;
+  transform: translateX(-50%);
+  width: min(46rem, calc(100% - 2rem));
+  animation: hdq 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes hdq {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 1.4rem);
+  }
+}
+.hd-q {
+  padding: 0.95rem 1.1rem 1.1rem;
+  border-radius: 0.7rem;
+  background: rgb(var(--d3) / 0.93);
+  border-top: 3px solid rgb(var(--yl3));
+  color: rgb(var(--i3));
+}
+.hd-q > .wd {
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+.hd-q p {
+  margin: 0.1rem 0 0.75rem;
+  color: rgb(var(--i3) / 0.76);
+}
+.hd-q div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+}
+.hd-q button {
+  display: grid;
+  align-content: center;
+  gap: 0.15rem;
+  min-height: 4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.5rem;
+  background: rgb(var(--p3));
+  color: rgb(var(--d3));
+  text-align: left;
+  line-height: 1.25;
+}
+.hd-q button:active {
+  transform: scale(0.98);
+}
+.hd-q button span {
+  color: #41464d;
+  font-size: 0.8rem;
+}
+html:not(.tb) .hd-q {
+  padding: 0.6rem 0.8rem 0.7rem;
+}
+html:not(.tb) .hd-q > .wd {
+  font-size: 1.05rem;
+}
+html:not(.tb) .hd-q p {
+  margin-bottom: 0.4rem;
+}
+html:not(.tb) #hdq {
+  bottom: 0.5rem;
+}
+.hd-rx {
+  margin: -0.4rem 0 0.8rem;
+  color: rgb(var(--i3) / 0.76);
+}
+/* команды с бровки */
+#plw .hd-o button:disabled {
+  opacity: 0.45;
+}
+#plw .hd-o button {
+  font-size: 0.72rem;
+}
+/* после матча */
+.hd-e {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--ln);
+}
+.hd-e span {
+  display: grid;
+  line-height: 1.3;
+}
+.hd-e small {
+  color: rgb(var(--i3) / 0.66);
+}
+.hd-e em {
+  font-style: normal;
+  font-size: 0.8rem;
+}
+.hd-e.up em {
+  color: rgb(var(--gn3));
+}
+.hd-e.dn em {
+  color: rgb(var(--rd3));
+}
+/* ---------- помощник ведёт мелочи ---------- */
+.sm-i > h3 {
+  margin: 0.6rem 0 0.45rem;
+}
+.sm-b {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.8rem;
+  text-align: left;
+  line-height: 1.3;
+}
+.sm-b .kb-f {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+.sm-b span:last-child {
+  display: grid;
+}
+.sm-b small {
+  color: rgb(var(--i3) / 0.68);
+}
+.sm-o {
+  justify-self: start;
+  margin-top: 0.3rem;
+}
