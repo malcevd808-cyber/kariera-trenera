@@ -8,7 +8,8 @@
 // no не звать, mh прошлые сборные, tr трофеи, wn победа, которую ещё не показали
 let NCF = null, // матч сборной, который идёт сейчас
   NCU = null, // настоящий G.u
-  NCN_ = null; // клубные номера игроков
+  NCN_ = null, // клубные номера игроков
+  NCD = 0; // идёт запись матча, который играл сам тренер
 const NCS = new Set('pre tkb tkf tac match post rsh intro press dym look pro'.split(' ')),
   NCST = { R32: 2, R16: 3, QF: 4, SF: 5, F: 6 },
   NCI = Object.keys(NTF),
@@ -376,19 +377,24 @@ function ncDone(f, x) {
     inj: x.ev.filter(e => e.t === 'i' && real(e.p)).map(e => e.p),
   };
   ncOut();
-  const w = Z.w,
-    i = w ? w.m.indexOf(f.d) : -1,
-    t = Z.T.find(q => q.on && q.sq[my.c] && q.dn !== f.d && q.k === f.k0);
-  if (t) {
-    t.dn = f.d;
-    ntTDay(t, f.d);
-  } else if (i >= 0 && w.dn !== f.d) {
-    ntRound(Z.n, w, f.d);
-    delete w.fx[Z.n];
-    Z.n++;
-    w.dn = f.d;
+  NCD = 1;
+  try {
+    const w = Z.w,
+      i = w ? w.m.indexOf(f.d) : -1,
+      t = Z.T.find(q => q.on && q.sq[my.c] && q.dn !== f.d && q.k === f.k0);
+    if (t) {
+      t.dn = f.d;
+      ntTDay(t, f.d);
+    } else if (i >= 0 && w.dn !== f.d) {
+      ntRound(Z.n, w, f.d);
+      delete w.fx[Z.n];
+      Z.n++;
+      w.dn = f.d;
+    }
+  } finally {
+    NCD = 0;
+    ncIn();
   }
-  if (Z.my) ncIn();
 }
 // итог любого матча сборной, его зовёт ntPlay. D сила сборной против соперника
 function ncRes(m, D_) {
@@ -512,7 +518,9 @@ function ncJudge(ok) {
   const t = ncGoalT(g);
   my.conf = clamp(my.conf + (ok ? 20 : g.k === 't' ? -26 : -18), 0, 100);
   if (ok) G.u.rep = clamp(G.u.rep + 1.5, 30, 99);
-  if (my.conf < 25) return ncFire(`Цель не выполнена: ${t[0].toLowerCase()}${t.slice(1)}.`);
+  // недавнему победителю турнира прощают больше
+  const cr = (G.sb.tr || []).some(x => x.c === my.c && yr(G.d) - x.y < 2);
+  if (my.conf < (cr ? 8 : 25)) return ncFire(`Цель не выполнена: ${t[0].toLowerCase()}${t.slice(1)}.`);
   msg(
     'Федерация футбола',
     ok ? 'Цель выполнена' : 'Цель не выполнена',
@@ -551,7 +559,7 @@ function ncTour(t) {
   const g = t.g.find(x => x.tb[my.c]);
   msg(
     'Федерация футбола',
-    `${NTN[t.k]}: ${natN(my.c)} едет`,
+    `${NTN[t.k]}: ваша сборная едет`,
     `Первый матч ${fd(ncList().find(f => f.t === t)?.d || t.d0)}.${
       g
         ? ` Соперники в группе: ${g.t
@@ -584,8 +592,8 @@ function ncOffer() {
   Z.of = { L: o.sort((a, b) => R.indexOf(a) - R.indexOf(b)), x: G.d + 21 };
   msg(
     'Федерация футбола',
-    o.length > 1 ? 'Вас зовут в сборную' : `Вас зовёт ${natN(o[0])}`,
-    `${o.length > 1 ? `Тренера ищут: ${o.map(natN).join(', ')}.` : `${natN(o[0])} ищет тренера.`} Клуб остаётся за вами, сборная играет только в паузах и летом. Ответить можно до ${fd(Z.of.x)}.`,
+    'Вас зовут в сборную',
+    `Тренера ищут: ${o.map(natN).join(', ')}. Клуб остаётся за вами, сборная играет только в паузах и летом. Ответить можно до ${fd(Z.of.x)}.`,
     { t: 'nt', g: 'my' }
   );
 }
@@ -608,6 +616,11 @@ function ncLeave(w) {
 }
 function ncFire(t) {
   const my = G.sb.my;
+  // матч ещё на экране: решение объявят, когда день закончится
+  if (NCD) {
+    my.fi = t;
+    return;
+  }
   msg(
     'Федерация футбола',
     `${natN(my.c)}: вы больше не тренер`,
@@ -639,6 +652,7 @@ function ncDay() {
     if (G.d < Z.od || (Z.w && Z.w.on) || G.d > D(G.y + 1, 5, 20) || Z.T.some(t => t.on)) return;
     return ncOffer();
   }
+  if (my.fi) return ncFire(my.fi);
   const g = my.g;
   if (g && !g.ok && g.k === 'g' && g.y === G.y && Z.n >= 6) {
     const q = Z.c.NL && Z.c.NL.g.find(x => x.n === g.gn);
@@ -961,7 +975,7 @@ const ncCard = () => {
   };
   krDo = () => {
     const f = ADV.on || psAsk() || userFx() ? null : ncToday();
-    return f ? ['ma', 'Матч', 'ncGoB', `${natN(ncOp(f))} ждёт`] : kd();
+    return f ? ['ma', 'Матч', 'ncGoB', `соперник: ${natN(ncOp(f))}`] : kd();
   };
   cvMain = () => {
     const f = ncCard();

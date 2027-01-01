@@ -358,8 +358,18 @@ function ntRound(s, w, d) {
 }
 
 // ----- days
+// without a club the teams go on playing, only the letters stop: the groups stay whole
 function ntDay() {
-  if (!G || !G.u || G.u.sacked || G.ch) return;
+  if (!G || !G.u || G.ch) return;
+  const q = G.u.sacked && !MUTE;
+  if (q) MUTE = 1;
+  try {
+    ntDay1();
+  } finally {
+    if (q) MUTE = 0;
+  }
+}
+function ntDay1() {
   const Z = ntOn(),
     day = G.d - 1;
   ntTour(day);
@@ -407,7 +417,7 @@ function ntCall(x) {
     msg(
       'Спортивный директор',
       `Первый вызов: ${sn(p)}`,
-      `${pn(p)} впервые приглашён в сборную. ${natN(p.nat)} ждёт его ${fd(w.a)}. Игра в нашей команде дала результат.`,
+      `${pn(p)} впервые приглашён в сборную. Это ${natN(p.nat)}, сбор начнётся ${fd(w.a)}. Игра в нашей команде дала результат.`,
       { t: 'nt' }
     );
   });

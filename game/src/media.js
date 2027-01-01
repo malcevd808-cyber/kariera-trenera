@@ -141,6 +141,18 @@ const MLP = {
       [/^Агент требует/, 'kontrakt'],
     ],
   ],
+  // letters of the national team, trsb.js
+  'Федерация футбола': [
+    '',
+    [
+      [/^Вас зовут/, 'kontrakt'],
+      [/ваша сборная едет$/, 'trofey'],
+      [/^Цель выполнена/, 'pobeda'],
+      [/^Цель не выполнена/, 'porazhenie'],
+      [/^Новая цель/, 'bolelshiki'],
+      [/вы больше не тренер$/, 'uvolnenie'],
+    ],
+  ],
   Агент: [
     'agent_2',
     [

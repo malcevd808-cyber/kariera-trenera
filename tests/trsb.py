@@ -77,6 +77,10 @@ async def main():
                 await pg.evaluate("()=>{const p=NAV.find(x=>x.s==='post');go('pl',{id:p.a.r.xi[0].find(i=>i!=null)})}"); await pg.wait_for_timeout(300)
                 err += await pg.evaluate("()=>{const E=[];if(NTON)E.push('страница игрока в режиме сборной');ACT.back();if(cur().s!=='post'||!NTON)E.push('не вернулись к итогу матча');ACT.postN();return E}"); await pg.wait_for_timeout(400)
                 err += await pg.evaluate("()=>{if(cur().s==='press')ACT.prEnd();home();return [NTON?'режим остался на главном экране':'',G.u.club>8999?'клуб не вернулся':'',ncToday()?'матч снова сегодня':''].filter(Boolean)}")
+                # увольнение после матча: итог виден, решение приходит на следующий день
+                if await pg.evaluate(f"({TO})()"):
+                    await pg.evaluate("()=>{G.sb.my.conf=3;ACT.ncGo();const f=userFx(),r=quickSim(f),i=f.h===G.u.club?0:1;r.s[i]=0;r.s[1-i]=4;r.p=null;fixTac();applyResult(f,r);NAV=[{s:'hub',a:{t:'main'}},{s:'post',a:{f:f.id,r}}];render()}")
+                    err += await pg.evaluate("()=>{const E=[];if(cur().s!=='post'||!/0:4|4:0/.test(document.querySelector('#app').innerText))E.push('нет итога матча');home();endDay();if(G.sb.my)E.push('не уволен');return E}")
                 print('   ', name, 'нажато', n); ok &= report('кнопки сборной, ' + name, err); await pg.close()
         if ONLY in ('', 'zhreb'):
             for name, vp, p3 in (('планшет', TABLET, 1), ('телефон', PHONE, 1), ('без 3D', TABLET, 0)):
