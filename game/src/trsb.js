@@ -589,7 +589,7 @@ function ncOffer() {
   if (NTF[u.nat] && ok(u.nat) && R.indexOf(u.nat) >= lo - 14) o.push(u.nat);
   for (const c of shuffle(A)) if (o.length < 3 && !o.includes(c) && (Z.lc || '') !== c) o.push(c);
   if (!o.length) return;
-  Z.of = { L: o.sort((a, b) => R.indexOf(a) - R.indexOf(b)), x: G.d + 21 };
+  Z.of = { L: o.sort((a, b) => R.indexOf(a) - R.indexOf(b)), x: G.d + 21, d: G.d };
   msg(
     'Федерация футбола',
     'Вас зовут в сборную',
@@ -782,7 +782,7 @@ function ncTab() {
       return `<div class="nc-o">${o.L.map(c => {
         const t = ncTr(c, G.y);
         return `<section>${ncFlag(c)}<b class="wd" style="${uFit(natN(c), TN(10, 15), TN(1.1, 1.6))}">${natN(c)}</b><p>${ncRk(c)}-е место в мире</p><p class="nc-gl">${ncGoalT(ncGoal(c))}</p><button class="u-bt w pri" data-a="ncY:${c}">Принять</button></section>`;
-      }).join('')}</div><button class="u-bt nc-no" data-a="ncNo">Отказаться</button>`;
+      }).join('')}</div>`;
     return `<div class="nc-e"><b class="wd">Сборной у вас нет</b><p>${Z.no ? 'Приглашения выключены.' : 'Чем выше ваша репутация, тем сильнее сборные, которые вас зовут.'}</p><div class="nc-rp">${uBar('Репутация', G.u.rep)}</div><button class="u-bt" data-a="ncOf">${Z.no ? 'Получать приглашения' : 'Не звать меня'}</button>${ncHist()}</div>`;
   }
   const f = ncNext(),
@@ -863,10 +863,9 @@ Object.assign(ACT, {
     if (cur().s === 'pre') ACT.simM();
   },
   ncY(c) {
-    uSheet(`${natN(c)}: принять?`, [
+    uSheet(`${natN(c)}: стать тренером?`, [
       {
-        n: 'Стать тренером сборной',
-        s: ncGoalT(ncGoal(c)),
+        n: 'Принять',
         f: () => {
           ncTake(c);
           NAV = [
@@ -879,6 +878,7 @@ Object.assign(ACT, {
         },
       },
       { n: 'Подумать', f: () => {} },
+      { n: 'Отказать всем', f: () => ACT.ncNo() },
     ]);
   },
   ncNo() {
@@ -978,6 +978,10 @@ const ncCard = () => {
     return f ? ['ma', 'Матч', 'ncGoB', `соперник: ${natN(ncOp(f))}`] : kd();
   };
   cvMain = () => {
+    // в день приглашения оно стоит на месте матча
+    const o = G.sb && !G.sb.my && !G.ch && G.sb.of;
+    if (o && o.d === G.d && !userFx() && !psAsk() && !ADV.on && !G.u.sacked)
+      return `<p class="cv-k">Приглашение</p><b class="wd cv-d">Вас зовут<br>в сборную</b><p class="nc-fl3">${o.L.map(c => badge({ nt: c, c1: '#1B2A63' })).join('')}</p><div class="u-bs"><button class="u-bt w pri" data-a="go:nt:my">Выбрать</button><button class="u-bt" data-a="adv">Потом</button></div>`;
     const f = ncCard();
     if (!f) return cm();
     const n = f.d - G.d,

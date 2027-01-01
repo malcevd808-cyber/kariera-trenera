@@ -90,10 +90,6 @@
   gap: 0.2rem 1rem;
   font-size: 0.85rem;
 }
-.nc-no {
-  align-self: flex-start;
-  flex: none;
-}
 .nc-o {
   flex: 1;
   min-height: 0;
@@ -216,4 +212,25 @@
 .nc-w .nc-f .bdg {
   width: 8rem;
   height: 8rem;
+}
+/* приглашение на главном экране */
+.nc-fl3 {
+  display: flex;
+  gap: 0.7rem;
+  margin: 0.9rem 0 1rem;
+}
+.nc-fl3 .bdg {
+  width: 2.9rem;
+  height: 2.9rem;
+}
+html:not(.tb) .nc-fl3 {
+  margin: 0.4rem 0 0.6rem;
+}
+html:not(.tb) .nc-o section {
+  padding: 0.5rem;
+  gap: 0.1rem;
+}
+html:not(.tb) .nc-o .nc-f .bdg {
+  width: 3.2rem;
+  height: 3.2rem;
 }

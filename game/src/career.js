@@ -1639,6 +1639,7 @@ function newSeason() {
   const gone = id => id != null && !P(id),
     tc = u.tac;
   tc.xi = tc.xi.map(id => (gone(id) ? null : id));
+  G.offers = G.offers.filter(o => !gone(o.p));
   tc.sub = tc.sub.filter(id => !gone(id));
   for (const k of ['cap', 'pen', 'fk', 'cor']) if (gone(tc[k])) tc[k] = null;
   while (uc().sq.length < 18) {

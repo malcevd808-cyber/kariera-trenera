@@ -76,7 +76,8 @@ async def main():
             err = []; pg = await b.new_page(viewport=vp); watch(pg, err)
             if off: await pg.route('**/{klub,leto,telefon,baza,muzey,zadachi,reshenie,planui,glava,foto,stadion,prolet}.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=''))
             # страницы стоят на этих файлах: вместо них пустышки, здесь считаются только сезоны
-            STUB = {'hodui': '', 'pomosh': "const smOn = () => false, sqNow = () => 0, txL = () => [['sub', 'Состав']];", 'centr': "const cPl = (n, a, b, c) => n + ' ' + plural(n, a, b, c);", 'cvet': 'const cvOn = () => false;',
+            STUB = {'voprosy': '', 'zhreb': '', 'trsb': "const ncDay = () => 0, ncTour = () => 0, ncStage = () => 0, NCST = {}, ncSq = () => [], ncRes = () => 0, ncUser = () => null, ncTab = () => '', ntSl = (w, i) => i;",
+                    'hodui': '', 'pomosh': "const smOn = () => false, sqNow = () => 0, txL = () => [['sub', 'Состав']];", 'centr': "const cPl = (n, a, b, c) => n + ' ' + plural(n, a, b, c);", 'cvet': 'const cvOn = () => false;',
                     'karkas': "const KRS = {}, krOn = () => false, krRoot = () => null, krSec = () => 'main', krPl = () => 'b', krRail = () => '', krStrip = () => '', krLive = () => {};"}
             if off:
                 for n, body in STUB.items(): await pg.route(f'**/{n}.js', (lambda t: lambda r: r.fulfill(status=200, content_type='text/javascript', body=t))(body))
