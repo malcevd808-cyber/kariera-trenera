@@ -17,17 +17,30 @@ function zhAdd(z) {
 // вызывают makeEuro, euroAdvance, cupAdvance
 function zhPairs(k, r, p, big) {
   const me = G.u.club;
-  if (p.some(x => x.includes(me))) zhAdd({ k, r, t: 'p', p: p.map(x => x.slice()), me, m: G.mid, q: big ? 1 : 0 });
+  if (p.some(x => x.includes(me)))
+    zhAdd({ k, r, t: 'p', p: p.map(x => x.slice()), me, m: G.mid, q: big ? 1 : 0 });
 }
 function zhLeague(k) {
   const me = G.u.club,
-    F = G.fx.filter(f => f.k === k && typeof f.r === 'number' && (f.h === me || f.a === me)).sort((a, b) => a.r - b.r);
-  if (F.length) zhAdd({ k, r: 'L', t: 'l', l: F.map(f => (f.h === me ? [f.a, 1] : [f.h, 0])), me, q: 1, d: G.d });
+    F = G.fx
+      .filter(f => f.k === k && typeof f.r === 'number' && (f.h === me || f.a === me))
+      .sort((a, b) => a.r - b.r);
+  if (F.length)
+    zhAdd({ k, r: 'L', t: 'l', l: F.map(f => (f.h === me ? [f.a, 1] : [f.h, 0])), me, q: 1, d: G.d });
 }
 // группы сборных: g [{ n, t }]
 function zhGroups(k, g) {
   const my = G.sb && G.sb.my;
-  if (my && g.some(x => x.t.includes(my.c))) zhAdd({ k: 'NT_' + k, r: 'G', t: 'g', nt: 1, g: g.map(x => ({ n: x.n, t: x.t.slice() })), me: my.c, q: 1 });
+  if (my && g.some(x => x.t.includes(my.c)))
+    zhAdd({
+      k: 'NT_' + k,
+      r: 'G',
+      t: 'g',
+      nt: 1,
+      g: g.map(x => ({ n: x.n, t: x.t.slice() })),
+      me: my.c,
+      q: 1,
+    });
 }
 const ZHR = {
   L: 'Общий этап',
@@ -40,24 +53,31 @@ function zhSteps(z) {
   if (z.t === 'p') {
     const p = z.p.find(x => x.includes(z.me)),
       o = p[0] === z.me ? p[1] : p[0];
-    return [[0, z.me, ''], [1, o, 'соперник']];
+    return [
+      [0, z.me, ''],
+      [1, o, 'соперник'],
+    ];
   }
   const g = z.g.find(x => x.t.includes(z.me)),
     i = g.t.indexOf(z.me);
-  return [[i, z.me, `Группа ${g.n}`], ...g.t.map((c, j) => [j, c, `Корзина ${j + 1}`]).filter(x => x[0] !== i)];
+  return [
+    [i, z.me, `Группа ${g.n}`],
+    ...g.t.map((c, j) => [j, c, `Корзина ${j + 1}`]).filter(x => x[0] !== i),
+  ];
 }
 const zhSl = (i, c, w) =>
   `<div class="zh-s ${c != null ? 'on' : ''}" data-i="${i}">${c != null ? `${zhB(c)}<span><b class="ell">${zhN(c)}</b>${w ? `<small>${w}</small>` : ''}</span>` : '<i></i>'}</div>`;
 function zhTable(z) {
-  if (z.t === 'l') return `<div class="zh-g l${z.l.length > 6 ? ' two' : ''}">${z.l.map((_, i) => zhSl(i)).join('')}</div>`;
-  if (z.t === 'p')
-{
+  if (z.t === 'l')
+    return `<div class="zh-g l${z.l.length > 6 ? ' two' : ''}">${z.l.map((_, i) => zhSl(i)).join('')}</div>`;
+  if (z.t === 'p') {
     // остальные пары: до трёх с полными именами, больше коротко
     const L = z.p.filter(x => !x.includes(z.me)).slice(0, 9),
       s = L.length > 3,
       n = i => (s ? esc(C(i).ab) : zhN(i));
     return `<div class="zh-p">${zhSl(0)}<b class="wd">–</b>${zhSl(1)}</div><div class="zh-o ${s ? 's' : ''}" id="zhO">${L.map(
-      x => `<p>${zhB(x[0])}<span class="ell">${n(x[0])}</span><i>–</i><span class="ell">${n(x[1])}</span>${zhB(x[1])}</p>`
+      x =>
+        `<p>${zhB(x[0])}<span class="ell">${n(x[0])}</span><i>–</i><span class="ell">${n(x[1])}</span>${zhB(x[1])}</p>`
     ).join('')}</div>`;
   }
   const g = z.g.find(x => x.t.includes(z.me));
@@ -107,7 +127,10 @@ async function zhRun(z, a) {
       if (!live()) return;
       const cv = document.createElement('canvas');
       box.appendChild(cv);
-      const S = (ZH.S = new TRX.Zhreb(cv, { col: [th.a, '#FFFFFF'], n: z.t === 'p' ? Math.min(12, z.p.length * 2) : 11 }));
+      const S = (ZH.S = new TRX.Zhreb(cv, {
+        col: [th.a, '#FFFFFF'],
+        n: z.t === 'p' ? Math.min(12, z.p.length * 2) : 11,
+      }));
       S.cv = cv;
       const fit = () => S.size(box.clientWidth, box.clientHeight);
       fit();
@@ -132,7 +155,17 @@ async function zhRun(z, a) {
   for (const [i, c, w] of W) {
     if (!live()) return;
     const q = $('#zhQ');
-    if (q) q.textContent = z.t === 'g' ? (c === z.me ? 'Ваша сборная' : w) : z.t === 'p' ? (c === z.me ? 'Ваш клуб' : 'Ваш соперник') : `Соперник ${i + 1} из ${W.length}`;
+    if (q)
+      q.textContent =
+        z.t === 'g'
+          ? c === z.me
+            ? 'Ваша сборная'
+            : w
+          : z.t === 'p'
+            ? c === z.me
+              ? 'Ваш клуб'
+              : 'Ваш соперник'
+            : `Соперник ${i + 1} из ${W.length}`;
     const ms = W.length > 6 ? 1150 : 1700,
       b = $('#zhB');
     let pos = [0.5, 0.45];
@@ -169,7 +202,15 @@ async function zhFly(box, pos, i, c, w, hold, live) {
     dx = R.left - H.left + Math.min(R.width, R.height > 80 ? R.width : R.height) / 2 - x,
     dy = R.top - H.top + R.height / 2 - y;
   if (e.animate)
-    await e.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.3)`, opacity: 0.5 }], { duration: 360, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }).finished.catch(() => 0);
+    await e
+      .animate(
+        [
+          { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+          { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.3)`, opacity: 0.5 },
+        ],
+        { duration: 360, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }
+      )
+      .finished.catch(() => 0);
   e.remove();
   sl.outerHTML = zhSl(i, c, w);
   document.querySelector(`.zh-s[data-i="${i}"]`)?.classList.add('in');

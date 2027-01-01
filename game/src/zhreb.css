@@ -6,7 +6,8 @@
   grid-template-columns: 1.02fr 1fr;
   grid-template-rows: 1fr auto;
   gap: 0 1.6rem;
-  padding: calc(1.2rem + env(safe-area-inset-top)) calc(1.8rem + env(safe-area-inset-right)) calc(1.2rem + env(safe-area-inset-bottom)) calc(1.8rem + env(safe-area-inset-left));
+  padding: calc(1.2rem + env(safe-area-inset-top)) calc(1.8rem + env(safe-area-inset-right))
+    calc(1.2rem + env(safe-area-inset-bottom)) calc(1.8rem + env(safe-area-inset-left));
   overflow: hidden;
 }
 .zh > .zh-l,

@@ -10,7 +10,10 @@ function env(g) {
   const s = new T.Scene(),
     p = new T.PMREMGenerator(g),
     box = (w, h, x, y, z, c, k) => {
-      const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide }));
+      const m = new T.Mesh(
+        new T.PlaneGeometry(w, h),
+        new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide })
+      );
       m.position.set(x, y, z);
       m.lookAt(0, 0, 0);
       s.add(m);
@@ -26,7 +29,12 @@ function env(g) {
 }
 export class Zhreb {
   constructor(cv, o = {}) {
-    this.g = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'high-performance' });
+    this.g = new T.WebGLRenderer({
+      canvas: cv,
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
     this.g.setClearColor(0, 0);
     this.g.toneMapping = T.ACESFilmicToneMapping;
     this.g.toneMappingExposure = 1.05;
@@ -49,7 +57,16 @@ export class Zhreb {
   // шар из двух половин, по шву светлая полоса
   ball() {
     const G = new T.Group(),
-      m = (c, x = {}) => new T.MeshPhysicalMaterial({ color: c, roughness: 0.2, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, side: T.DoubleSide, ...x }),
+      m = (c, x = {}) =>
+        new T.MeshPhysicalMaterial({
+          color: c,
+          roughness: 0.2,
+          metalness: 0,
+          clearcoat: 1,
+          clearcoatRoughness: 0.06,
+          side: T.DoubleSide,
+          ...x,
+        }),
       H = [];
     for (const u of [0, 1]) {
       const h = new T.Group(),
@@ -94,7 +111,17 @@ void main(){vec3 N=normalize(n),V=normalize(v);if(dot(N,V)<0.)N=-N;float f=pow(1
       g = new T.LatheGeometry(P, 96),
       bk = new T.Mesh(g, gl(1)),
       fr = new T.Mesh(g, gl(0)),
-      rim = new T.Mesh(new T.TorusGeometry(Math.sin(a0) * R, 0.03, 16, 96), new T.MeshPhysicalMaterial({ color: '#FFFFFF', roughness: 0.06, metalness: 0.1, clearcoat: 1, transparent: true, opacity: 0.8 }));
+      rim = new T.Mesh(
+        new T.TorusGeometry(Math.sin(a0) * R, 0.03, 16, 96),
+        new T.MeshPhysicalMaterial({
+          color: '#FFFFFF',
+          roughness: 0.06,
+          metalness: 0.1,
+          clearcoat: 1,
+          transparent: true,
+          opacity: 0.8,
+        })
+      );
     bk.renderOrder = 1;
     fr.renderOrder = 5;
     rim.rotation.x = Math.PI / 2;
@@ -102,8 +129,26 @@ void main(){vec3 N=normalize(n),V=normalize(v);if(dot(N,V)<0.)N=-N;float f=pow(1
     rim.renderOrder = 6;
     this.top = Math.cos(a0) * R;
     const ft = new T.Mesh(
-      new T.LatheGeometry([[0, 0], [0.62, 0], [0.64, 0.03], [0.6, 0.07], [0.3, 0.12], [0.2, 0.2], [0.24, 0.28], [0.34, 0.32]].map(p => new T.Vector2(...p)), 64),
-      new T.MeshPhysicalMaterial({ color: this.col[0], roughness: 0.22, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08 })
+      new T.LatheGeometry(
+        [
+          [0, 0],
+          [0.62, 0],
+          [0.64, 0.03],
+          [0.6, 0.07],
+          [0.3, 0.12],
+          [0.2, 0.2],
+          [0.24, 0.28],
+          [0.34, 0.32],
+        ].map(p => new T.Vector2(...p)),
+        64
+      ),
+      new T.MeshPhysicalMaterial({
+        color: this.col[0],
+        roughness: 0.22,
+        metalness: 0.25,
+        clearcoat: 1,
+        clearcoatRoughness: 0.08,
+      })
     );
     ft.position.y = -R - 0.2;
     // мягкая тень под ножкой
@@ -116,7 +161,10 @@ void main(){vec3 N=normalize(n),V=normalize(v);if(dot(N,V)<0.)N=-N;float f=pow(1
     q.addColorStop(1, 'rgba(6,10,26,0)');
     x.fillStyle = q;
     x.fillRect(0, 0, 128, 128);
-    const sh = new T.Mesh(new T.PlaneGeometry(3.4, 3.4), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false }));
+    const sh = new T.Mesh(
+      new T.PlaneGeometry(3.4, 3.4),
+      new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false })
+    );
     sh.rotation.x = -Math.PI / 2;
     sh.position.y = -R - 0.205;
     this.s.add(sh, ft, bk, fr, rim);
@@ -130,7 +178,12 @@ void main(){vec3 N=normalize(n),V=normalize(v);if(dot(N,V)<0.)N=-N;float f=pow(1
         q = 0.3 + (i % 3) * 0.16;
       m.rotation.set(i * 1.3, i * 2.1, i * 0.7);
       this.s.add(m);
-      this.B.push({ m, p: V(Math.cos(a) * q, -0.75 + Math.floor(i / 5) * 0.45, Math.sin(a) * q), v: V(0, 0, 0), w: V(Math.sin(i), Math.cos(i * 2), 0.4) });
+      this.B.push({
+        m,
+        p: V(Math.cos(a) * q, -0.75 + Math.floor(i / 5) * 0.45, Math.sin(a) * q),
+        v: V(0, 0, 0),
+        w: V(Math.sin(i), Math.cos(i * 2), 0.4),
+      });
     }
   }
   size(w, h) {

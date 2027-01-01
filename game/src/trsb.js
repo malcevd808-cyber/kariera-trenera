@@ -24,17 +24,44 @@ function ncFake(c, j, g) {
     R = (a, b) => a + Math.floor(s() * (b - a + 1)),
     X = n => DB.players.filter(x => x[3] === n && / /.test(x[1]) && / /.test(x[2] || '')),
     L0 = X(c),
-    L = L0.length > 11 ? L0 : X(NCN[c] || { CAF: 'NGA', AFC: 'KSA', CSA: 'COL', CNA: 'COL' }[NTF[c]] || 'CRO'),
+    L =
+      L0.length > 11 ? L0 : X(NCN[c] || { CAF: 'NGA', AFC: 'KSA', CSA: 'COL', CNA: 'COL' }[NTF[c]] || 'CRO'),
     a = L[R(0, L.length - 1)],
     b = L[R(0, L.length - 1)],
     nm = (x, y) => x.split(' ')[0] + ' ' + y.split(' ').slice(-1)[0],
-    pos = [['GK'], [['CB'], ['RB'], ['LB'], ['CB']][j % 4], [['CM'], ['DM'], ['CM'], ['AM']][j % 4], [['ST'], ['RW'], ['LW'], ['ST']][j % 4]][g],
+    pos = [
+      ['GK'],
+      [['CB'], ['RB'], ['LB'], ['CB']][j % 4],
+      [['CM'], ['DM'], ['CM'], ['AM']][j % 4],
+      [['ST'], ['RW'], ['LW'], ['ST']][j % 4],
+    ][g],
     o = clamp((NTB[c] || 62) + R(-3, 2), 48, 78),
     bd = G.d - R(21 * 365, 32 * 365),
     p = {
-      id, n: nm(a[1], b[1]), ru: nm(a[2], b[2]), nat: c, b: bd, pos, o, of: o, pt: o, ht: g ? R(172, 190) : R(185, 196), ft: pos[0][0] === 'L' ? 'L' : 'R',
-      no: 0, c: null, ctr: G.d + 300, w: 0, at: mkAttrs(o, pos[0], hash(c + j), ageOf({ b: bd }, G.d)), mor: 68, fit: 100, fd: G.d, shp: 65, fm: 0,
-      s: [0, 0, 0, 0, 0, 0, 0, 0, 0], h: [], gen: 1,
+      id,
+      n: nm(a[1], b[1]),
+      ru: nm(a[2], b[2]),
+      nat: c,
+      b: bd,
+      pos,
+      o,
+      of: o,
+      pt: o,
+      ht: g ? R(172, 190) : R(185, 196),
+      ft: pos[0][0] === 'L' ? 'L' : 'R',
+      no: 0,
+      c: null,
+      ctr: G.d + 300,
+      w: 0,
+      at: mkAttrs(o, pos[0], hash(c + j), ageOf({ b: bd }, G.d)),
+      mor: 68,
+      fit: 100,
+      fd: G.d,
+      shp: 65,
+      fm: 0,
+      s: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      h: [],
+      gen: 1,
     };
   NTVP[id] = p;
   return id;
@@ -66,19 +93,53 @@ function ncTeam(c, sq) {
     k = ft.split('|').map(s => s.split(' ')),
     col = k[0].slice(1).map(t => t.split(':')),
     c1 = fmCol(k[0][0]),
-    c2 = [col.find(x => x[0] === 'O')?.[1].slice(2), ...k[0].slice(1).map(t => t.split(':')[1]?.split(',')[0]), 'w', 'k']
+    c2 = [
+      col.find(x => x[0] === 'O')?.[1].slice(2),
+      ...k[0].slice(1).map(t => t.split(':')[1]?.split(',')[0]),
+      'w',
+      'k',
+    ]
       .map(q => (q ? fmCol(q) : null))
       .find(q => q && q !== '#888888' && cdist(q, c1) > 60);
   return (NTVC[i] = {
-    i, n: natN(c), ru: natN(c), ab: c, c1, c2, pat: 's', r: Math.round(ntLv(c, sq)), r0: 70, lg: 'NT', dn: c, st: NCV[c] || 'Национальный стадион',
-    cap: 62000, sq: ncFill(c, sq), tb: 0, bal: 0, k0: 'nt:' + c, nt: c, ft,
+    i,
+    n: natN(c),
+    ru: natN(c),
+    ab: c,
+    c1,
+    c2,
+    pat: 's',
+    r: Math.round(ntLv(c, sq)),
+    r0: 70,
+    lg: 'NT',
+    dn: c,
+    st: NCV[c] || 'Национальный стадион',
+    cap: 62000,
+    sq: ncFill(c, sq),
+    tb: 0,
+    bal: 0,
+    k0: 'nt:' + c,
+    nt: c,
+    ft,
   });
 }
 // номера на футболках: клубный до 23, если он один, остальные по месту на поле
 function ncNums(sq) {
   const o = {},
     us = new Set(),
-    W = { GK: [1, 12, 23], RB: [2], LB: [3], CB: [4, 5, 15], DM: [6, 16], CM: [8, 14, 18], AM: [10, 20], RW: [7, 17], LW: [11, 21], ST: [9, 19], CF: [9, 19] },
+    W = {
+      GK: [1, 12, 23],
+      RB: [2],
+      LB: [3],
+      CB: [4, 5, 15],
+      DM: [6, 16],
+      CM: [8, 14, 18],
+      AM: [10, 20],
+      RW: [7, 17],
+      LW: [11, 21],
+      ST: [9, 19],
+      CF: [9, 19],
+    },
     L = sq.map(P).sort((a, b) => b.o - a.o),
     put = (p, n) => ((o[p.id] = n), us.add(n));
   const gk = L.find(p => p.pos[0] === 'GK');
@@ -144,8 +205,19 @@ function ncMake(x) {
     S = (x.t ? x.t.sq : Z.w.sq) || {};
   for (const c of [x.hc, x.ac]) ncTeam(c, S[c] || ntSquad(c));
   const f = {
-    id: 'nt', nt: 1, d: x.d, hc: x.hc, ac: x.ac, h: ncI(x.hc), a: ncI(x.ac), k: 'NT_' + x.k0, k0: x.k0, r: x.r0 === 'F' || NTRN[x.r0] ? x.r0 : 'G',
-    r0: x.r0, gn: x.gn, n: x.n ? 1 : 0,
+    id: 'nt',
+    nt: 1,
+    d: x.d,
+    hc: x.hc,
+    ac: x.ac,
+    h: ncI(x.hc),
+    a: ncI(x.ac),
+    k: 'NT_' + x.k0,
+    k0: x.k0,
+    r: x.r0 === 'F' || NTRN[x.r0] ? x.r0 : 'G',
+    r0: x.r0,
+    gn: x.gn,
+    n: x.n ? 1 : 0,
   };
   if (x.ko) f.ko = 1;
   f.vn = ncVen(x);
@@ -184,7 +256,8 @@ function ncOut() {
     my.tac = u.tac;
     my.conf = u.conf;
     my.fans = u.fans;
-    if (NCF && !NCF.s) my.fp = { d: NCF.d, v: { ...(NCF.pr ? { pr: 1 } : {}), ...(NCF.pw ? { pw: NCF.pw } : {}) } };
+    if (NCF && !NCF.s)
+      my.fp = { d: NCF.d, v: { ...(NCF.pr ? { pr: 1 } : {}), ...(NCF.pw ? { pw: NCF.pw } : {}) } };
   }
   const { club, tac, conf: cf, fans, goals } = NCU;
   G.u = Object.assign(NCU, u, { club, tac, conf: cf, fans, goals });
@@ -245,7 +318,8 @@ function ncMode() {
   venue = f => (f.nt ? f.vn : vn(f));
   // the national stadium is a big one and known by its name
   stMatch = (f, H) => (f.nt ? sm({ ...f, n: 1 }, H) : sm(f, H));
-  stKind = c => (c.nt ? { t: ['bowl', 'aren', 'pyl', 'track'][hash(c.nt) % 4], v: hash('нс' + c.nt) % 600 } : sk(c));
+  stKind = c =>
+    c.nt ? { t: ['bowl', 'aren', 'pyl', 'track'][hash(c.nt) % 4], v: hash('нс' + c.nt) % 600 } : sk(c);
   badge = (c, cl) => {
     if (!c || !c.nt) return bd(c, cl);
     const id = 'n' + ++SID;
@@ -294,7 +368,9 @@ function ncDone(f, x) {
     a: f.ac,
     s: f.s.slice(),
     p: f.p || null,
-    g: x.ev.filter(e => e.t === 'g' && !e.og && real(e.p)).map(e => [e.p, Math.min(120, Math.max(1, Math.round(e.m))), e.i]),
+    g: x.ev
+      .filter(e => e.t === 'g' && !e.og && real(e.p))
+      .map(e => [e.p, Math.min(120, Math.max(1, Math.round(e.m))), e.i]),
     xi: x.xi.map(l => l.filter(real)),
     sub: x.sub.map(l => l.map(s => s.in).filter(real)),
     inj: x.ev.filter(e => e.t === 'i' && real(e.p)).map(e => e.p),
@@ -350,7 +426,16 @@ const NCGN = {
     COPA: ['Кубок Америки', 'Кубка Америки'],
     CAN: ['Кубок Африки', 'Кубка Африки'],
   },
-  NCGV = ['', 'Поехать на', 'Выйти из группы', 'Выйти в 1/8 финала', 'Выйти в четвертьфинал', 'Выйти в полуфинал', 'Выйти в финал', 'Выиграть'];
+  NCGV = [
+    '',
+    'Поехать на',
+    'Выйти из группы',
+    'Выйти в 1/8 финала',
+    'Выйти в четвертьфинал',
+    'Выйти в полуфинал',
+    'Выйти в финал',
+    'Выиграть',
+  ];
 // турнир ближайшего лета для этой сборной
 function ncTr(c, y) {
   const k = ntFin(y);
@@ -365,7 +450,10 @@ function ncGoal(c) {
     rk = L => L.indexOf(c) + 1,
     R = ntRank();
   if (k && Z.ty !== y) {
-    const n = k === 'WC' ? rk(R) : rk(R.filter(x => (k === 'COPA' ? ['CSA', 'CNA'].includes(NTF[x]) : NTF[x] === NTF[c]))),
+    const n =
+        k === 'WC'
+          ? rk(R)
+          : rk(R.filter(x => (k === 'COPA' ? ['CSA', 'CNA'].includes(NTF[x]) : NTF[x] === NTF[c]))),
       B = { WC: [4, 10, 26], EURO: [3, 8, 17], COPA: [2, 6, 11], CAN: [3, 7, 12] }[k];
     // v: чего достигла сборная. 1 поехала, 2 вышла из группы, 4 четвертьфинал, 5 полуфинал, 6 финал, 7 победа
     return { k: 't', c: k, v: n <= B[0] ? 5 : n <= B[1] ? 4 : n <= B[2] ? 2 : 1, y };
@@ -379,7 +467,10 @@ function ncGoal(c) {
       return { k: 'g', n: s === 1 && Z.R[c] - Z.R[q[1]] < 70 ? 2 : clamp(s, 1, 3), gn: g.n, y };
     }
   }
-  const n = ntWins(y).filter(w => w.b > G.d).flatMap(w => w.m).filter(d => d > G.d).length,
+  const n = ntWins(y)
+      .filter(w => w.b > G.d)
+      .flatMap(w => w.m)
+      .filter(d => d > G.d).length,
     q = rk(R) <= 15 ? 1.8 : rk(R) <= 40 ? 1.5 : 1.2;
   return { k: 'p', n: Math.max(1, Math.round(n * q)), m: n, y };
 }
@@ -461,7 +552,14 @@ function ncTour(t) {
   msg(
     'Федерация футбола',
     `${NTN[t.k]}: ${natN(my.c)} едет`,
-    `Первый матч ${fd(ncList().find(f => f.t === t)?.d || t.d0)}.${g ? ` Соперники в группе: ${g.t.filter(c => c !== my.c).map(natN).join(', ')}.` : ''} До ${fd(t.d0 - 1)} можно изменить список из 23 игроков.`,
+    `Первый матч ${fd(ncList().find(f => f.t === t)?.d || t.d0)}.${
+      g
+        ? ` Соперники в группе: ${g.t
+            .filter(c => c !== my.c)
+            .map(natN)
+            .join(', ')}.`
+        : ''
+    } До ${fd(t.d0 - 1)} можно изменить список из 23 игроков.`,
     { t: 'nt', g: 'my' }
   );
 }
@@ -510,10 +608,15 @@ function ncLeave(w) {
 }
 function ncFire(t) {
   const my = G.sb.my;
-  msg('Федерация футбола', `${natN(my.c)}: вы больше не тренер`, `${t} Федерация решила искать нового тренера. Клуб остаётся за вами.`, {
-    t: 'nt',
-    g: 'my',
-  });
+  msg(
+    'Федерация футбола',
+    `${natN(my.c)}: вы больше не тренер`,
+    `${t} Федерация решила искать нового тренера. Клуб остаётся за вами.`,
+    {
+      t: 'nt',
+      g: 'my',
+    }
+  );
   G.u.rep = clamp(G.u.rep - 2.5, 30, 99);
   ncLeave(1);
 }
@@ -548,7 +651,12 @@ function ncDay() {
     if (g && !g.ok && g.k === 'p') ncJudge((my.p || 0) >= g.n);
     if (!Z.my) return;
     ncNew();
-    msg('Федерация футбола', 'Новая цель', `${natN(my.c)}: ${ncGoalT(my.g)[0].toLowerCase()}${ncGoalT(my.g).slice(1)}.`, { t: 'nt', g: 'my' });
+    msg(
+      'Федерация футбола',
+      'Новая цель',
+      `${natN(my.c)}: ${ncGoalT(my.g)[0].toLowerCase()}${ncGoalT(my.g).slice(1)}.`,
+      { t: 'nt', g: 'my' }
+    );
   }
 }
 
@@ -562,8 +670,10 @@ function ncSq(no) {
     o = (my.sq || []).filter(ok).slice(0, 23),
     n = g => o.filter(i => PG[P(i).pos[0]] === g).length;
   if (o.length < 23)
-    for (const i of ntSquad(c, no)) if (o.length < 23 && !o.includes(i) && n(PG[P(i).pos[0]]) < NTQ[PG[P(i).pos[0]]]) o.push(i);
-  if (o.length < 23) for (const p of A) if (o.length < 23 && !o.includes(p.id) && ok(p.id) && PG[p.pos[0]]) o.push(p.id);
+    for (const i of ntSquad(c, no))
+      if (o.length < 23 && !o.includes(i) && n(PG[P(i).pos[0]]) < NTQ[PG[P(i).pos[0]]]) o.push(i);
+  if (o.length < 23)
+    for (const p of A) if (o.length < 23 && !o.includes(p.id) && ok(p.id) && PG[p.pos[0]]) o.push(p.id);
   return o;
 }
 // список, который сейчас можно менять: ближайший сбор или турнир. null: сбор уже идёт
@@ -593,7 +703,9 @@ function ncSet(L) {
     if (b === Z.w) ntList(b);
     else {
       const s = new Set(uc().sq);
-      b.me = Object.values(b.sq).flat().filter(i => s.has(i) && !P(i).loan);
+      b.me = Object.values(b.sq)
+        .flat()
+        .filter(i => s.has(i) && !P(i).loan);
       b.me.forEach(i => (b.st[i] = b.st[i] || [0, 0, 0]));
     }
   }
@@ -611,19 +723,29 @@ USS.ncs = 'comp';
 uReg('ncs', () => {
   const my = ncMy();
   if (!my) {
-    NAV = [{ s: 'hub', a: { t: 'main' } }, { s: 'nt', a: {} }];
+    NAV = [
+      { s: 'hub', a: { t: 'main' } },
+      { s: 'nt', a: {} },
+    ];
     return SCR.nt({});
   }
   const L = ncPick(),
     can = ncCan(),
     A = (ntPool()[my.c] || []).filter(p => PG[p.pos[0]] === NCP.g),
-    V = [...new Set([...L.map(P).filter(p => PG[p.pos[0]] === NCP.g), ...A.slice(0, 26)])].sort((a, b) => ntSc(b) - ntSc(a)),
+    V = [...new Set([...L.map(P).filter(p => PG[p.pos[0]] === NCP.g), ...A.slice(0, 26)])].sort(
+      (a, b) => ntSc(b) - ntSc(a)
+    ),
     n = g => L.filter(i => PG[P(i).pos[0]] === g).length;
   return uPage({
     t: `${natN(my.c)}: состав`,
     k: 'ncs',
     cls: 'u-nt nc-s',
-    tabs: [['Вратари', 0], ['Защита', 1], ['Середина', 2], ['Атака', 3]].map(([t, g]) => [t, 'ncG:' + g, g === NCP.g, n(g)]),
+    tabs: [
+      ['Вратари', 0],
+      ['Защита', 1],
+      ['Середина', 2],
+      ['Атака', 3],
+    ].map(([t, g]) => [t, 'ncG:' + g, g === NCP.g, n(g)]),
     r: `<span class="u-mn"><b class="${L.length === 23 ? '' : 'bad'}">${L.length} / 23</b><small>${can ? (L.length === 23 ? 'в списке' : 'остальных добавит помощник') : 'сбор уже идёт'}</small></span>`,
     b: `<div class="sc" data-k="ncs${NCP.g}"><div class="nc-g">${V.map(p => {
       const on = L.includes(p.id),
@@ -829,7 +951,11 @@ const ncCard = () => {
   cMan = () => {
     const m = mn();
     if (!m || !ncCard()) return m;
-    const L = ncNow().map(P).filter(p => p && !inj(p) && p.pos[0] !== 'GK').sort((a, b) => b.o - a.o).slice(0, 5),
+    const L = ncNow()
+        .map(P)
+        .filter(p => p && !inj(p) && p.pos[0] !== 'GK')
+        .sort((a, b) => b.o - a.o)
+        .slice(0, 5),
       p = L[Math.floor(G.d / 3) % (L.length || 1)];
     return p ? { ...p, id: `m${p.id}`, kt: fmKits(ncTeam(G.sb.my.c, ncNow()))[0] } : m;
   };
@@ -845,7 +971,11 @@ const ncCard = () => {
       long = T.map(natN).sort((a, b) => b.length - a.length)[0],
       fs = uFit(long, TBL() ? (cMan() ? 22 : 27) : uCw() - 4, TN(1.6, 2.9));
     return `<p class="cv-k">${[kName('NT_' + f.k0), rName({ nt: 1, r0: f.r0, gn: f.gn })].filter(Boolean).join(', ')}</p>${T.map(c => `<div class="cv-c">${badge({ nt: c, c1: '#1B2A63' })}<b class="wd" style="${fs}">${natN(c)}</b></div>`).join('')}<div class="cv-w">${
-      !n ? '<b class="wd">Сегодня</b>' : n === 1 ? '<b class="wd">Завтра</b>' : `<b class="wd">${n}</b><span>${plural(n, 'день', 'дня', 'дней')}<br>до матча</span>`
+      !n
+        ? '<b class="wd">Сегодня</b>'
+        : n === 1
+          ? '<b class="wd">Завтра</b>'
+          : `<b class="wd">${n}</b><span>${plural(n, 'день', 'дня', 'дней')}<br>до матча</span>`
     }<em>${f.n ? 'нейтральное поле' : f.hc === ncMy().c ? 'дома' : 'в гостях'}</em></div><div class="u-bs">${
       n
         ? `<button class="u-bt w pri" data-a="adv">Дальше</button><button class="u-bt" data-a="go:ncs">Состав</button><button class="u-bt cv-o1" data-a="day" aria-label="Один день">+1</button>`
@@ -855,7 +985,8 @@ const ncCard = () => {
   uCenL = () => {
     const f = ncCard();
     if (!f || f.d !== G.d) return uc6();
-    const sd = c => `<div class="${c === ncMy().c ? 'me' : ''}">${badge({ nt: c, c1: '#1B2A63' })}<b class="wd" style="${uFit(natN(c), TN(6.4, 9), TN(0.95, 1.2))}">${natN(c)}</b></div>`;
+    const sd = c =>
+      `<div class="${c === ncMy().c ? 'me' : ''}">${badge({ nt: c, c1: '#1B2A63' })}<b class="wd" style="${uFit(natN(c), TN(6.4, 9), TN(0.95, 1.2))}">${natN(c)}</b></div>`;
     return `<div class="c6h"><span><b>${[kName('NT_' + f.k0), rName({ nt: 1, r0: f.r0, gn: f.gn })].filter(Boolean).join(', ')}</b></span></div><div class="c6v">${sd(f.hc)}<div class="c6m"><b class="wd">Сегодня</b><span>матч</span></div>${sd(f.ac)}</div><div class="u-bs"><button class="u-bt w pri" data-a="ncGo">Перейти к матчу</button><button class="u-bt" data-a="ncSim">Рассчитать</button></div>`;
   };
   tasks = () => {

@@ -238,12 +238,13 @@ function ntPlay(d, h, a, k, r, o = {}) {
       if (pn_[0] === pn_[1]) pn_[chance(0.5) ? 0 : 1]--;
     }
   }
-  const subs = S.map((l, i) =>
-    (mr ? mr.sub[i].map(P).filter(Boolean) : null) ||
-    shuffle(l.map(P).filter(p => p && !XI[i].includes(p) && PG[p.pos[0]] && !(p.inj && p.inj.u > d))).slice(
-      0,
-      4
-    )
+  const subs = S.map(
+    (l, i) =>
+      (mr ? mr.sub[i].map(P).filter(Boolean) : null) ||
+      shuffle(l.map(P).filter(p => p && !XI[i].includes(p) && PG[p.pos[0]] && !(p.inj && p.inj.u > d))).slice(
+        0,
+        4
+      )
   );
   if (mr) g.push(...mr.g);
   for (const i of mr ? [] : [0, 1])
@@ -311,7 +312,11 @@ function ntOn() {
     Z.r0 = { ...Z.R };
     if (ntEv(G.y)) {
       Z.c = { NL: ntNL(), Q: null };
-      if (typeof zhGroups === 'function') zhGroups('NL', Z.c.NL.g.slice(0, 4).some(g => Z.my && g.tb[Z.my.c]) ? Z.c.NL.g.slice(0, 4) : Z.c.NL.g.slice(4));
+      if (typeof zhGroups === 'function')
+        zhGroups(
+          'NL',
+          Z.c.NL.g.slice(0, 4).some(g => Z.my && g.tb[Z.my.c]) ? Z.c.NL.g.slice(0, 4) : Z.c.NL.g.slice(4)
+        );
     } else if (!Z.c.Q) {
       // the game began here: the first four rounds are played without us
       Z.c.Q = ntQual();
