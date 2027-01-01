@@ -295,9 +295,9 @@ export const HS = {
     pal: [0, 0.22, -0.97],
     tail: 13,
     row: 2,
-    fd: 0.3,
-    f0: -0.2,
-    f1: 0.5,
+    fd: 0.45,
+    f0: -0.7,
+    f1: 0,
   },
   34: { k: 'b', kos: 1, tp: 0.1, sd: 0.6, bk: 0.6, a: 0.5, fl: 'b', n: 14, r: 0.4 },
   22: { k: 't', tp: 2.6, sd: 1.6, bk: 1.8, a: 0.8, fl: 'u', up: 1, sp: 0.6, r: 0.33 },
@@ -1360,6 +1360,7 @@ export function hair(K, ob, P, N, q = 1, { dt = 1, bk = 1 } = {}) {
       const cnt = Math.min(
           R.length,
           (S.n || 1) *
+            (S.pal && !near ? 1.5 : 1) *
             (fine && S.pl ? 1.9 : fine ? 1.25 : 1) *
             (S.k === 'd'
               ? q > 0
@@ -1416,7 +1417,7 @@ export function hair(K, ob, P, N, q = 1, { dt = 1, bk = 1 } = {}) {
         if (S.pal) {
           // жгут идёт по голове к узлу; у пальмы каждый второй выходит из него фонтаном, у хвоста все висят за шеей
           const u0 = norm([r.x, r.y, r.z]),
-            sg = (r.x < 0 ? -1 : 1) * (S.tail ? 0.25 + 0.5 * rs() : 0),
+            sg = (r.x < 0 ? -1 : 1) * (S.tail ? 0.04 + 0.66 * rs() : 0),
             u1 = norm([S.pal[0] + sg, S.pal[1], S.pal[2]]),
             m1 = near ? 8 : 4,
             m2 = ou ? (near ? 7 : 4) : 0,
