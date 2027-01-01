@@ -35,7 +35,7 @@ const pRel = v =>
 // a player reacts to public words in his own way
 const PCH = ['ранимый', 'боец', 'спокойный', 'с характером'],
   pch = p => hash('ch' + (p.k || p.n)) % 4;
-const prMod = p => {
+let prMod = p => {
   const m = G.prm;
   return m ? (p.c === m.a ? m.u : p.c === m.b ? m.o : 0) : 0;
 };
@@ -169,7 +169,7 @@ const PQS = [
         h: '«Мы обязаны побеждать»: тренер сам поднял ставки',
       },
       {
-        t: `«${x.on}» играет лучше, чем говорит таблица. Лёгкой прогулки не ждите.`,
+        t: `«${x.on}» играет лучше, чем стоит в таблице. Легко не будет.`,
         s: 'calm',
         e: { m: 1, c: 1, r: 1, op: -0.2 },
       },

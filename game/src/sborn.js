@@ -211,9 +211,12 @@ function ntPlay(d, h, a, k, r, o = {}) {
     sq = c => (o.sq && o.sq[c]) || ntSquad(c),
     S = [sq(h), sq(a)],
     D_ = ntLv(h, S[0]) - ntLv(a, S[1]) + (o.n ? 0 : 1.8),
-    s = [poisson(1.32 * Math.exp(D_ * 0.075)), poisson(1.32 * Math.exp(-D_ * 0.075))],
+    // the coach of the user has already played it: his score, his goals, his eleven
+    mr = Z.my && Z.my.r && Z.my.r.d === d && Z.my.r.h === h && Z.my.r.a === a ? Z.my.r : null,
+    s = mr ? mr.s.slice() : [poisson(1.32 * Math.exp(D_ * 0.075)), poisson(1.32 * Math.exp(-D_ * 0.075))],
     g = [],
-    XI = S.map(l => {
+    XI = S.map((l, z0) => {
+      if (mr) return mr.xi[z0].map(P).filter(Boolean);
       const L = l.map(P).filter(Boolean),
         o_ = [];
       NTX.forEach((n, z) =>
@@ -227,8 +230,8 @@ function ntPlay(d, h, a, k, r, o = {}) {
       );
       return o_;
     });
-  let pn_ = null;
-  if (o.ko && s[0] === s[1]) {
+  let pn_ = mr ? mr.p : null;
+  if (!mr && o.ko && s[0] === s[1]) {
     if (chance(0.45)) s[chance(0.5 + D_ * 0.02) ? 0 : 1]++;
     else {
       pn_ = [ri(3, 5), ri(3, 5)];
@@ -236,12 +239,14 @@ function ntPlay(d, h, a, k, r, o = {}) {
     }
   }
   const subs = S.map((l, i) =>
+    (mr ? mr.sub[i].map(P).filter(Boolean) : null) ||
     shuffle(l.map(P).filter(p => p && !XI[i].includes(p) && PG[p.pos[0]] && !(p.inj && p.inj.u > d))).slice(
       0,
       4
     )
   );
-  for (const i of [0, 1])
+  if (mr) g.push(...mr.g);
+  for (const i of mr ? [] : [0, 1])
     for (let n = 0; n < s[i]; n++) {
       const p = wpick(
         [...XI[i], ...subs[i]],
@@ -266,7 +271,7 @@ function ntPlay(d, h, a, k, r, o = {}) {
       }
       setFit(p, fitNow(p) - (sb ? 7 : ri(15, 22)));
       p.mor = clamp((p.mor ?? 65) + (sb ? 0.5 : 1.5) + n * 2, 5, 99);
-      if (!sb && !p.inj && chance(0.022)) {
+      if (!p.inj && (mr ? mr.inj.includes(p.id) : !sb && chance(0.022))) {
         const j = rollInj();
         p.inj = { n: j.n, u: G.d + j.d };
         if (st) st[2] = 1;
@@ -284,7 +289,9 @@ function ntPlay(d, h, a, k, r, o = {}) {
     K = k === 'F' ? 10 : o.ko || NTRN[r] ? 45 : 25;
   Z.R[h] = Math.round((Z.R[h] || 1000) + K * v);
   Z.R[a] = Math.round((Z.R[a] || 1000) - K * v);
-  return [d, h, a, k, r, s[0], s[1], g, pn_];
+  const m_ = [d, h, a, k, r, s[0], s[1], g, pn_];
+  if (Z.my && (h === Z.my.c || a === Z.my.c)) ncRes(m_, h === Z.my.c ? D_ : -D_);
+  return m_;
 }
 const fitOf = p => (p.c === G.u.club ? fitNow(p) : 90);
 const ntV = (h, a) => `${natN(h)} – ${natN(a)}`;
@@ -304,6 +311,7 @@ function ntOn() {
     Z.r0 = { ...Z.R };
     if (ntEv(G.y)) {
       Z.c = { NL: ntNL(), Q: null };
+      if (typeof zhGroups === 'function') zhGroups('NL', Z.c.NL.g.slice(0, 4).some(g => Z.my && g.tb[Z.my.c]) ? Z.c.NL.g.slice(0, 4) : Z.c.NL.g.slice(4));
     } else if (!Z.c.Q) {
       // the game began here: the first four rounds are played without us
       Z.c.Q = ntQual();
@@ -361,7 +369,8 @@ function ntDay() {
     ntMine().forEach(p => (p.mor = clamp((p.mor ?? 65) + 2, 5, 99)));
   }
   const i = w.m.indexOf(day);
-  if (i >= 0) {
+  // the round of the day may be over already: the coach played in it himself
+  if (i >= 0 && w.dn !== day) {
     ntRound(Z.n, w, day);
     delete w.fx[Z.n];
     Z.n++;
@@ -373,7 +382,7 @@ const ntMine = (w = G.sb && G.sb.w) => (w ? w.me.map(P).filter(p => p && p.c ===
 function ntCall(x) {
   const Z = G.sb,
     w = (Z.w = { ...x, sq: {}, me: [], ask: {}, kp: [], st: {}, fx: {}, on: 0 });
-  for (const c in NTF) w.sq[c] = ntSquad(c);
+  for (const c in NTF) w.sq[c] = Z.my && Z.my.c === c ? ncSq() : ntSquad(c);
   Z.f = Z.f.filter(m => m[0] > G.d - 130);
   if (ntSlot(G.y, Z.n + w.m.length - 1)[0] === 'Q' && !Z.c.Q) Z.c.Q = ntQual();
   w.m.forEach((_, i) => (w.fx[Z.n + i] = ntFix(G.y, Z.n + i)));
@@ -474,11 +483,16 @@ function ntNew(k, y) {
         .forEach((m, r) => m.forEach(([h, a]) => t.fx.push([d0 + r * 5 + (i % 4), h, a, i])))
     );
   }
-  L.forEach(c => (t.sq[c] = ntSquad(c)));
+  L.forEach(c => (t.sq[c] = Z.my && Z.my.c === c ? ncSq() : ntSquad(c)));
   const s = new Set(uc().sq);
   t.me = L.flatMap(c => t.sq[c]).filter(i => s.has(i) && !P(i).loan);
   t.me.forEach(i => (t.st[i] = [0, 0, 0]));
   Z.T.push(t);
+  ncTour(t);
+  if (t.g.length && Z.my && typeof zhGroups === 'function') {
+    zhGroups(k, t.g);
+    if (t.sq[Z.my.c] && G.zh && G.zh.length) G.zh[G.zh.length - 1].m = G.mid;
+  }
   if (Z.T.length > 5) Z.T.shift();
   if (t.me.length)
     msg(
@@ -502,8 +516,10 @@ function ntTour(day) {
       ntNew('CAN', y);
     }
   }
-  for (const t of Z.T) {
-    if (!t.on) continue;
+  for (const t of Z.T) if (t.on && t.dn !== day) ntTDay(t, day);
+}
+function ntTDay(t, day) {
+  {
     const o = { n: 1, sq: t.sq, st: t.st };
     if (t.fx) {
       for (const f of t.fx.filter(x => x[0] === day)) {
@@ -514,7 +530,7 @@ function ntTour(day) {
       if (!t.ko.length && t.fx.every(f => f.length > 4)) ntKo(t, day);
     }
     const R = t.ko[t.ko.length - 1];
-    if (!R) continue;
+    if (!R) return;
     for (const f of R.m)
       if (f[0] === day && f.length < 4) {
         const m = ntPlay(day, f[1], f[2], t.k, R.r, { ...o, ko: 1 });
@@ -540,6 +556,7 @@ function ntKo(t, day) {
     m = [];
   for (let i = 0; i < n; i += 2) m.push([0, S[i], S[i + 1]]);
   ntPutKo(t, m, day + 3);
+  ncStage(t, c => (S.includes(c) ? 0 : 1));
 }
 function ntPutKo(t, m, d) {
   const n = m.length,
@@ -548,7 +565,9 @@ function ntPutKo(t, m, d) {
   t.ko.push({ r: { 16: 'R32', 8: 'R16', 4: 'QF', 2: 'SF', 1: 'F' }[n], m });
 }
 function ntNext(t, R, day) {
-  const W = R.m.map(f => f[7]);
+  const W = R.m.map(f => f[7]),
+    lost = R.m.map(f => (f[1] === f[7] ? f[2] : f[1]));
+  ncStage(t, c => (lost.includes(c) ? NCST[R.r] : R.r === 'F' && W[0] === c ? 7 : 0));
   if (R.r !== 'F') {
     const m = [];
     for (let i = 0; i < W.length; i += 2) m.push([0, W[i], W[i + 1]]);
@@ -586,7 +605,7 @@ function ntAsk(id) {
   p.mor = clamp((p.mor ?? 65) - (tired ? 1 : ok ? 8 : 4), 5, 99);
   if (ok) {
     w.kp.push(+id);
-    w.sq[p.nat] = ntSquad(p.nat, w.kp);
+    w.sq[p.nat] = G.sb.my && G.sb.my.c === p.nat ? ncSq(w.kp) : ntSquad(p.nat, w.kp);
     ntList(w);
   }
   return { ok, tired };
@@ -635,7 +654,7 @@ function ntMe() {
           : ['Сборные', ''],
     fx = w
       ? w.m
-          .flatMap((d, i) => (w.fx[Z.n - w.m.filter(x => x < G.d).length + i] || []).map(f => [d, ...f]))
+          .flatMap((d, i) => (w.fx[ntSl(w, i)] || []).map(f => [d, ...f]))
           .filter(f => P0.some(p => p.nat === f[1] || p.nat === f[2]))
       : [];
   return `<div class="nt-a"><div class="nt-l"><div class="nt-h"><b class="wd">${hd[0]}</b><span class="m">${hd[1]}</span></div><div class="sc" data-k="ntm">${
@@ -758,6 +777,7 @@ function ntTn() {
 uReg('nt', a => {
   ntOn();
   const T = [
+    ['my', G.sb.my ? natN(G.sb.my.c) : 'Тренер', ncTab],
     ['me', 'Наши игроки', ntMe],
     ['mt', 'Матчи', ntMt],
     ['tb', 'Таблицы', ntTbs],
@@ -801,7 +821,7 @@ uReg('ntc', a => {
 });
 Object.assign(ACT, {
   ntT(k) {
-    uDir(['me', 'mt', 'tb', 'tn', 'rk'], NTU.t, k);
+    uDir(['my', 'me', 'mt', 'tb', 'tn', 'rk'], NTU.t, k);
     NTU.t = k;
     render(1);
   },
@@ -856,6 +876,7 @@ Object.assign(ACT, {
   endDay = () => {
     e();
     ntDay();
+    ncDay();
   };
   const h = UHT.sea;
   // the calendar is always in the header, its place is for the national teams
@@ -875,7 +896,7 @@ Object.assign(ACT, {
     return (
       m(i) +
       (s && s.a && s.a.t === 'nt'
-        ? `<button class="u-bt w" data-a="go:nt${s.a.g ? ':tn' : ':me'}">Открыть сборные</button>`
+        ? `<button class="u-bt w" data-a="go:nt:${s.a.g === 'my' ? 'my' : s.a.g ? 'tn' : 'me'}">Открыть сборные</button>`
         : '')
     );
   };

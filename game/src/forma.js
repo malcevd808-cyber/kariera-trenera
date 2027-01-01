@@ -1013,7 +1013,7 @@ function fmRows(c) {
   const b = fmBase(c),
     own = !b || b[3] !== c.c1 || b[4] !== c.c2 || b[5] !== c.pat,
     t = !own && typeof FORMATAB !== 'undefined' && FORMATAB[fmId(c)];
-  return (t || fmMake(c)).slice(0, 3).map((s, i) => fmDet(fmSeason(s, c, fmY(), i), c, fmY(), i));
+  return (c.ft ? c.ft.split('|').concat(fmMake(c)[2]) : t || fmMake(c)).slice(0, 3).map((s, i) => fmDet(fmSeason(s, c, fmY(), i), c, fmY(), i));
 }
 // [домашняя, гостевая, третья]
 function fmKits(c) {

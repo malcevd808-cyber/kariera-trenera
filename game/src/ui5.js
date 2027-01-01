@@ -434,6 +434,8 @@ SCR.post = a => {
 ACT.postN = () => {
   const a = cur().a,
     f = G.fx[a.f];
+  // the page of the match has been left already
+  if (!f || !a.r) return home();
   if (!isFr(f.k) && !f.pp && (f.pw || chance(f.ko || Math.abs(a.r.s[0] - a.r.s[1]) >= 3 ? 0.75 : 0.34))) {
     f.pp = 1;
     if (prOpen('post', f, a.r, 1)) return;

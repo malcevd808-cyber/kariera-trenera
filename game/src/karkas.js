@@ -158,7 +158,7 @@ const krCup = () => {
   ACT.tab = t => (KRS[t] ? ACT.kr(t) : home());
 }
 // what the big button does now
-const krDo = () => {
+let krDo = () => {
   if (ADV.on) return ['st', 'Стоп', 'advStop', 'остановить дни'];
   if (psAsk()) return ['go', 'Выбор', 'go:psi', 'предсезонный турнир'];
   const f = userFx();

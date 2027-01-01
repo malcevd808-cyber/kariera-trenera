@@ -338,6 +338,7 @@ function spStart() {
 // ---------- кто на форме ----------
 // у своего клуба по договорам, у остальных постоянный спонсор только на вид
 function spOf(c) {
+  if (c.nt) return {};
   if (G && G.u && c.i === G.u.club && G.clubs[c.i] === c) {
     const o = {};
     for (const k of spS().c) o[k.p] = k.s;

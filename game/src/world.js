@@ -2,10 +2,15 @@
 let G = null,
   FXD = null,
   NP = null;
-const C = i => G.clubs[i],
-  P = i => G.pl[i],
-  squad = i => G.clubs[i].sq.map(P);
-const uc = () => G.clubs[G.u.club];
+// national teams are clubs of their own only for a match (trsb.js): they never get into G.clubs and into a save.
+// NTON: the coach works with his national team now, G.u is its copy for that time
+let NTON = 0;
+const NTVC = {},
+  NTVP = {};
+const C = i => G.clubs[i] || NTVC[i],
+  P = i => G.pl[i] || (i > 899999 ? NTVP[i] : G.pl[i]),
+  squad = i => C(i).sq.map(P);
+const uc = () => C(G.u.club);
 const cn = i => {
     const c = typeof i === 'object' ? i : C(i);
     return SET.cyr && c.ru ? c.ru : c.n;
@@ -320,6 +325,9 @@ function cupAdvance(cup) {
       `${kName(cup.k)}: ${RN[nr]}`,
       `Соперник: ${cn(f.h === G.u.club ? f.a : f.h)}. Матч ${fd(f.d)}, ${f.n ? 'на нейтральном поле' : f.h === G.u.club ? 'дома' : 'в гостях'}.`
     );
+    const q = [];
+    for (let i = 0; i < al.length; i += 2) q.push([al[i], al[i + 1]]);
+    if (typeof zhPairs === 'function') zhPairs(cup.k, nr, q, al.length < 9 && nr !== 'F');
   }
 }
 function winnerOf(f) {
@@ -376,7 +384,13 @@ function makeEuro(k, ids) {
   ids.forEach(i => (G.tb[k][i] = [0, 0, 0, 0, 0, 0, 0, '']));
   G.sc[k] = {};
   sh.forEach((m, r) => m.forEach(([h, a]) => addFx(k, r, MW(G.y, MD[r]) + off, h, a)));
+  if (typeof zhLeague === 'function') zhLeague(k);
 }
+// the opponents of the seeds: two neighbours in the table change places by lot
+const seedMix = L => {
+  for (let i = 0; i + 1 < L.length; i += 2) if (chance(0.5)) [L[i], L[i + 1]] = [L[i + 1], L[i]];
+  return L;
+};
 function euroAdvance(e) {
   const off = EUR[e.k].off,
     mk = (r, prs) => {
@@ -392,18 +406,21 @@ function euroAdvance(e) {
           `${EUR[e.k].n}: ${RN[r]}`,
           `Соперник: ${cn(p[0] === G.u.club ? p[1] : p[0])}. Первый матч ${fd(MW(G.y, EKO[r][0]) + off)}.`
         );
+      if (p && typeof zhPairs === 'function') zhPairs(e.k, r, prs, 1);
     };
   if (e.ph === 'L') {
     if (G.fx.some(f => f.k === e.k && !f.s)) return;
     const t = table(e.k).map(x => x.c);
     if (e.k === 'ACL') {
       const p = [];
-      for (let i = 0; i < 8; i++) p.push([t[i], t[15 - i]]);
+      const q = seedMix([0, 1, 2, 3, 4, 5, 6, 7].map(i => t[15 - i]));
+      for (let i = 0; i < 8; i++) p.push([t[i], q[i]]);
       mk('R16', p);
     } else {
       e.top = t.slice(0, 8);
       const p = [];
-      for (let i = 0; i < 8; i++) p.push([t[8 + i], t[23 - i]]);
+      const q = seedMix([0, 1, 2, 3, 4, 5, 6, 7].map(i => t[23 - i]));
+      for (let i = 0; i < 8; i++) p.push([t[8 + i], q[i]]);
       mk('PO', p);
     }
     return;
@@ -422,12 +439,13 @@ function euroAdvance(e) {
   const s = G.fx.filter(f => f.k === e.k && f.r === e.ph && f.leg === 2);
   if (!s.length || s.some(f => !f.s)) return;
   const w = s.map(tieWinner);
-  if (e.ph === 'PO')
+  if (e.ph === 'PO') {
+    const q = seedMix(w.slice().reverse());
     mk(
       'R16',
-      e.top.map((t, i) => [t, w[7 - i]])
+      e.top.map((t, i) => [t, q[i]])
     );
-  else if (e.ph === 'R16' || e.ph === 'QF') {
+  } else if (e.ph === 'R16' || e.ph === 'QF') {
     const n = e.ph === 'R16' ? 'QF' : 'SF',
       o = shuffle(w),
       p = [];
@@ -546,7 +564,7 @@ function setFit(p, v) {
   p.fit = clamp(Math.round(v), 20, 100);
   p.fd = G.d;
 }
-const avail = p => !(p.inj && p.inj.u > G.d) && !p.ban;
+const avail = p => !(p.inj && p.inj.u > G.d) && (!p.ban || !!NTON);
 function eff(p, pos) {
   return (
     p.o -
@@ -964,7 +982,7 @@ function rate(res) {
         6.45 +
         clamp(gd, -3, 3) * 0.22 +
         gauss() * 0.42 +
-        (P(id).o - C(P(id).c).r) * 0.02 +
+        (NTON ? 0 : (P(id).o - C(P(id).c).r) * 0.02) +
         (res.s[1 - i] === 0 && PG[P(id).pos[0]] < 2 ? 0.45 : 0);
     });
     res.sub[i].forEach(s => (res.rat[s.in] = 6.3 + clamp(gd, -3, 3) * 0.12 + gauss() * 0.3));

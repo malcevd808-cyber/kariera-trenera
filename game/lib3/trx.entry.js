@@ -422,7 +422,9 @@ import { Stadion, STSITE } from './stad.entry.js';
 import { GNAMES as STGR } from './stad.grounds.js';
 import { REF, AR, FOUR, COACH as COACHES, MED, SUB } from './pole3.live.js';
 import { Kit as ObKit, Studio as ObStudio, SKIN as ObSkin, HAIR as ObHair } from './oblik.entry.js';
+import { Zhreb } from './zhreb.entry.js';
 window.TRX = {
+  Zhreb,
   Stadion,
   STSITE,
   STGR,

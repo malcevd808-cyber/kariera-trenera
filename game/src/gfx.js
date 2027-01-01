@@ -605,6 +605,8 @@ const TRO = {
   },
 };
 const tro = (k, cl = '', o = '') => {
+  // there is no cup for a friendly match or a qualification of national teams
+  if (k === 'NT_F' || k === 'NT_Q') return '';
   const q = trKey(k);
   return q && TRM[q] ? `<canvas class="tro ${cl}" data-tr="${k}" ${o}></canvas>` : '';
 };

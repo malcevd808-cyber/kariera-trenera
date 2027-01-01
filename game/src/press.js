@@ -514,7 +514,7 @@ const PRS = {
         return [y + lead, p, f, 0];
       };
       this.cam([0, 0, 40, 0], 0.9, { dyn: follow(42, -0.115, 0.14) });
-      this.low(G.u.nm, `главный тренер «${cn(uc())}»`);
+      this.low(G.u.nm, NTON ? `тренер сборной, ${cn(uc())}` : `главный тренер «${cn(uc())}»`);
       await this.wait(2300);
       // reporters, then back to the table
       this.photo(1);
@@ -597,7 +597,7 @@ const PRS = {
       this.cam(this.on3(me, 16.5, 0.46, 0.13, 0.75), 0, { z: 0.006 });
       me.lk = S.V(Math.sign(jm.g.position.x) * 0.4, 1.45, 1);
     }
-    this.low(G.u.nm, `главный тренер «${cn(uc())}»`);
+    this.low(G.u.nm, NTON ? `тренер сборной, ${cn(uc())}` : `главный тренер «${cn(uc())}»`);
     const qh = big.querySelector('.prq').outerHTML;
     big.innerHTML =
       qh +

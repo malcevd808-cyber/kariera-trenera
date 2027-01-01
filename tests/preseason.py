@@ -59,6 +59,8 @@ async def main():
 
             async def look(n, js):
                 await pg.evaluate(js); await pg.wait_for_timeout(1300)
+                # строки въезжают снизу: на медленной машине они ещё в пути
+                await pg.evaluate("()=>document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})")
                 err.extend(f'{nm}, {n}: {x}' for x in await pg.evaluate(BOX))
                 await pg.screenshot(path=os.path.join(OUT, f"pre_{'t' if nm == 'планшет' else 'p'}_{n}.jpg"), type='jpeg', quality=85)
             await pg.evaluate("()=>{for(let i=0;i<4&&!psAsk();i++)endDay();G.pr=null}")
