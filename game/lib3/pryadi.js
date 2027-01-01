@@ -57,7 +57,7 @@ export const HS = {
   5: { k: 'r', tp: 6.4, sd: 2.6, bk: 2.8, a: 0.92, fl: 'p', up: 0.55, sp: 0.16, sm: 1 },
   6: { k: 'r', tp: 8.5, sd: 3.4, bk: 3.6, a: 0.92, fl: 'b', up: 0.4, sp: 0.12 },
   7: { k: 'r', tp: 2.3, sd: 0.7, bk: 0.8, a: 0.9, fl: 'u', up: 1, sp: 0.35, fd: 0.8, f0: -0.45, f1: 0.15 },
-  8: { k: 'c', tp: 5.5, sd: 1.5, bk: 1.7, a: 0.92, fl: 'q', up: 0.95, sp: 0.6, r: 0.4 },
+  8: { k: 'c', tp: 5.5, sd: 1.5, bk: 1.7, a: 0.92, fl: 'q', up: 0.95, sp: 0.6, r: 0.4, hug: 2.9 },
   9: { k: 'c', tp: 13, sd: 12, bk: 13, a: 0.92, fl: 'm', up: 0.75, sp: 0.5, r: 0.7 },
   10: { k: 'c', tp: 9, sd: 7.4, bk: 7.8, a: 0.95, fl: 'u', up: 1, rad: 1.5, sp: 0.5, r: 0.34 },
   11: { k: 'd', tp: 14, sd: 11, bk: 13, a: 0.86, fl: 'm', up: 0.3, sp: 0.3, r: 0.36, nar: 1, hug: 2.6 },
@@ -79,6 +79,7 @@ export const HS = {
     fd: 0.06,
     f0: -0.25,
     f1: 0.34,
+    hug: 2.9,
   },
   17: {
     k: 'r',
@@ -230,7 +231,20 @@ export const HS = {
   // пучок на макушке: виден и спереди
   37: { k: 'r', tp: 15, sd: 15, bk: 17, a: 0.92, fl: 'k', up: 0.1, sp: 0.04, bun: 1, kn: [0, 9.9, -7.2] },
   // крупные кудри сверху и по бокам, падают на лоб
-  38: { k: 'c', tp: 8, sd: 4.4, bk: 5, a: 0.95, fl: 'h', up: 0.85, sp: 0.6, r: 0.46, cl: 1, n: 0.9 },
+  38: {
+    k: 'c',
+    tp: 8,
+    sd: 4.4,
+    bk: 5,
+    a: 0.95,
+    fl: 'h',
+    up: 0.85,
+    sp: 0.6,
+    r: 0.46,
+    cl: 1,
+    n: 0.9,
+    hug: 3.5,
+  },
   // средняя длина с мягким пробором, по бокам до челюсти
   39: {
     k: 'r',
@@ -245,6 +259,45 @@ export const HS = {
     tf: 0.45,
     wv: 0.5,
     hug: 2.4,
+  },
+  // густая чёлка волной до бровей
+  40: { k: 'r', tp: 8.6, sd: 4.4, bk: 4.8, a: 0.94, fl: 'f', up: 0.5, sp: 0.3, wv: 0.8, tf: 0.8, hug: 2.5 },
+  // дреды, собранные пальмой на макушке
+  41: {
+    k: 'd',
+    tp: 12,
+    sd: 9,
+    bk: 11,
+    a: 0.88,
+    fl: 'k',
+    up: 0.1,
+    sp: 0.03,
+    r: 0.36,
+    n: 0.62,
+    pal: [0, 0.97, -0.16],
+    row: 2,
+    fd: 0.35,
+    f0: -0.3,
+    f1: 0.5,
+  },
+  // дреды назад: лоб и виски открыты, концы висят за шеей
+  42: {
+    k: 'd',
+    tp: 12,
+    sd: 9,
+    bk: 11,
+    a: 0.86,
+    fl: 'k',
+    up: 0.1,
+    sp: 0.03,
+    r: 0.38,
+    n: 0.75,
+    pal: [0, 0.22, -0.97],
+    tail: 13,
+    row: 2,
+    fd: 0.3,
+    f0: -0.2,
+    f1: 0.5,
   },
   34: { k: 'b', kos: 1, tp: 0.1, sd: 0.6, bk: 0.6, a: 0.5, fl: 'b', n: 14, r: 0.4 },
   22: { k: 't', tp: 2.6, sd: 1.6, bk: 1.8, a: 0.8, fl: 'u', up: 1, sp: 0.6, r: 0.33 },
@@ -868,7 +921,32 @@ export function hair(K, ob, P, N, q = 1, { dt = 1, bk = 1 } = {}) {
     const near = q >= 0;
     // ободок
     const hoop = () => {
-      if ((S.band || S.hoop) && q > -2) {
+      if (ob.bandc === 2 && q > -2) {
+        // широкая повязка прямо под линией волос
+        const L = [],
+          m = near ? 26 : 12;
+        for (let j = 0; j < m; j++) {
+          const a = (j / (m - 1) - 0.5) * 3.5,
+            ph = at(st.L, Math.min(1.35, Math.abs(a) * 0.72)) + 0.015 + 0.1 * ss(0.5, 1.6, Math.abs(a)),
+            v = norm([
+              Math.sin(a) * Math.cos(ph * 0.92),
+              Math.sin(ph * 0.92),
+              Math.cos(a) * Math.cos(ph * 0.92),
+            ]),
+            R1 = sk.at(v[0], v[1], v[2]) + 0.25 + 0.7 * ss(0.6, 1.3, Math.abs(a));
+          L.push([v[0] * R1, v[1] * R1, v[2] * R1]);
+        }
+        for (const y of [-0.28, 0.06, 0.4])
+          o.tube(
+            L.map(p => [p[0], p[1] + y, p[2]]),
+            () => 0.3,
+            0.05,
+            0,
+            7,
+            1,
+            near ? 6 : 3
+          );
+      } else if ((S.band || S.hoop) && q > -2) {
         // тонкий ободок от уха до уха поверх волос
         const L = [],
           m = near ? 22 : 12;
@@ -1301,6 +1379,7 @@ export function hair(K, ob, P, N, q = 1, { dt = 1, bk = 1 } = {}) {
         ),
         // передние ряды ровно по линии роста: лоб открыт, кожи между жгутами не видно
         F = [];
+      let pc = 0;
       if (S.row && near)
         for (let y = 0; y < S.row; y++)
           for (let x = -1; x <= 1.001; x += 0.125) {
@@ -1321,7 +1400,8 @@ export function hair(K, ob, P, N, q = 1, { dt = 1, bk = 1 } = {}) {
         const r = i < 0 ? F[i + F.length] : R[i];
         if (i >= 0 && inside(r, 0.5) < 0.25) continue;
         if (S.fd < 0.9 && r.th > 0.7 && lerp(S.fd, 1, ss(S.f0, S.f1, r.ph)) < 0.7) continue;
-        const l = len(r) * (0.8 + 0.35 * rs()),
+        const ou = S.pal && (S.tail ? pc++ % 3 === 0 : i >= 0 && pc++ % 2 === 0 && pc < 40),
+          l = len(r) * (0.8 + 0.35 * rs()),
           m = S.k === 'd' ? (near ? (S.tp > 20 ? 18 : 12) : S.tp > 20 ? 9 : 6) : near ? 5 : 3,
           [L] = grow(
             r,
@@ -1331,11 +1411,54 @@ export function hair(K, ob, P, N, q = 1, { dt = 1, bk = 1 } = {}) {
             S.k === 'd' ? 0.9 : 0.05,
             comb(S, r, side, rs)
           ),
-          k = S.r * (S.k === 't' && !near ? 1.5 : 1) * (S.k === 'd' && !near ? 1.35 : 1),
+          k = S.r * (S.k === 't' && !near ? 1.5 : 1) * (S.k === 'd' && !near ? 1.35 : 1) * (ou ? 1.5 : 1),
           f = rs() * 6;
+        if (S.pal) {
+          // жгут идёт по голове к узлу; у пальмы каждый второй выходит из него фонтаном, у хвоста все висят за шеей
+          const u0 = norm([r.x, r.y, r.z]),
+            sg = (r.x < 0 ? -1 : 1) * (S.tail ? 0.25 + 0.5 * rs() : 0),
+            u1 = norm([S.pal[0] + sg, S.pal[1], S.pal[2]]),
+            m1 = near ? 8 : 4,
+            m2 = ou ? (near ? 7 : 4) : 0,
+            a1 = pc * 1.2 + 0.5 * rs(),
+            g1 = ob.ln ? clamp(ob.ln, 0.5, 1.6) : 1,
+            ht = (0.95 + 0.45 * rs()) * g1,
+            w1 = 0.45 + 0.55 * rs();
+          L.length = 0;
+          for (let j = 0; j < m1; j++) {
+            const t = j / (m1 - 1),
+              v = norm([lerp(u0[0], u1[0], t), lerp(u0[1], u1[1], t), lerp(u0[2], u1[2], t)]),
+              R1 =
+                sk.at(v[0], v[1], v[2]) +
+                S.r * 0.5 +
+                (S.tail ? 0.7 * w1 : 1.1) * ss(0.55, 1, t) +
+                0.25 * rs();
+            L.push([v[0] * R1, v[1] * R1, v[2] * R1]);
+          }
+          const e0 = L[m1 - 1],
+            x1 = Math.sign(sg || 1) * (3 + 7.5 * rs()),
+            dl = (S.tail || 0) * g1 * (0.65 + 0.6 * rs());
+          for (let j = 1; j <= m2; j++) {
+            const t = j / m2;
+            if (S.tail)
+              L.push([
+                lerp(e0[0], x1, ss(0, 0.6, t)) + 0.5 * Math.sin(t * 5 + pc),
+                e0[1] - (dl + 1.5) * t,
+                e0[2] + lerp(0, 2.2 + 2.5 * (1 - w1), ss(0.1, 1, t)),
+              ]);
+            else
+              L.push([
+                e0[0] + Math.cos(a1) * (0.5 + 6.2 * w1 * t) * ht,
+                e0[1] +
+                  (4.4 * t * (1.15 - 0.55 * w1) - 6.5 * w1 * t * t) * ht +
+                  0.6 * Math.sin(Math.min(1, t * 2) * 1.57),
+                e0[2] + (Math.sin(a1) * 0.85 - 0.25) * (0.5 + 5.6 * w1 * t) * ht,
+              ]);
+          }
+        }
         for (let j = 1; j < L.length; j++) L[j][0] += Math.sin(f + j) * 0.12;
         if (fine && !(lt && S.tp > 20)) {
-          const n1 = Math.round(Math.max(lt ? 9 : 14, l * (lt ? 1.55 : 2.6))),
+          const n1 = Math.round(Math.max(lt ? 9 : 14, (S.pal ? 15 : l) * (lt ? 1.55 : 2.6))),
             r1 = k * 0.62,
             f1 = rs() * 6.28,
             sh = 0.8 + 0.35 * rs();
