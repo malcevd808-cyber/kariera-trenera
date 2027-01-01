@@ -213,13 +213,39 @@ export const HS = {
   // распущенные до плеч, зачёсаны назад, поверх тонкий ободок
   35: { k: 'r', tp: 22, sd: 17, bk: 19, a: 0.92, fl: 'b', up: 0.3, sp: 0.1, sm: 1, hoop: 1, hug: 2.4 },
   // пышная шапка кудрей в стороны и вниз, лоб открыт ободком
-  36: { k: 'c', tp: 16, sd: 20, bk: 19, a: 0.95, fl: 'j', up: 1.05, sp: 0.4, r: 0.5, hoop: 1, n: 1.25, cl: 1 },
+  36: {
+    k: 'c',
+    tp: 16,
+    sd: 20,
+    bk: 19,
+    a: 0.95,
+    fl: 'j',
+    up: 1.05,
+    sp: 0.4,
+    r: 0.5,
+    hoop: 1,
+    n: 1.25,
+    cl: 1,
+  },
   // пучок на макушке: виден и спереди
   37: { k: 'r', tp: 15, sd: 15, bk: 17, a: 0.92, fl: 'k', up: 0.1, sp: 0.04, bun: 1, kn: [0, 9.9, -7.2] },
   // крупные кудри сверху и по бокам, падают на лоб
   38: { k: 'c', tp: 8, sd: 4.4, bk: 5, a: 0.95, fl: 'h', up: 0.85, sp: 0.6, r: 0.46, cl: 1, n: 0.9 },
   // средняя длина с мягким пробором, по бокам до челюсти
-  39: { k: 'r', tp: 16, sd: 10, bk: 13, a: 0.92, fl: 't', up: 0.5, sp: 0.1, sm: 1, tf: 0.45, wv: 0.5, hug: 2.4 },
+  39: {
+    k: 'r',
+    tp: 16,
+    sd: 10,
+    bk: 13,
+    a: 0.92,
+    fl: 't',
+    up: 0.5,
+    sp: 0.1,
+    sm: 1,
+    tf: 0.45,
+    wv: 0.5,
+    hug: 2.4,
+  },
   34: { k: 'b', kos: 1, tp: 0.1, sd: 0.6, bk: 0.6, a: 0.5, fl: 'b', n: 14, r: 0.4 },
   22: { k: 't', tp: 2.6, sd: 1.6, bk: 1.8, a: 0.8, fl: 'u', up: 1, sp: 0.6, r: 0.33 },
 };
@@ -558,7 +584,11 @@ function comb(S, o, side, R) {
     case 'j': {
       // спереди назад под ободок, дальше в стороны и вниз
       const fr = ss(3.2, 6.2, z) * top;
-      d = [clamp(x * 0.34, -1.35, 1.35) * (1 - 0.7 * fr), -0.35 * top - 0.5 * (1 - top), -0.3 - 1.0 * fr - 0.35 * bk];
+      d = [
+        clamp(x * 0.34, -1.35, 1.35) * (1 - 0.7 * fr),
+        -0.35 * top - 0.5 * (1 - top),
+        -0.3 - 1.0 * fr - 0.35 * bk,
+      ];
       break;
     }
     case 'h': // от макушки во все стороны, спереди на лоб
@@ -849,7 +879,10 @@ export function hair(K, ob, P, N, q = 1, { dt = 1, bk = 1 } = {}) {
               Math.cos(a) * 0.93,
               Math.cos(a) * (S.hoop ? 0.62 : 0.36) - (S.hoop ? 0 : 0.05) * a * a,
             ]),
-            R1 = sk.at(v[0], v[1], v[2]) + (S.hoop ? (S.k === 'c' ? 1.5 : 1.15) : 1.25) + (S.hoop ? 0.5 : 0.75) * Math.cos(a / 1.2);
+            R1 =
+              sk.at(v[0], v[1], v[2]) +
+              (S.hoop ? (S.k === 'c' ? 1.5 : 1.15) : 1.25) +
+              (S.hoop ? 0.5 : 0.75) * Math.cos(a / 1.2);
           L.push([v[0] * R1, v[1] * R1, v[2] * R1]);
         }
         o.tube(L, () => 0.42, 0.16, 0, 7, 1, near ? 6 : 3);
@@ -1030,7 +1063,10 @@ export function hair(K, ob, P, N, q = 1, { dt = 1, bk = 1 } = {}) {
       }
     } else if (S.k === 'c' && !S.af) {
       // завитки: лента идёт спиралью вокруг своей пряди
-      const cnt = Math.min(R.length, Math.round((S.n || 1) * (S.tp > 9 ? 1300 : 2600) * Q * (near || S.tp > 9 ? 1 : 0.6)));
+      const cnt = Math.min(
+        R.length,
+        Math.round((S.n || 1) * (S.tp > 9 ? 1300 : 2600) * Q * (near || S.tp > 9 ? 1 : 0.6))
+      );
       for (let i = 0; i < cnt; i++) {
         let r = R[i];
         const d = inside(r, rs());
@@ -1052,7 +1088,11 @@ export function hair(K, ob, P, N, q = 1, { dt = 1, bk = 1 } = {}) {
         l *= S.rad && !S.af ? 0.4 + 0.6 * ss(0, 3.6, d) : 0.55 + 0.45 * ss(0, 1.2, d);
         const lay = i / cnt,
           D = comb(S, r, side, rs),
-          turns = clamp(l / (S.r * 4.6), 0.7, fine && S.cl ? 8 : S.r > 0.65 ? 2.6 : fine && S.tp > 9 ? 4.8 : 4),
+          turns = clamp(
+            l / (S.r * 4.6),
+            0.7,
+            fine && S.cl ? 8 : S.r > 0.65 ? 2.6 : fine && S.tp > 9 ? 4.8 : 4
+          ),
           m = near
             ? Math.max(5, Math.min(fine && S.cl ? 40 : fine && S.tp > 9 ? 26 : 18, Math.round(turns * 5.5)))
             : Math.max(4, Math.round(turns * 2.5)),
@@ -1146,7 +1186,10 @@ export function hair(K, ob, P, N, q = 1, { dt = 1, bk = 1 } = {}) {
         for (let q1 = 0; q1 < (lt ? 2 : rs() < dt ? 4 : 1); q1++) {
           // третья пружинка у самой кожи: у линии роста не видно голого ободка
           const h =
-              q1 === 2 ? b * 0.5 * rs() : b * (lt ? 0.6 + 0.42 * Math.sqrt(rs()) : (0.5 + 0.55 * Math.sqrt(rs())) * (1 + 0.3 * kl)) - 0.1,
+              q1 === 2
+                ? b * 0.5 * rs()
+                : b * (lt ? 0.6 + 0.42 * Math.sqrt(rs()) : (0.5 + 0.55 * Math.sqrt(rs())) * (1 + 0.3 * kl)) -
+                  0.1,
             n = norm([r.nx + (rs() - 0.5) * 0.9, r.ny + (rs() - 0.5) * 0.9, r.nz + (rs() - 0.5) * 0.9]),
             u = norm([n[1] + 0.01, -n[0], 0.2]),
             v = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]],
@@ -1912,7 +1955,12 @@ function cap(K, ob, S, st, P, N, o, lod, q = -1, fine_ = 0) {
       if (a > 0.05) {
         const cr = S.fl === 'c' ? 0.12 + 1.5 * ss(3.6, 1.2, Math.abs(P[v * 3])) : 1,
           t = S.af
-            ? (ball(S, st, th, ph, g) * (fine_ > 1 ? 0.62 : fine_ ? 0.66 + 0.09 * NZ(P[v * 3] * 0.9, P[v * 3 + 1] * 0.9, P[v * 3 + 2] * 0.9) : 1) +
+            ? (ball(S, st, th, ph, g) *
+                (fine_ > 1
+                  ? 0.62
+                  : fine_
+                    ? 0.66 + 0.09 * NZ(P[v * 3] * 0.9, P[v * 3 + 1] * 0.9, P[v * 3 + 2] * 0.9)
+                    : 1) +
                 (q < 0 ? 0.7 * ss(0.5, 2, d) * ss(0.35, 0.8, f) : 0)) *
               ss(-0.1, 0.35, d) *
               ea
