@@ -343,8 +343,10 @@ export class Arena {
     this.lights();
     if (o.bare) return;
     this.name();
-    this.cloth();
-    this.flags();
+    if (!o.empty) {
+      this.cloth();
+      this.flags();
+    }
     if (o.derby) this.smoke();
     if (!o.ext && (o.std ? this.P.open || this.P.small || k < 3 : k < 3)) this.outside();
     this.tifo = o.derby || k === 5 ? 1 : 0;

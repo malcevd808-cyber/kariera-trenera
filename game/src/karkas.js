@@ -182,12 +182,17 @@ ACT.krGo = () => {
   NAV = [{ s: 'hub', a: { t: 'main' } }];
   ACT.adv();
 };
+// the big button stands only where time goes: on «Сегодня» and before a match. In the other sections it was in the way (the owner, 01.01.2027)
+let krBig = () => {
+  const c = cur();
+  return ADV.on || c.s === 'pre' || (c.s === 'hub' && (!c.a || !c.a.t || c.a.t === 'main') && !psAsk());
+};
 const krBd = n => (n ? `<i class="u-bd1">${n > 99 ? 99 : n}</i>` : ''),
   krCnt = s => sum(KRS[s].L, p => (p[2] && (p[2] !== 'med' || s !== 'team') ? KRN[p[2]]() || 0 : 0));
 function krRail() {
   const s = krSec(),
     [i, n, a, t] = krDo();
-  return `<nav class="kr" id="kr" style="${uSty(uNeu())}"><button class="kr-c" data-a="kr:main:0" aria-label="${esc(cn(uc()))}">${badge(uc())}</button><div class="kr-l">${Object.keys(
+  return `<nav class="kr ${krBig() ? '' : 'nog'}" id="kr" style="${uSty(uNeu())}"><button class="kr-c" data-a="kr:main:0" aria-label="${esc(cn(uc()))}">${badge(uc())}</button><div class="kr-l">${Object.keys(
     KRS
   )
     .map(
@@ -196,7 +201,7 @@ function krRail() {
     )
     .join(
       ''
-    )}</div><button class="kr-g ${i}" data-a="${a}" data-pb="Y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" aria-hidden="true">${KRG[i]}</svg><span>${n}<small>${esc(t)}</small></span></button></nav>`;
+    )}</div>${!krBig() ? '' : `<button class="kr-g ${i}" data-a="${a}" data-pb="Y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" aria-hidden="true">${KRG[i]}</svg><span>${n}<small>${esc(t)}</small></span></button>`}</nav>`;
 }
 const krMoney = () =>
   `<button class="kr-m" data-a="kr:off:2" aria-label="Бюджет"><b>${money(uc().tb)}</b><small>${fdy(G.d)}</small></button>`;

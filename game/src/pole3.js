@@ -526,13 +526,16 @@
       for (const [a, q] of D.pos) Q.set(a, [q[0] - 52.5, q[1] - 34]);
       const wall = [],
         jos = [];
-      if (P3.S.live3 && D.sh) for (const a of D.pos.keys()) a.on && wall.push(this.slot(a.id));
-      else if (P3.S.live3 && D.cr) {
+      if (P3.S.live3 && D.sh) 
+        for (const a of D.pos.keys()) a.on && a.i !== D.i && (!D.wl || D.wl.has(a)) && wall.push(this.slot(a.id));
+      else if (P3.S.live3 && D.cr && !D.zn) {
         const O = [...D.pos.keys()].filter(a => a.on && a.i !== D.i),
           gx = m.dir[D.i] > 0 ? 52.5 : -52.5;
         for (const a of D.pos.keys()) {
           if (!a.on || a.i !== D.i || !O.length) continue;
           const p = Q.get(a);
+          // кто остался сзади, того не опекают в штрафной
+          if (Math.abs(p[0] - gx) > 26) continue;
           O.sort(
             (x, y) =>
               Math.hypot(Q.get(x)[0] - p[0], Q.get(x)[1] - p[1]) -
@@ -879,6 +882,8 @@
         // вид стадиона и его стройка: stadion.js
         std: typeof stMatch === 'function' ? stMatch(f, H) : null,
         ab: H.ab,
+        // занятие на поле: трибуны пустые
+        empty: f.tr ? 1 : 0,
         derby: typeof isDrb === 'function' && isDrb(f),
         cup: kName(f.k),
         ads,

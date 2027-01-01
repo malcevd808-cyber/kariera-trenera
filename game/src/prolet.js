@@ -31,7 +31,7 @@ const PRO = {
       w = wxOf(f),
       cap = stMatch(f, H).cap,
       st = venue(f) || 'Стадион';
-    return `<div class="scr prs st3 fl pro" id="prl"><div class="pr3" id="pr3"></div><div class="tk-ld" id="tkl">${badge(H)}<b class="wd">${esc(st)}</b><i><u id="tkp"></u></i></div><div class="pro-t" id="prt"><small>${[kName(f.k), rName(f)].filter(Boolean).join(', ')}</small><b class="wd">${esc(st)}</b><span class="pro-m">${badge(H)}${esc(cn(H))}<i></i>${esc(cn(A))}${badge(A)}</span><span>${kNum(cap)} мест, ${WXT[w.t]}, ${WXN[w.w].toLowerCase()}, ${w.c > 0 ? '+' : ''}${w.c}°</span></div><div class="st3-b"><button class="u-bt" data-a="prN">Пропустить</button></div></div>`;
+    return `<div class="scr prs st3 fl pro" id="prl"><div class="pr3" id="pr3"></div><div class="tk-ld" id="tkl">${badge(H)}<b class="wd">${esc(st)}</b><i><u id="tkp"></u></i></div><div class="pro-t" id="prt"><small>${[kName(f.k), rName(f)].filter(Boolean).join(', ')}</small><b class="wd">${esc(st)}</b><span class="pro-m">${badge(H)}${esc(cn(H))}<i></i>${esc(cn(A))}${badge(A)}</span><span>${kNum(cap)} мест, ${WXT[w.t]}, ${WXN[w.w].toLowerCase()}, ${w.c > 0 ? '+' : ''}${w.c}°</span></div><div class="st3-b"><button class="u-bt" data-a="proN">Пропустить</button></div></div>`;
   },
   async load() {
     if (this.S || this.job) return;
@@ -163,7 +163,7 @@ const PRO = {
 };
 SCR.pro = a => PRO.html(G.fx[a.f]);
 SCR.pro.after = () => PRO.load();
-ACT.prN = () => cur().s === 'pro' && PRO.end();
+ACT.proN = () => cur().s === 'pro' && PRO.end();
 document.addEventListener('pointerup', e => {
   if (cur().s === 'pro' && !e.target.closest('button') && PRO.S && !PRO.job && PRO.S.time - PRO.S.t0 > 0.5)
     PRO.end();

@@ -1389,6 +1389,7 @@ class Match {
         D0.pos.set(a, [x + ((gx - x) / d) * 9.1, y + ((34 - y) / d) * 9.1 + (n - 1.5) * 0.8])
       );
     }
+    STD.set(this, D0, y);
     if (k === 'PK') {
       for (const a of this.ag)
         if (a.on && a !== tk) {
@@ -1431,6 +1432,7 @@ class Match {
       a.y = 34;
       return this.shoot(a, 0.77, { pk: 1 });
     }
+    if ((d.sd || d.sh) && STD.exec(this, d, a)) return;
     if (d.sh && rnd() < 0.72) {
       const X = this.ax(i, a.x);
       return this.shoot(a, clamp(0.075 - (PL - X - 18) * 0.003 + (a.sho - 75) * 0.0012, 0.02, 0.12), {});
@@ -1544,6 +1546,7 @@ class Match {
     const q = 4.3;
     const pl = this.pl;
     this.res = {
+      sdl: 1, // голы со стандартов отмечены самим матчем
       dl: this.dl, // decisions of the coach and what came of them
       // where the attacks went and which side was chosen most of the time
       pl:

@@ -1,0 +1,310 @@
+/* стандарты: классы sd- */
+.sd-pg .u-bd {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  gap: 1.4rem;
+}
+.sd-l {
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+/* поле держит свои пропорции и помещается в любую высоту */
+.sd-b {
+  position: relative;
+  width: min(100cqw, 144.9cqh);
+  height: min(100cqh, 69cqw);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sd-f {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 1.1rem;
+  overflow: visible;
+}
+.sd-f .g {
+  fill: #17804a;
+}
+.sd-f .s {
+  fill: #1c8c52;
+}
+.sd-f .l path,
+.sd-f .gl {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 2.6;
+}
+.sd-f .gl {
+  stroke: #fff;
+  stroke-width: 5;
+}
+.sd-f .z {
+  stroke: rgb(255 255 255 / 0.35);
+  stroke-width: 2;
+  stroke-dasharray: 10 12;
+}
+.sd-f .w {
+  fill: none;
+  stroke: #ffe45c;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 13;
+}
+.sd-b > em {
+  position: absolute;
+  left: 1rem;
+  bottom: 0.5rem;
+  font-style: normal;
+  font-size: 0.8rem;
+  color: rgb(255 255 255 / 0.8);
+  pointer-events: none;
+}
+.sd-o {
+  position: absolute;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: -0.575rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 45%, #b9c2cc);
+  box-shadow: 0 0.2rem 0.4rem rgb(0 0 0 / 0.4);
+}
+.sd-p {
+  position: absolute;
+  width: 4.4rem;
+  margin: -1.45rem 0 0 -2.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  touch-action: none;
+  z-index: 2;
+  color: #fff;
+}
+.sd-p .fc,
+.sd-p > i {
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 50%;
+  border: 0.14rem solid rgb(255 255 255 / 0.95);
+  background: #0d3f2a;
+  object-fit: cover;
+  object-position: 50% 0;
+  box-shadow: 0 0.25rem 0.6rem rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+.sd-p.me .fc {
+  border-color: #ffe45c;
+}
+.sd-p b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.74rem;
+  line-height: 1.15;
+  margin-top: 0.1rem;
+  text-shadow: 0 0.06rem 0.25rem rgb(0 0 0 / 0.8);
+  pointer-events: none;
+}
+.sd-p.bk .fc {
+  opacity: 0.85;
+}
+.sd-p.dr {
+  z-index: 6;
+}
+.sd-p.dr .fc {
+  transform: scale(1.16);
+}
+.sd-p.st {
+  width: 3.2rem;
+  margin-left: -1.6rem;
+}
+.sd-p.lie {
+  opacity: 0.8;
+}
+.sd-g {
+  position: absolute;
+  width: 3.6rem;
+  height: 3.6rem;
+  margin: -1.8rem;
+  border-radius: 50%;
+  border: 0.16rem solid #ffe45c;
+  background: rgb(255 228 92 / 0.18);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  z-index: 3;
+  pointer-events: none;
+}
+.sd-g i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: #ffe45c;
+}
+/* за этот мяч кольцо и тянут: в самом кольце стоят игроки */
+.sd-g em {
+  pointer-events: auto;
+  position: absolute;
+  right: -2.1rem;
+  top: -1.3rem;
+  width: 2.8rem;
+  height: 2.8rem;
+  display: grid;
+  place-items: center;
+}
+.sd-g em:before {
+  content: '';
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: #ffe45c;
+  box-shadow: 0 0.2rem 0.5rem rgb(0 0 0 / 0.35);
+}
+.sd-g.dr {
+  z-index: 6;
+  background: rgb(255 228 92 / 0.34);
+}
+.sd-r {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  justify-content: center;
+}
+.sd-t,
+.sd-k {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  text-align: left;
+  min-height: 3rem;
+}
+.sd-t .fc {
+  width: 3rem;
+  height: 3rem;
+  border: 0;
+  background: none;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.sd-t small,
+.sd-k small {
+  display: block;
+  color: var(--m);
+  font-size: 0.82rem;
+}
+.sd-t b,
+.sd-k b {
+  display: block;
+}
+.sd-k .cv-r b {
+  font-size: 0.92rem;
+}
+.sd-c {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.sd-c button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 1.4rem;
+  background: rgb(var(--d3) / 0.28);
+  font-size: 0.9rem;
+}
+.sd-c button.on {
+  background: rgb(var(--i3));
+  color: rgb(var(--d3));
+  font-weight: 700;
+}
+.sd-r .u-bt.w {
+  align-self: flex-start;
+}
+/* занятие на поле */
+#sdH {
+  position: absolute;
+  z-index: 6;
+  left: calc(1rem + env(safe-area-inset-left));
+  top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.4rem 0.5rem 0.4rem 1.2rem;
+  border-radius: 1.8rem;
+  background: rgb(10 22 48 / 0.72);
+  color: #fff;
+}
+.sd-on .sb,
+.sd-on .mc,
+.sd-on .cm,
+.sd-on #plw,
+.sd-on #plm,
+.sd-on #par {
+  display: none !important;
+}
+.sd-e {
+  position: absolute;
+  inset: auto 0 12% 0;
+  width: min(30rem, 86%);
+  margin: auto;
+  padding: 1.6rem 1.8rem;
+  border-radius: 1.4rem;
+  background: linear-gradient(150deg, var(--b), var(--c));
+  color: rgb(var(--i3));
+  text-align: center;
+  z-index: 8;
+}
+.sd-e > b {
+  font-size: 1.7rem;
+}
+.sd-e p {
+  margin: 0.35rem 0;
+}
+.sd-e .u-bs {
+  justify-content: center;
+  margin-top: 1rem;
+}
+.sd-in {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  align-items: flex-start;
+  justify-content: center;
+}
+/* телефон */
+html:not(.tb) .sd-pg .u-bd {
+  gap: 0.9rem;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+}
+html:not(.tb) .sd-p {
+  width: 3.3rem;
+  margin: -1.1rem 0 0 -1.65rem;
+}
+html:not(.tb) .sd-p .fc,
+html:not(.tb) .sd-p > i {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+html:not(.tb) .sd-p b {
+  font-size: 0.6rem;
+}
+html:not(.tb) .sd-g {
+  width: 2.8rem;
+  height: 2.8rem;
+  margin: -1.4rem;
+}
+html:not(.tb) .sd-r {
+  gap: 0.6rem;
+  justify-content: flex-start;
+}
+.sd-k .cv-r {
+  width: 3.6rem;
+  height: 3.6rem;
+  flex: none;
+}

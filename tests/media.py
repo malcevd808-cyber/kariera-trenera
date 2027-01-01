@@ -56,7 +56,10 @@ await new Promise(r=>setTimeout(r,330));const I=[...document.querySelectorAll('#
             await pg.evaluate("()=>{home();go('acad')}"); await pg.wait_for_timeout(600); await shot('akademiya')
             # вход в карьеру и матч: экран загрузки появляется и уходит сам
             await pg.evaluate("()=>{home();ACT.exit?0:0;window.Lp=ACT.load(1)}"); await shot('vhod')
-            await pg.evaluate("()=>window.Lp"); await pg.wait_for_timeout(500)
+            await pg.evaluate("()=>window.Lp")
+            # без видеокарты первый живой портрет занимает процессор на пару секунд
+            try: await pg.wait_for_function("()=>!document.querySelectorAll('.ld').length", timeout=9000)
+            except Exception: pass
             if await pg.evaluate("()=>document.querySelectorAll('.ld').length"): err.append('экран загрузки не закрылся после входа')
             await pg.evaluate("()=>{home();while(!userFx())endDay();G.cer=null;G.sum=null;SET.intro=0;SET.m3=0;SET.sf=0;fixTac();go('pre');ACT.play()}"); await pg.wait_for_timeout(120); await shot('match_zagruzka')
             try:

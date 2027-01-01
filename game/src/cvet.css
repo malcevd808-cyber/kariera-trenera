@@ -679,6 +679,9 @@ html.cv.rb .kr ~ .ux .u-ft button {
   min-width: 0;
   padding: 0 1.05rem;
 }
+html.cv.rb .kr.nog ~ .ux .u-ft {
+  right: 1.9rem;
+}
 /* в одной строке с «Дальше» главная только она */
 html.cv.rb .kr ~ .ux .u-ft button {
   background: rgb(255 255 255 / 0.18);

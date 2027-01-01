@@ -948,6 +948,15 @@ Object.assign(ACT, {
 }
 
 // ----- главный экран: матч сборной, если он раньше матча клуба
+const ncInv = () => {
+  const o = G && G.sb && !G.sb.my && !G.ch && G.sb.of;
+  return o && o.d === G.d && !userFx() && !psAsk() && !ADV.on && !G.u.sacked ? o : null;
+};
+{
+  // в день приглашения на экране уже есть «Выбрать» и «Потом»
+  const b = krBig;
+  krBig = () => b() && !(cvOn() && cur().s === 'hub' && ncInv());
+}
 const ncCard = () => {
   if (!ncMy() || ADV.on || psAsk() || G.u.sacked) return null;
   const f = ncNext();
@@ -979,8 +988,8 @@ const ncCard = () => {
   };
   cvMain = () => {
     // в день приглашения оно стоит на месте матча
-    const o = G.sb && !G.sb.my && !G.ch && G.sb.of;
-    if (o && o.d === G.d && !userFx() && !psAsk() && !ADV.on && !G.u.sacked)
+    const o = ncInv();
+    if (o)
       return `<p class="cv-k">Приглашение</p><b class="wd cv-d">Вас зовут<br>в сборную</b><p class="nc-fl3">${o.L.map(c => badge({ nt: c, c1: '#1B2A63' })).join('')}</p><div class="u-bs"><button class="u-bt w pri" data-a="go:nt:my">Выбрать</button><button class="u-bt" data-a="adv">Потом</button></div>`;
     const f = ncCard();
     if (!f) return cm();

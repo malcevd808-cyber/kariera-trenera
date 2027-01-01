@@ -111,8 +111,11 @@ async function cvPaint(f, t, key = f) {
 }
 // vs: the colours of the two teams. Then every side of the screen has its own figure
 async function cvPut(k, fig, vs) {
+  // the figure itself is drawn by zhiv.js: then the picture behind has none
+  const z = !vs && typeof zvShow === 'function' && zvShow(k, fig);
+  if (vs && typeof zvHide === 'function') zvHide();
   const t = k === 'main' ? cvTone() : null,
-    f = k + (fig ? '' : '-b'),
+    f = k + (fig && !z ? '' : '-b'),
     id = vs ? 'vs|' + vs : f + '|' + (t || '');
   if (CVB.k === id) return;
   const first = !CVB.k;
@@ -132,12 +135,12 @@ async function cvPut(k, fig, vs) {
   if (n !== CVB.t) return;
   const b = $('#cvb'),
     e = document.createElement('i'),
-    o = [...b.children];
+    o = [...b.querySelectorAll('i')];
   if (vs)
     e.innerHTML = L.map((u, i) => `<b class="v${i}" style="background-image:url('${u}')"></b>`).join('');
   else e.style.backgroundImage = `url("${L[0]}")`;
   if (first) e.className = 'on';
-  b.appendChild(e);
+  b.insertBefore(e, b.querySelector('canvas'));
   requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('on')));
   setTimeout(() => o.forEach(x => x.remove()), 560);
 }
@@ -163,11 +166,13 @@ function cvSync() {
     const q = kits(C(f.h), C(f.a));
     cvPut(k, fig, [q[0].c, q[1].c]);
   } else if (c.s !== 'match') cvPut(k, fig);
-  const t = cvTone();
-  if (t && !(CVPX.main && CVPX.main[0] === t.join()) && !CVB.w) {
+  else if (typeof zvHide === 'function') zvHide();
+  const t = cvTone(),
+    m = typeof zvOn === 'function' && zvOn() ? 'main-b' : 'main';
+  if (t && !(CVPX[m] && CVPX[m][0] === t.join()) && !CVB.w) {
     CVB.w = setTimeout(() => {
       CVB.w = 0;
-      if (cvOn() && cur().s !== 'match') cvPaint('main', t).catch(() => 0);
+      if (cvOn() && cur().s !== 'match') cvPaint(m, t).catch(() => 0);
     }, 2500);
   }
 }
@@ -232,14 +237,16 @@ function cvSync() {
     const s = krSec(),
       pre = cur().s === 'pre', // before the match there is only the match
       [i, n, a] = krDo();
-    return `<nav class="kr" id="kr"><div class="kr-l ${pre ? 'no' : ''}">${Object.keys(KRS)
+    return `<nav class="kr ${krBig() ? '' : 'nog'}" id="kr"><div class="kr-l ${pre ? 'no' : ''}">${Object.keys(
+      KRS
+    )
       .map(
         k =>
           `<button class="${k === s ? 'on' : ''}" data-a="kr:${k}" data-kr="${k}" aria-label="${KRS[k].n}">${uSv(UIC[k], 1.8)}<span>${KRS[k].n}</span>${krBd(krCnt(k))}</button>`
       )
       .join(
         ''
-      )}</div><button class="kr-g ${i}" data-a="${a}" data-pb="Y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" aria-hidden="true">${KRG[i]}</svg><span>${pre && TBL() ? 'Начать матч' : n}</span></button></nav>`;
+      )}</div>${!krBig() ? '' : `<button class="kr-g ${i}" data-a="${a}" data-pb="Y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" aria-hidden="true">${KRG[i]}</svg><span>${pre && TBL() ? 'Начать матч' : n}</span></button>`}</nav>`;
   };
   // letters and the phone are shown only when something waits there, the money where it is spent
   krStrip = ([s, i]) => {
@@ -384,9 +391,9 @@ const cvFil = () => {
   // the lists of the hidden filters are made here too: «Отбор» opens them
   uFil('age', 'Возраст', 45);
   uFil('o', 'Рейтинг', 60);
-  return `<button class="u-pi ${SF.age !== 45 || SF.o !== 60 || SF.tl ? 'on' : ''}" data-a="cvF"><b>Отбор</b></button>`;
+  return `<button class="u-pi ${SF.age !== 45 || SF.o !== 60 || SF.tl ? 'on' : ''}" data-a="cvFl"><b>Отбор</b></button>`;
 };
-ACT.cvF = () =>
+ACT.cvFl = () =>
   uSheet('Отбор', [
     { n: 'Возраст', s: SF.age === 45 ? '' : `до ${SF.age}`, f: () => ACT.uSl('fage') },
     { n: 'Рейтинг', s: `от ${SF.o}`, f: () => ACT.uSl('fo') },

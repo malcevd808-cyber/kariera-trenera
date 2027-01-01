@@ -18,7 +18,7 @@ async def main():
             r = await pg.evaluate("()=>{const f=G.fx.find(f=>isDrb(f)&&(f.h===G.u.club||f.a===G.u.club));SET.snd=0;SET.tn=2;SET.sf=2;INT.go(f);return tnOn(f)}"); need(r, 'перед матчем будет выход из тоннеля')
             # сначала пролёт над стадионом, он закрывается полностью и только потом идёт тоннель
             await pg.wait_for_function("cur().s!=='pro'||PRO.S&&!PRO.job", timeout=60000); need(await pg.evaluate("cur().s==='pro'&&!TUN.S&&!POLE3.S&&!POLE3.job"), 'пролёт над стадионом идёт один')
-            await pg.wait_for_timeout(1500); await pg.screenshot(path=f'{DIR}/{name}-prolet.jpg', type='jpeg', quality=85); await pg.evaluate('ACT.prN()'); need(await pg.evaluate('!PRO.S'), 'сцена пролёта закрыта')
+            await pg.wait_for_timeout(1500); await pg.screenshot(path=f'{DIR}/{name}-prolet.jpg', type='jpeg', quality=85); await pg.evaluate('ACT.proN()'); need(await pg.evaluate('!PRO.S'), 'сцена пролёта закрыта')
             await pg.wait_for_function("cur().a.i==='t'&&TUN.S", timeout=60000); need(await pg.evaluate('!POLE3.S&&!POLE3.job'), 'пока идёт тоннель, 3D-матч не грузится')
             await pg.wait_for_timeout(1500); await pg.evaluate('INT.next()'); await pg.wait_for_function('!!POLE3.job', timeout=9000); need(True, 'на составах 3D-матч начал грузиться')
             await pg.wait_for_function("cur().s==='match'&&POLE3.ready&&!LDG.e", timeout=90000); await pg.wait_for_timeout(1200)
