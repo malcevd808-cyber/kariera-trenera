@@ -26,7 +26,7 @@ JS = r'''async () => {
       if (g % 45 === 0) { home(); await w(60); X(); const t = document.querySelector('.gv-r')?.textContent || 'null'; if (bad.test(t)) E.push('строка: ' + t); for (const i of [0, 1]) { ACT.glT(i); await w(40); const q = document.querySelector('.gvp').textContent; if (bad.test(q)) E.push('страница ' + i + ': ' + q.slice(0, 200)); } }
       if (G.u.sacked) { E.push('уволили'); return E; }
     }
-    const l = (G.leto || [])[0]; res.push([l.k, l.ok.join(''), l.pos, l.so]);
+    const l = (G.leto || [])[0] || {}; res.push([l.k, (l.ok || []).join(''), l.pos, l.so]);
     if (G.sum) { const L = Object.keys(SSS).filter(k => SSS[k](G.sum)); ok('шаг итогов ' + L, L.includes('gv') && L.at(-1) === 'nx'); const i = L.indexOf('gv'); go('sum'); SSI = i; render(); await w(250); vis('итоги', '.gv-s,.gv-v'); }
     G.sum = null; NAV = [{ s: 'hub', a: { t: 'main' } }]; render(); await w(500);
     if (G.mir && G.mir.L.length) { mirs += G.mir.L.length; if (bad.test(G.mir.L.map(x => x.s).join())) E.push('мир: ' + JSON.stringify(G.mir.L).slice(0, 300)); }
