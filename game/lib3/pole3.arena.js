@@ -260,6 +260,7 @@ export class Arena {
       uE: { value: [0, 0.36, 0.2, 0.09, 0.045, 0.035][k] },
       uAw: { value: new T.Vector2(k === 1 ? 20 : k === 2 ? 60 : 30, k === 1 ? 0 : k === 2 ? 60 : -20) },
       uF: { value: 0 },
+      uDk: { value: S.X ? 1 : S.L && S.L.n === 1 ? 0.52 : 0.44 },
       ...this.U,
     };
     this.basic = (r, g, b, side) =>
@@ -335,7 +336,10 @@ export class Arena {
         ribbon(this.men),
         new T.ShaderMaterial({
           vertexShader: CVS,
-          fragmentShader: CFS,
+          // трибуны темнее поля: игроки видны сразу, а не тонут в пёстром фоне
+          fragmentShader:
+            'uniform float uDk;\n' +
+            CFS.replace('#include <colorspace_fragment>', 'gl_FragColor.rgb*=uDk;\n#include <colorspace_fragment>'),
           uniforms: SH ? { ...S.cU, ...SU } : S.cU,
         }),
         -5

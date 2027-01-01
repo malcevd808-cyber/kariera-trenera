@@ -1,4 +1,5 @@
 // Матч в 3D: одна сцена на трансляцию и на повтор гола. Метры, y вверх; x и z это координаты движка минус центр поля.
+import { Kino } from './kino.js';
 import * as T from 'three';
 import { Press, clamp, lerp, ease } from './press.entry.js';
 import { Crew } from './pole3.live.js';
@@ -678,7 +679,10 @@ class Fig {
       s = this.sc;
     q.fill(0);
     p.fill(0);
-    const wi = 1 - ss(0.12, 0.75, v),
+    // лежит на животе (скольжение после гола): прямое тело наклонено вперёд до земли
+    const Li = this.lie,
+      lw = Li ? ss(Li.a, Li.a + 0.3, t) * (1 - ss(Li.b - 0.4, Li.b, t)) : 0,
+      wi = Math.max(1 - ss(0.12, 0.75, v), ss(0, 0.5, lw)),
       A = this.act,
       ac = A && K.c[A.c];
     if (wi > 0.001) {
@@ -774,10 +778,11 @@ class Fig {
     q1[2] = cy * sr;
     q1[3] = cy * cr;
     q1[0] = sy * sr;
-    const la = (this.la || 0) * (1 - this.aw);
-    if (Math.abs(la) > 0.004) {
-      q3[0] = Math.sin(la / 2);
-      q3[3] = Math.cos(la / 2);
+    const la = (this.la || 0) * (1 - this.aw),
+      lb = la * (1 - lw) + lw * 1.5;
+    if (Math.abs(lb) > 0.004) {
+      q3[0] = Math.sin(lb / 2);
+      q3[3] = Math.cos(lb / 2);
       qm(q2, 0, q1, 0, q3, 0);
       q1.set(q2);
     }
@@ -790,6 +795,8 @@ class Fig {
     N[0] = this.x + px * C1 + pz * S1;
     N[1] = p[1] * s;
     N[2] = this.z - px * S1 + pz * C1;
+    if (lw > 0) N[1] = lerp(N[1], 0.15 * s, lw) + 0.16 * Math.sin(Math.PI * Math.min(1, (t - Li.a) / 0.34)) * (t - Li.a < 0.34 ? 1 : 0);
+    if (Li && t > Li.b) this.lie = null;
     if (sw) {
       N[0] += sw[0];
       N[2] += sw[1];
@@ -802,7 +809,7 @@ class Fig {
       else if (u >= 1) this.hop = null;
     }
     this.fk(1);
-    if (!this.hy) this.feet();
+    if (!this.hy && lw < 0.02) this.feet();
     const R = this.rg;
     if (R) {
       const w = ss(R.a, R.a + 0.28, t) * (1 - ss(R.b - 0.28, R.b, t));
@@ -1117,6 +1124,10 @@ export class Pole3 extends Press {
     this.cheer = [0, 0];
     this.warn = 0;
     this.crew = new Crew(this);
+    // крупные планы: размытый фон, свечение, цвет (kino.js). Выключает игра, если планшет не успевает
+    this.kin = true;
+    this.kino = null;
+    this.fd = 99;
   }
   async init(o) {
     this.o = o;
@@ -2207,6 +2218,7 @@ if(vMapUv.x>.667){float hf=vMapUv.y<=.5?1.:clamp((1.-diffuseColor.a)*3.64,0.,1.)
       this.c.position.copy(t.p);
       this.fov(t.f);
       this.c.lookAt(t.t);
+      this.fd = t.p.distanceTo(t.t);
     }
     if (this.sh_ > 0) {
       this.sh_ = Math.max(0, this.sh_ - dt * 1.6);
@@ -2338,6 +2350,24 @@ if(vMapUv.x>.667){float hf=vMapUv.y<=.5?1.:clamp((1.-diffuseColor.a)*3.64,0.,1.)
     // ближняя трибуна видна с изнанки, её не рисует видеокарта, а козырёк над камерой убираем сами
     this.crew.hold();
     this.roof.visible = !(P.z > 52 && P.y > this.arena.top);
+    if (close && this.kin && this.fd < 34)
+      try {
+        this.kino = this.kino || new Kino(this.r);
+        // не успевает: дальше крупные планы без размытия
+        const n = performance.now(),
+          g = n - (this.kt || n);
+        this.kt = n;
+        this.ku = n;
+        if (g < 400) this.ks = (this.ks || 20) * 0.95 + g * 0.05;
+        if (this.ks > 62) this.kin = false;
+        return this.kino.draw(this.s, c, this.fd, 1 - ss(20, 34, this.fd));
+      } catch (e) {
+        console.warn('кино: ' + e.message);
+        this.kin = false;
+        this.r.setRenderTarget(null);
+      }
+    // размытие давно не нужно: память видеокарты свободна
+    if (this.kino && this.kino.R && performance.now() - this.ku > 15000) this.kino.free(1);
     this.r.render(this.s, c);
   }
   // предмет в кисти: ось y предмета идёт вдоль руки. i кость кисти, d сколько от запястья
@@ -2397,6 +2427,8 @@ if(vMapUv.x>.667){float hf=vMapUv.y<=.5?1.:clamp((1.-diffuseColor.a)*3.64,0.,1.)
     this.dead = 1;
     for (const f of this.figs) f.free();
     this.figs = [];
+    if (this.kino) this.kino.free();
+    this.kino = null;
     this.U = {};
     this.s.traverse(o => {
       for (const a of [].concat(o.material || []))

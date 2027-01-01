@@ -926,9 +926,10 @@ export class Crew {
       s = e.side,
       D = e.joy,
       zc = e.z + (Math.random() - 0.5) > 0 ? 1 : -1;
-    let v = e.v2 ?? (Math.random() * 9) | 0;
-    if (e.v2 === undefined && v === this.last) v = (v + 1 + ((Math.random() * 7) | 0)) % 9;
+    let v = e.v2 ?? (Math.random() * 11) | 0;
+    if (e.v2 === undefined && v === this.last) v = (v + 1 + ((Math.random() * 9) | 0)) % 11;
     this.last = v;
+    this.up9 = 0;
     let f,
       M,
       cam,
@@ -938,10 +939,11 @@ export class Crew {
       m1,
       m2;
     const T0 = 0.75,
-      // в конце крупно лицо автора гола, потом лицо того, кто пропустил
-      F1 = D > 7 ? D - 3.5 : 99,
-      F2 = D > 7 ? D - 1.6 : 99,
-      early = D > 7 && v !== 4 && v !== 5,
+      // в конце крупно лицо автора гола, потом лицо того, кто пропустил. Скольжение и поза длиннее: там только одно лицо
+      long = v > 8,
+      F1 = D > 7 ? D - (long ? 1.7 : 3.5) : 99,
+      F2 = D > 7 && !long ? D - 1.6 : 99,
+      early = D > 7 && v !== 4 && v !== 5 && !long,
       mates = (n, r = 90) =>
         S.figs
           .filter(
@@ -1021,7 +1023,8 @@ export class Crew {
         if (!st) {
           st = 1;
           f.up = null;
-          for (const q of M) q.up = q.up || 'arms';
+          // руки у всех по-разному: одинаково поднятые руки выглядят кукольно
+          M.forEach((q, i) => (q.up = [q.up || 'arms', 'up', null, 'arms', 'up'][i % 5]));
           let x = s * 45,
             z = zc * 27;
           if (v === 3) [x, z] = [s * 40, zc * 36.6];
@@ -1034,6 +1037,7 @@ export class Crew {
           // камера впереди, чуть сбоку: он бежит на неё
           if (v === 3) look(x, z, 6.5, zc > 0 ? Math.PI - s * 0.95 : s * 0.95, 1.7);
           else if (v === 7) look(x, z, 6.8, (f.team ? -1 : 1) * 0.35, 1.7);
+          else if (long) look(x, z, v === 9 ? 4.6 : 5.2, a + s * zc * 0.3, v === 9 ? 0.55 : 0.95);
           else look(x, z, v === 0 ? 5.2 : 5.8, a + s * zc * 0.35, v === 0 ? 1.1 : 1.45);
           if (v === 4) this.rig(f, wings, t, 3.2);
           // здесь потом лица не видно: он под друзьями, обнят или лицом к трибуне, поэтому крупно он на бегу
@@ -1069,7 +1073,26 @@ export class Crew {
               this.rig(f, wide, t + 0.2, 2.6);
             }
             f.up = null;
-          } else if (v !== 0 && v !== 4 && (d < 0.7 || w > 1.9)) {
+          } else if (v === 9 && (d < 5 || w > 1.4)) {
+            // скольжение на животе: руки вперёд, трава мокрая от поливалок
+            st = 2;
+            const y = Math.atan2(f.vx, f.vz);
+            f.up = null;
+            f.lp = 'idle';
+            f.lie = { a: t, b: t + 2.15 };
+            this.sl = t;
+            this.go(f, f.x + sin(y) * 9, f.z + cos(y) * 9, 7);
+            this.rig(f, belly, t + 0.08, 2);
+          } else if (v === 10 && (d < 0.9 || w > 1.7)) {
+            // поза на доске: широкие ноги, руки ловят волну
+            st = 2;
+            f.up = null;
+            f.fy = f.tg.yaw = Math.atan2(cam.p.x - f.x, cam.p.z - f.z) + 0.55;
+            f.lp = 'ready';
+            this.rig(f, surf, t + 0.1, 3.1);
+            ring(1.9, 5, 1);
+            M.forEach(q => (q.lp = pick(['joy1', 'joy3', 'clap2'])));
+          } else if (v !== 0 && v !== 4 && v !== 9 && v !== 10 && (d < 0.7 || w > 1.9)) {
             st = 2;
             if (v > 4 && v !== 7)
               this.go(
@@ -1161,6 +1184,39 @@ export class Crew {
           st = 3;
           ring(1.15, 5, 1);
         }
+        if (v === 9 && st === 2) {
+          // трава тормозит, потом встаёт
+          const q = t - this.sl;
+          f.tg.v = Math.max(0.05, 6.6 * Math.exp(-1.35 * q) - 0.35);
+          if (q > 1.75 && !this.up9) {
+            this.up9 = 1;
+            // встал и поймал волну: широкие ноги, руки в стороны
+            f.lp = 'ready';
+            this.rig(f, surf, t + 0.55, 1.75);
+            f.tg.x = f.x;
+            f.tg.z = f.z;
+            f.tg.yaw = Math.atan2(cam.p.x - f.x, cam.p.z - f.z);
+            f.start({ c: 'fall', te: t - 1.6, id: f.k, free: 1, drag: 9, yaw: f.yaw, force: 1 }, t);
+          }
+        }
+        if (long && st === 2 && w > (v === 9 ? 4.25 : 3.5)) {
+          // друзья сбегаются и обнимают
+          st = 3;
+          f.lp = null;
+          f.tg.yaw = Math.atan2(cam.p.x - f.x, cam.p.z - f.z);
+          ring(0.62, 5.5, 1);
+          this.hugT = t + 0.5;
+        }
+        if (long && st === 3 && t > this.hugT) {
+          st = 4;
+          this.rig(f, raise, t, 2.4);
+          M.forEach((q, i) => (i < 3 ? this.rig(q, hug(f), t + i * 0.12, 3.2) : (q.lp = pick(['joy1', 'joy3']))));
+        }
+        // добежал: руки опускаются, дальше у каждого своё движение
+        if (st > 1 && v !== 6)
+          M.forEach((q, i) => {
+            if (q.up && (i % 2 || w > 3.4) && Math.hypot(q.x - q.tg.x, q.z - q.tg.z) < 0.6) q.up = null;
+          });
         if (v === 6 && st === 2) {
           const h = t * 2.1;
           for (const q of [f, ...M]) q.hop = { a: Math.floor(h) / 2.1, d: 0.42, h: 0.17 };
@@ -1207,19 +1263,41 @@ export class Crew {
         if (m1 && u > F1) return this.mugAt(m1, u - F1);
         if (m0 && st === 1 && (v !== 7 || Math.hypot(f.x - f.tg.x, f.z - f.tg.z) > 1.8))
           return this.mugAt(m0, u - T0);
-        const d = Math.hypot(cam.p.x - f.x, cam.p.z - f.z),
-          lo = f.wp[1] < 0.6 ? 0.35 : 0;
+        // камера с рук: держится ближе и ниже, медленно обходит и чуть дышит
+        if (v === 9 && st === 2 && f.lie) {
+          // едет спиной перед скользящим, у самой травы
+          const y = f.yaw,
+            e = s * zc > 0 ? 1 : -1;
+          cam.p.set(
+            clamp(f.x + sin(y) * 3.5 + cos(y) * 1.5 * e, -56.5, 56.5),
+            0.5,
+            clamp(f.z + cos(y) * 3.5 - sin(y) * 1.5 * e, -37.4, 37.4)
+          );
+          c0 = u;
+        }
+        const dx = cam.p.x - f.x,
+          dz = cam.p.z - f.z,
+          q = long ? 1 : 0.86,
+          tn = (v === 9 && st === 2 ? 0 : u - T0) * 0.075 * s * zc,
+          X = clamp(f.x + (dx * cos(tn) - dz * sin(tn)) * q, -56.5, 56.5),
+          Z = clamp(f.z + (dx * sin(tn) + dz * cos(tn)) * q, -37.4, 37.4),
+          d = Math.hypot(X - f.x, Z - f.z),
+          lo = f.wp[1] < 0.6 ? 0.55 : 0;
         return {
-          p: cam.p,
-          t: S.V(f.x, 1.2 - lo, f.z),
-          f: clamp(215 / d, 15, 44),
-          k: 3,
+          p: S.V(
+            X + sin(u * 1.7) * 0.05,
+            cam.p.y * (st > 2 ? 1.15 : 1) + sin(u * 2.3) * 0.025,
+            Z + sin(u * 1.3 + 1) * 0.05
+          ),
+          t: S.V(f.x, 1.12 - lo, f.z),
+          f: clamp((st > 1 ? 226 : 205) / d, 15, 48),
+          k: v === 9 && st === 2 ? 7 : 3,
           kt: 9,
           key: 'joy' + v,
         };
       },
       stop: () => {
-        for (const q of [f, ...(M || [])]) if (q) ((q.up = null), (q.pl = 0), this.free(q));
+        for (const q of [f, ...(M || [])]) if (q) ((q.up = null), (q.pl = 0), (q.lie = null), this.free(q));
         const c = f && this.f(COACH[f.team]);
         if (c) c.rg = null;
       },
@@ -1282,6 +1360,18 @@ const wallArms = (f, t, w) => {
     const k = sin(t * 3) * 0.12;
     arm(f, 0, -0.72, 1.42 + k, 0.02, w);
     arm(f, 1, 0.72, 1.42 - k, 0.02, w);
+  },
+  // на животе: обе руки далеко вперёд по траве
+  belly = (f, t, w) => {
+    const k = sin(t * 5) * 0.04;
+    arm(f, 0, -0.3, 0.82, 1.15 + k, w);
+    arm(f, 1, 0.3, 0.82, 1.15 - k, w);
+  },
+  // на доске: руки в стороны и качаются навстречу друг другу
+  surf = (f, t, w) => {
+    const k = sin(t * 4.2) * 0.16;
+    arm(f, 0, -0.66, 1.3 + k, 0.24 + k * 0.6, w);
+    arm(f, 1, 0.66, 1.24 - k, 0.06 - k * 0.6, w);
   },
   raise = (f, t, w) => {
     const k = sin(t * 9) * 0.08;

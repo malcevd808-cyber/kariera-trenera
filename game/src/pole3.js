@@ -750,6 +750,11 @@
       }
       if (S.swU) S.swU.value = cl((R.m.clock ? parseFloat(R.m.clock()) : 0) / 90, 0, 1);
       this.name(S, cs || joy || pk);
+      const big = cs || joy ? 1 : 0;
+      if (this.bg !== big) {
+        this.bg = big;
+        document.documentElement.classList.toggle('p3-big', !!big);
+      }
       S.render(dt || 0, cs || joy || pk ? 1 : 0);
       // a photo for the news while he is happy
       if (g && !cs && !g.snap && D > 1.6 && D < 4 && typeof MPH !== 'undefined') {
@@ -1641,6 +1646,7 @@
     },
     free() {
       this.n++;
+      document.documentElement.classList.remove('p3-big');
       if (this.rec) this.rec.undo();
       if (this.rp) this.rp.d.remove();
       const S = this.S;

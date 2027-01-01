@@ -434,7 +434,8 @@ function zvTick(now) {
   }
   ZV.t += dt;
   ZV.in += dt / 0.8;
-  if (ZV.w < 8) ZV.w += dt * 6.5;
+  // on a slow device the wave takes the same time, only with fewer frames
+  if (ZV.w < 8) ZV.w += (Math.min(gap, 400) / 1000) * 6.5;
   // the ball starts quickly and calms down, a push of a finger dies away too
   const calm = ld ? 0.9 : 0.16;
   ZV.sp += (calm - ZV.sp) * Math.min(1, dt * 1.7);

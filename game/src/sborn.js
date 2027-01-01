@@ -474,7 +474,8 @@ function ntQd(k) {
 }
 function ntNew(k, y) {
   const Z = G.sb,
-    d0 = D(y + 1, 6, k === 'NLF' ? 17 : NTT[k].d),
+    // the last matches of the season may end on 17 June (2029, 2035): the four start after them
+    d0 = k === 'NLF' ? Math.max(D(y + 1, 6, 17), W0(y) + 305) : D(y + 1, 6, NTT[k].d),
     t = { k, y, d0, g: [], ko: [], sq: {}, me: [], st: {}, w: null, on: 1 };
   let L;
   if (k === 'NLF') {

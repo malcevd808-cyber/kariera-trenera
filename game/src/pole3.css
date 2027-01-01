@@ -392,3 +392,19 @@
   max-width: 40rem;
   font: 500 1.15rem/1.45 'Golos Text', sans-serif;
 }
+/* края кадра чуть темнее: взгляд идёт к мячу. В крупных планах это делает сама сцена */
+.p3-ui:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: radial-gradient(120% 105% at 50% 54%, transparent 58%, rgb(0 0 0 / 0.34) 100%);
+}
+.p3-big .p3-ui:before {
+  display: none;
+}
+.p3-big #plm {
+  visibility: hidden;
+}
