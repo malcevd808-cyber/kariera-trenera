@@ -17,12 +17,12 @@ export const SKIN = [
   '#DCA484',
   '#D29876',
   '#C58A67',
-  '#B5815D',
-  '#9B6B4B',
-  '#835A42',
-  '#684635',
-  '#51382D',
-  '#453027',
+  '#B98562',
+  '#A37353',
+  '#90654B',
+  '#7A5441',
+  '#664638',
+  '#553B31',
 ];
 // чёрный, тёмный, каштановый, русый, светлый, рыжий, седой, обесцвеченный, тёмно-русый, пепельный, медный
 export const HAIR = [
@@ -603,7 +603,8 @@ export class Golovy {
       );
     for (const k of H.as) add(k, rnd() * q * (k === 'a1' ? 0.2 : 0.32));
     for (const k in e)
-      if (H.fe && H.fe.includes(k) && A[`e.${k}${e[k] > 0 ? 'p' : 'm'}.i`]) add('e.' + k, e[k] / 10);
+      if (H.fe && H.fe.includes(k) && A[`e.${k}${e[k] > 0 ? 'p' : 'm'}.i`])
+        add('e.' + k, (e[k] / 10) * (k === 'ew' ? 0.35 : 1));
     // ширина лица ниже глаз, только у тех, кому её задали
     if (ob.e && ob.e.fw)
       for (let i = 0; i < n; i++) {
@@ -642,11 +643,11 @@ export class Golovy {
       add('e.mc', 0.05);
       // переносица уже, шея тоньше челюсти
       add('e.nb', -0.5);
-      add('e.nk', -0.45);
+      add('e.nk', 0.15);
     }
     this.prop(o, ob);
     // у основы веки прикрыты сильнее, чем у бодрого человека
-    this.spread(o, 'u.wide', (ob.fem ? 0.4 : 0.16) + (e.lid || 0) * 0.06 + rnd() * 0.12 * q);
+    this.spread(o, 'u.wide', (ob.fem ? 0.4 : 0.02) + (e.lid || 0) * 0.06 + rnd() * 0.12 * q);
     // спокойный рот: уголки не опущены
     if (!ob.fem) this.spread(o, 'u.pull', 0.02 + rnd() * 0.04);
     if (md)
@@ -770,12 +771,12 @@ export class Golovy {
       // а ширина взята без волос на висках. Здесь поправка к настоящим размерам
       T0 = ob.pp
         ? [
-            ob.pp[0] + 3,
+            ob.pp[0] + 6,
             ob.pp[1] + 2.4,
             ob.pp[2],
             ob.pp[3],
-            ob.pp[4] * 1.075,
-            ob.pp[5] * 1.01,
+            ob.pp[4] * 1.22,
+            ob.pp[5] * 1.1,
             ob.pp[6] * 1.12,
             ob.pp[7],
           ]
@@ -880,8 +881,11 @@ export class Golovy {
       if (A.k[i] === 1 || (c[i * 3] < 1.1 && !(A.k[i] > 1))) {
         const w = A.k[i] === 1 ? 1 : ss(2.9, 1.5, Math.hypot(dx, dY * 1.25));
         if (w) {
-          o[i * 3] = cx + dx * (1 + (ek - 1) * w);
-          o[i * 3 + 1] = ye + dY * (1 + (ek - 1) * w);
+          // разрез шире, чем выше; белок тянется за углами глаза, радужка остаётся круглой
+          o[i * 3] =
+            cx +
+            dx * (1 + ((A.k[i] === 1 ? ek * (1.05 + 0.5 * ss(0.6, 0.95, Math.abs(dx))) : ek * 1.06) - 1) * w);
+          o[i * 3 + 1] = ye + dY * (1 + ((A.k[i] === 1 ? ek : ek * 0.95) - 1) * w);
           if (A.k[i] === 1) o[i * 3 + 2] += (1 - ek) * 0.95;
         }
       }
@@ -902,8 +906,8 @@ export class Golovy {
             m = Math.max(m, Math.abs(o[i * 3]));
         return m * 2;
       },
-      sE = lerp(1, clamp(((wE / 100) * D) / wid(ye, 0.5), 0.85, 1.18), pk),
-      sM = lerp(1, clamp(((wM / 100) * D) / wid(y3, 0.5), 0.8, 1.25), pk);
+      sE = lerp(1, clamp(((wE / 100) * D) / wid(ye, 0.5), 0.85, 1.5), pk),
+      sM = lerp(1, clamp(((wM / 100) * D) / wid(y3, 0.5), 0.8, 1.5), pk);
     for (let i = 0; i < n; i++) {
       if (A.k[i] === 1) continue;
       const y = Y(i),
@@ -918,7 +922,7 @@ export class Golovy {
       if (y < y3 && !ob.fem)
         o[i * 3] *=
           1 -
-          ((ob.bd === 5 || ob.bd === 7 || ob.bd === 11 ? 0.04 : 0.13 * (ob.tj ?? 0.7)) * pk +
+          ((ob.bd === 5 || ob.bd === 7 || ob.bd === 11 ? 0.04 : 0.2 * (ob.tj ?? 0.7)) * pk +
             (ob.ck || 0) * 0.015) *
             ss(y3, yc + 1.8, y) *
             (1 - 0.55 * ss(yc + 1.7, yc + 0.2, y)) *
@@ -934,7 +938,21 @@ export class Golovy {
       kn = lerp(1, clamp(((wn / 200) * D) / nw, 0.75, 1.4), pk),
       mw = Math.abs(o[2583 * 3]),
       km = lerp(1, clamp(((wm / 200) * D) / mw, 0.8, 1.45), pk) * (ob.fem ? 1 : 0.95);
-    this.dbg = { D, xe, sE, sM, de, nw, kn, mw, km, dn, dm };
+    globalThis.__D = this.dbg = {
+      w0: wid(ye, 0.5) / D,
+      w1: wid(y3, 0.5) / D,
+      D,
+      xe,
+      sE,
+      sM,
+      de,
+      nw,
+      kn,
+      mw,
+      km,
+      dn,
+      dm,
+    };
     for (let i = 0; i < n; i++) {
       const x = o[i * 3],
         y = Y(i),
@@ -971,6 +989,31 @@ export class Golovy {
       if (!A.k[i]) {
         const v = ss(1.7, 0.9, Math.abs(y - y3)) * ss(3.4, 2.2, a);
         if (v) o[i * 3 + 1] = y - (y - y3) * (y < y3 ? 0.34 : 0.22) * v * pk;
+      }
+    }
+    // уши: у основы маленькие и прижатые, у людей видны с обеих сторон
+    for (const s of [-1, 1]) {
+      let x0 = 1e9,
+        yc = 0,
+        zc = 0,
+        m = 0;
+      for (let i = 0; i < n; i++)
+        if (!A.k[i] && c[i * 3 + 2] > 0.4 && o[i * 3] * s > 0) {
+          x0 = Math.min(x0, o[i * 3] * s);
+          yc += Y(i);
+          zc += o[i * 3 + 2];
+          m++;
+        }
+      if (!m) continue;
+      yc /= m;
+      zc /= m;
+      for (let i = 0; i < n; i++) {
+        if (A.k[i] || o[i * 3] * s <= 0) continue;
+        const w = ss(0.2, 0.43, c[i * 3 + 2]);
+        if (!w) continue;
+        o[i * 3] += s * Math.max(0, o[i * 3] * s - x0) * (ob.fem ? 0.2 : 0.22) * w;
+        o[i * 3 + 1] += (Y(i) - yc) * (ob.fem ? 0.06 : 0.09) * w;
+        o[i * 3 + 2] += (o[i * 3 + 2] - zc) * (ob.fem ? 0.05 : 0.14) * w;
       }
     }
   }
@@ -1131,7 +1174,7 @@ if(vC.z<.5){
  vec2 sp=vMapUv+uSeed*.017;float s1=vn(sp*34.)-.5,s2=vn(sp*88.+7.)-.5,s3=vn(sp*230.+3.)-.5;
  base*=1.+(s1*.025+s2*.03+s3*.07*clamp(1.6-fwidth(vMapUv.y)*230.,0.,1.))*vec3(.55,1.,1.25)+(vn(sp*47.+19.)-.5)*vec3(.02,-.01,-.02);
  col=uTone*base;
- float red=zz.g*(.08+.42*uBs)+(vn(vMapUv*22.+uSeed)-.5)*.06;col*=mix(vec3(1.),uRed,clamp(red,0.,1.));
+ float red=zz.g*(.06+.28*uBs)+(vn(vMapUv*22.+uSeed)-.5)*.06;col*=mix(vec3(1.),uRed,clamp(red,0.,1.));
  col*=mix(vec3(1.),uLip,zz.r);
  if(uFk>.01){float m=smoothstep(.95,.35,th)*smoothstep(-.8,-.45,ph)*smoothstep(.3,-.12,ph);for(int j=0;j<2;j++){vec2 q=vMapUv*(j==0?vec2(250.,200.):vec2(390.,330.))+uSeed+float(j)*7.3,c=floor(q);float r=h1(c),c2=vn(q*.13);float d=length((fract(q)-.5-(vec2(fract(r*7.),fract(r*13.))-.5)*.85)*vec2(1.,.8+.5*fract(r*3.)));col*=1.-smoothstep(.34,.04,d)*step(1.-uFk*(.25+.6*c2),fract(r*29.))*m*(.08+.14*fract(r*41.))*vec3(.62,1.,1.25);}}
  {vec2 q=vMapUv*vec2(26.,24.)+uSeed*3.1,c=floor(q);float r=h1(c);float d=length(fract(q)-.5-(vec2(fract(r*7.),fract(r*13.))-.5)*.7);col*=1.-smoothstep(.075,.04,d*(1.+fract(r*31.)))*step(.98,fract(r*19.))*.24*step(ph,L.x-.05);}
@@ -1165,10 +1208,10 @@ if(vC.z<.5){
 }else if(vC.z<1.5){
  // глаз: белок, радужка, зрачок, тень века
  gEye=1.;gE=(vMapUv-vec2(.64,.86))/.28+uEy.xy;vec2 e=gE;float d=length(e),a=atan(e.y,e.x);
- col=mix(vec3(.67,.63,.60)*mix(.8,1.,smoothstep(.12,.5,uTone.g)),vec3(.60,.50,.46),smoothstep(.20,.46,length(e*vec2(1.,1.15))));
+ col=mix(vec3(.60,.565,.54)*mix(.8,1.,smoothstep(.12,.5,uTone.g)),vec3(.60,.50,.46),smoothstep(.20,.46,length(e*vec2(1.,1.15))));
  float v=vn(vec2(a*7.,d*9.+uSeed));col=mix(col,vec3(.74,.36,.32),smoothstep(.62,.9,v)*smoothstep(.24,.44,d)*.45);
  vec3 g=texture2D(tG,e/.41+.5).rgb;float i=smoothstep(.206,.190,d);
- vec3 ir=uIris*(.36+1.25*g.r);ir=mix(ir,uIris*vec3(1.25,1.02,.72),smoothstep(.115,.075,d)*.3);col=mix(col,ir,i);col=mix(col,vec3(.012,.01,.01),smoothstep(.078,.068,d));
+ vec3 ir=uIris*(.27+.95*g.r);ir=mix(ir,uIris*vec3(1.25,1.02,.72),smoothstep(.115,.075,d)*.3);col=mix(col,ir,i);col=mix(col,vec3(.012,.01,.01),smoothstep(.078,.068,d));
  col=mix(col,uIris*.12,smoothstep(.030,.0,abs(d-.196))*.75);
  gLid=gAO;gAO=smoothstep(.0,.62,gAO);col*=mix(.30,1.,gAO)*mix(.55,1.,smoothstep(-.34,-.12,(vMapUv.y-.86)/.28));
 }else{col=base*${GREY};if(vC.z>2.5){col=mix(col,vec3(.62,.585,.54),.55);gAO=min(1.,gAO+.5);gZ=smoothstep(-.727,-.703,vC.y);col*=vec3(1.24,1.20,1.13)*mix(vec3(.4,.25,.21),vec3(1.05),gZ);}}

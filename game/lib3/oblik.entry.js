@@ -1858,7 +1858,7 @@ export class Studio extends Press {
     if (this.fine) {
       const z0 = 0.09,
         // камера на уровне глаз: снизу у любого лица тяжёлая челюсть, огромные скулы и видны ноздри
-        ds = Math.max(1.7, R.w * 2.6, R.h * 1.9),
+        ds = Math.max(3.6, R.w * 4, R.h * 3),
         hd = m.bone.Bip01_Head,
         y0 = Math.min(R.t, hd ? hd.getWorldPosition(E1).y + 0.075 : R.t - R.h * 0.4),
         nr = 0.3;
