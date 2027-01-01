@@ -18,8 +18,8 @@ const FS2 = `uniform sampler2D tC;uniform vec2 uP;uniform float uR;varying vec2 
 void main(){vec4 a=texture2D(tC,v);vec3 s=a.rgb;float w=1.;
 for(int i=1;i<30;i++){float r=sqrt(float(i)/30.),t=float(i)*2.39996;vec4 q=texture2D(tC,v+vec2(cos(t),sin(t))*r*uR*uP*max(a.a,.15));float k=q.a*(1.+2.5*smoothstep(.7,1.,max(q.r,max(q.g,q.b))));k=max(k,a.a*.02);s+=q.rgb*k;w+=k;}
 gl_FragColor=vec4(s/w,a.a);}`;
-const FS3 = `uniform sampler2D tC,tB,tG;uniform float uA,uV;uniform vec3 uLo,uHi;varying vec2 v;${DEP}
-void main(){vec3 c=texture2D(tC,v).rgb;vec4 b=texture2D(tB,v);float k=coc(v);
+const FS3 = `uniform sampler2D tC,tB,tG;uniform float uA,uV;uniform vec2 uB;uniform vec3 uLo,uHi;varying vec2 v;${DEP}
+void main(){vec3 c=texture2D(tC,v).rgb;vec4 b=texture2D(tB,v)*.28;for(int i=0;i<4;i++)b+=texture2D(tB,v+(vec2(i==0||i==2?-1.:1.,i<2?-.6:.6))*uB)*.18;float k=coc(v);
 c=mix(c,b.rgb,smoothstep(.04,.45,max(k,min(b.a,k*3.)))*uA);
 vec3 g=texture2D(tG,v).rgb;c+=max(g-.62,0.)*.75*uA;
 float l=dot(c,vec3(.3,.59,.11));
@@ -59,6 +59,7 @@ export class Kino {
       tB: { value: null },
       tG: { value: null },
       uA: { value: 1 },
+      uB: { value: new T.Vector2() },
       uV: { value: 0.34 },
       uLo: { value: new T.Vector3(0.95, 0.98, 1.05) },
       uHi: { value: new T.Vector3(1.05, 1.01, 0.95) },
@@ -125,6 +126,7 @@ export class Kino {
     this.f.uniforms.tB.value = this.B.texture;
     this.f.uniforms.tG.value = this.G.texture;
     this.f.uniforms.uA.value = a;
+    this.f.uniforms.uB.value.set((3.2 * k) / this.w, (3.2 * k) / this.h);
     this.pass(this.f, null);
   }
   free(soft) {

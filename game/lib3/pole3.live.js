@@ -1289,8 +1289,8 @@ export class Crew {
             cam.p.y * (st > 2 ? 1.15 : 1) + sin(u * 2.3) * 0.025,
             Z + sin(u * 1.3 + 1) * 0.05
           ),
-          t: S.V(f.x, 1.12 - lo, f.z),
-          f: clamp((st > 1 ? 226 : 205) / d, 15, 48),
+          t: S.V(f.x, 1.08 - lo, f.z),
+          f: clamp((st > 1 ? 172 : 158) / d, 13, 48),
           k: v === 9 && st === 2 ? 7 : 3,
           kt: 9,
           key: 'joy' + v,

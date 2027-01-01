@@ -488,7 +488,7 @@ ${on}{vec2 tu=${uv};float tk=pt(tu);
  // сетка полотна на футболке, рукавах и шортах: 21 см на одну плитку, берётся с той стороны, куда смотрит ткань
  if(tk>.5&&tk<3.5){vec3 gn=abs(cross(bx,by));vec2 a=vB.xy,ax=bx.xy,ay=by.xy;
   if(gn.x>gn.y&&gn.x>gn.z){a=vB.zy;ax=bx.zy;ay=by.zy;}else if(gn.y>gn.z){a=vB.xz;ax=bx.xz;ay=by.xz;}
-  tkW=1.+(textureGrad(uTf,a/21.,ax/21.,ay/21.).r-.5)*.62;}
+  tkW=1.+(textureGrad(uTf,a/21.,ax/21.,ay/21.).r-.5)*.26;}
  if(tk>6.5&&uLo>.5&&tu.y>.5)normal=normalize(mix(nonPerturbedNormal,normal,.25));
  if(tk>.5&&tk<6.5&&tk!=4.&&fa>.01){
   float h0=hF(vB,tk),hx=hF(vB+bx,tk)-h0,hy=hF(vB+by,tk)-h0;
