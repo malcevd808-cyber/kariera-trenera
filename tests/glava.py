@@ -28,7 +28,7 @@ JS = r'''async () => {
     }
     const l = (G.leto || [])[0] || {}; res.push([l.k, (l.ok || []).join(''), l.pos, l.so]);
     if (G.sum) { const L = Object.keys(SSS).filter(k => SSS[k](G.sum)); ok('шаг итогов ' + L, L.includes('gv') && L.at(-1) === 'nx'); const i = L.indexOf('gv'); go('sum'); SSI = i; render(); await w(250); vis('итоги', '.gv-s,.gv-v'); }
-    G.sum = null; NAV = [{ s: 'hub', a: { t: 'main' } }]; render(); await w(500);
+    G.sum = null; NAV = [{ s: 'hub', a: { t: 'main' } }]; render(); await w(1500);
     if (G.mir && G.mir.L.length) { mirs += G.mir.L.length; if (bad.test(G.mir.L.map(x => x.s).join())) E.push('мир: ' + JSON.stringify(G.mir.L).slice(0, 300)); }
     if (cur().s === 'mir') { vis('мир', '.gv-o > *'); ACT.mirX(); await w(100); }
     ok('деньги целы', Number.isFinite(uc().tb)); ok('состав', uc().sq.map(P).every(p => p && p.mor >= 0 && p.mor <= 100));

@@ -938,9 +938,7 @@ export class Golovy {
       kn = lerp(1, clamp(((wn / 200) * D) / nw, 0.75, 1.4), pk),
       mw = Math.abs(o[2583 * 3]),
       km = lerp(1, clamp(((wm / 200) * D) / mw, 0.8, 1.45), pk) * (ob.fem ? 1 : 0.95);
-    globalThis.__D = this.dbg = {
-      w0: wid(ye, 0.5) / D,
-      w1: wid(y3, 0.5) / D,
+    this.dbg = {
       D,
       xe,
       sE,
