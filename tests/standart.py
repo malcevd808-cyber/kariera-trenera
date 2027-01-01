@@ -38,7 +38,7 @@ async def main():
                 err = []; pg = await b.new_page(viewport=vp); watch(pg, err); await career(pg, url, 'Manchester United')
                 await pg.evaluate("()=>{SET.hn=0;SET.snd=0;SET.dy=0;SET.m3=0;for(let i=0;i<34;i++){const f=userFx();if(f)simAuto(f);endDay();G.cer=null}home('team')}")
                 for k in ('ck', 'fk', 'sh', 'dc', 'dw'):
-                    await pg.evaluate("k=>{NAV=[{s:'hub',a:{t:'main'}},{s:'sdt',a:{}}];ACT.sdK(k)}", k); await pg.wait_for_timeout(900)
+                    await pg.evaluate("k=>{NAV=[{s:'hub',a:{t:'main'}},{s:'sdt',a:{}}];ACT.sdK(k)}", k); await pg.wait_for_timeout(1800)
                     err += [f'{k}: {x}' for x in await pg.evaluate(PAGE)]; await pg.screenshot(path=os.path.join(D_, f'{name}_{k}.jpg'), type='jpeg', quality=85)
                 # перетащить, выбрать игрока, изменить место подачи
                 await pg.evaluate("()=>{G.u.sd=null;ACT.sdK('ck')}"); await pg.wait_for_timeout(500)

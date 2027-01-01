@@ -122,6 +122,8 @@ const plural = (n, a, b, c) => {
   const k = n % 10;
   return n > 10 && n < 20 ? c : k == 1 ? a : k > 1 && k < 5 ? b : c;
 };
+// the sum at the end of a sentence: «тыс.» already has its full stop
+const moE = s => s.replace(/\.$/, '');
 function money(v) {
   const s = v < 0 ? '−' : '';
   v = Math.abs(v);

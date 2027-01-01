@@ -680,7 +680,7 @@ function spEnd() {
       if (SPB[t].next) s.wait.push([k.s, t, n, v]);
       else if (SPB[t].ok(c, n)) {
         fin('spon', v);
-        L.push(`Премия «${SPB[t].t(n).toLowerCase()}»: ${money(v)}.`);
+        L.push(`Премия «${SPB[t].t(n).toLowerCase()}»: ${moE(money(v))}.`);
       }
     }
     let good = 1;
@@ -689,7 +689,7 @@ function spEnd() {
       if (SPC[t].ok(c, n)) {
         const v = spRound(k.v * 0.03);
         fin('spon', v);
-        L.push(`Условие выполнено, награда ${money(v)}.`);
+        L.push(`Условие выполнено, награда ${moE(money(v))}.`);
       } else {
         good = 0;
         k.br++;
@@ -700,7 +700,7 @@ function spEnd() {
           const v = spRound(k.v * 0.12);
           fin('spon', -v);
           L.push(
-            `Условие «${SPC[t].t(n).toLowerCase()}» нарушено. Штраф ${money(v)}. Если это повторится, мы можем уйти.`
+            `Условие «${SPC[t].t(n).toLowerCase()}» нарушено. Штраф ${moE(money(v))}. Если это повторится, мы можем уйти.`
           );
         }
       }

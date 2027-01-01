@@ -18,14 +18,22 @@ async def main():
             async def moved(a, c):
                 W, H = a.size; q = ImageChops.difference(a, c).crop((int(W * .55), int(H * .2), int(W * .97), int(H * .6))).convert('L'); h = q.histogram(); return sum(h[12:]) / max(1, sum(h))
             for k, js in (('main', "home()"), ('klu', "home('klu')"), ('sea', "home('sea')"), ('off', "home('off')"), ('tr', "ACT.kr('tr',1)"), ('team', "ACT.kr('team',KRS.team.L.findIndex(p=>p[0]==='med'||p[1]==='Лазарет'))")):
-                await pg.evaluate('()=>{' + js + '}'); await pg.wait_for_timeout(2600); st = await pg.evaluate("[ZV.n,ZV.on,ZV.ready,ZV.bad]")
+                await pg.evaluate('()=>{' + js + '}'); await pg.wait_for_timeout(2600); await pg.wait_for_function("ZV.ready&&document.querySelector('#cvb i')", timeout=20000); st = await pg.evaluate("[ZV.n,ZV.on,ZV.ready,ZV.bad]")
                 if st != [k + '1', 1, 1, 0]: err.append(f'{k}: {st}'); continue
                 if await pg.evaluate("!/-b\\.|blob:/.test([...document.querySelectorAll('#cvb i')].pop().style.backgroundImage)"): err.append(k + ': под живой фигурой осталась нарисованная')
                 a = await snap(); await pg.wait_for_timeout(1500); c = await snap(); q = await moved(a, c); a.save(os.path.join(D_, f'{name}_{k}.jpg')); print('   ', name, k, 'изменилось', round(q * 100, 1), '%')
                 if q < .004: err.append(k + ': не двигается')
             # страница с таблицей: волна прошла, и всё стоит
-            await pg.evaluate("()=>{ACT.kr('sea',1)}"); await pg.wait_for_timeout(6000)
-            if await pg.evaluate("ZV.on"): err.append('на странице без фигуры рисование не остановилось')
+            await pg.evaluate("()=>{SET.mn=1;home()}"); await pg.wait_for_timeout(1000)
+            async def still():
+                for _ in range(40):
+                    if not await pg.evaluate("ZV.on"): return True
+                    await pg.wait_for_timeout(500)
+                return False
+            if name == 'планшет' and not (await pg.evaluate("ZV.n==='main0'") and await still()): err.append('главный экран с игроком: рисование не остановилось')
+            await pg.evaluate("()=>{SET.mn=0}")
+            await pg.evaluate("()=>{ACT.kr('sea',1)}"); await pg.wait_for_timeout(1000)
+            if not await still(): err.append('на странице без фигуры рисование не остановилось')
             # выключить и включить
             await pg.evaluate("()=>{home('klu');ACT.stZf()}"); await pg.wait_for_timeout(800)
             if await pg.evaluate("!!document.querySelector('#zv')||!/klu\\.webp/.test([...document.querySelectorAll('#cvb i')].pop().style.backgroundImage)"): err.append('настройка не вернула картинку')

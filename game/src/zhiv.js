@@ -314,7 +314,7 @@ function zvDraw(dt) {
     bind(2, 'S', N[2]);
     bind(3, 'R', N[3]);
     bind(4, 'E', N[4] || N[1]);
-  } else if (ball) {
+  } else if (ball && fig) {
     bind(0, 'F', N[0]);
     bind(2, 'S', N[1]);
     bind(3, 'R', N[2]);
@@ -397,6 +397,17 @@ function zvDraw(dt) {
   return true;
 }
 
+// trouble in a frame must not touch the game: the still pictures come back
+function zvTry(dt) {
+  try {
+    return zvDraw(dt);
+  } catch (e) {
+    console.error('живые фигуры: ' + e.message);
+    zvFail();
+    return false;
+  }
+}
+
 // ---------- the clock ----------
 function zvTick(now) {
   ZV.r = 0;
@@ -413,7 +424,7 @@ function zvTick(now) {
   if (ld && !ld.isConnected) return zvLdEnd();
   if (!ZV.ready) {
     // the first frame of a figure waits for its pictures
-    if (!zvDraw(0)) return;
+    if (!zvTry(0)) return;
     ZV.ready = 1;
     ZV.c.classList.add('on');
     if (ZV.cb) {
@@ -434,7 +445,7 @@ function zvTick(now) {
     ZV.v = ZV.v.map(x => x * Math.exp(-dt * 1.5));
   }
   if (ld) zvLdStep(dt);
-  zvDraw(dt);
+  zvTry(dt);
   if (ld) return;
   // a weak device: fewer points, then a still picture
   ZV.slow = ZV.slow * 0.96 + (gap > 75 ? 1 : 0) * 0.04;

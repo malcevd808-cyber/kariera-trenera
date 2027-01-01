@@ -272,7 +272,7 @@ function tlAns(q, how) {
         : a === 'eq'
           ? `${q.n}: привезут ${fd(G.d + KEQ[b].t)}.`
           : a === 'tb'
-            ? `В бюджет на трансферы добавлено ${money(q.c)}.`
+            ? `В бюджет на трансферы добавлено ${moE(money(q.c))}.`
             : a === 'sc'
               ? 'Скаут уже в штабе. Отправьте его в регион.'
               : 'Скаут уже едет учиться.'
@@ -302,7 +302,7 @@ function tlSend(k, how) {
     'pz',
     (q.w === 'tb'
       ? `Прошу добавить ${money(q.c)} на трансферы.`
-      : `Нам нужно: ${q.n[0].toLowerCase() + q.n.slice(1)}. Это ${money(q.c)}.`) +
+      : `Нам нужно: ${q.n[0].toLowerCase() + q.n.slice(1)}. Это ${moE(money(q.c))}.`) +
       (how === 'fact' ? ' ' + F[0] : how === 'prom' ? ' Обещаю: в таблице мы поднимемся.' : ''),
     { w: 1 }
   );
@@ -541,7 +541,7 @@ function tlBtn(c) {
   if (U.tq) {
     const q = tlReq(U.tq);
     if (q)
-      return `<span class="te-q"><b>${q.n}</b>, ${money(q.c)}. Как попросим?</span>${B('Просто попросить', 'tlS:ask')}${B('Показать цифры', 'tlS:fact', 'w')}${tlProm() ? B('Дать обещание', 'tlS:prom') : ''}${B('Отмена', 'tlX')}`;
+      return `<span class="te-q"><b>${q.n}</b>, ${moE(money(q.c))}. Как попросим?</span>${B('Просто попросить', 'tlS:ask')}${B('Показать цифры', 'tlS:fact', 'w')}${tlProm() ? B('Дать обещание', 'tlS:prom') : ''}${B('Отмена', 'tlX')}`;
     U.tq = null;
   }
   return B('Попросить', 'tlAsk', 'w') + B('Как вам моя работа?', 'tlHow');

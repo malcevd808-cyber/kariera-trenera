@@ -757,7 +757,7 @@ const GTB = {
       .map(s => gStep(s, 1))
       .join(
         ''
-      )}<div class="gv-x ${gRl(v.k) ? 'on' : ''}">${gIco(v.k)}<span><small>${gRl(v.k) ? 'Бонус получен' : 'За два шага из трёх'}</small><b>${g.rl[0]}</b><span>${g.rl[1]}</span></span></div><p class="m">За каждый шаг: деньги на трансферы, доверие и любовь трибун. За все три ещё и премия ${money(gPrize())}.</p></div>`;
+      )}<div class="gv-x ${gRl(v.k) ? 'on' : ''}">${gIco(v.k)}<span><small>${gRl(v.k) ? 'Бонус получен' : 'За два шага из трёх'}</small><b>${g.rl[0]}</b><span>${g.rl[1]}</span></span></div><p class="m">За каждый шаг: деньги на трансферы, доверие и любовь трибун. За все три ещё и премия ${moE(money(gPrize()))}.</p></div>`;
   },
   1() {
     const s = G.sop && G.sop.y === G.y && G.sop.me === G.u.club ? G.sop : null;

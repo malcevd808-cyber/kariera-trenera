@@ -330,7 +330,7 @@ function kLeave(s, k, comp) {
     msg(
       'Спортивный директор',
       `${x.n} ушёл в «${cn(x.of.c)}»`,
-      `Клуб получил ${money(x.w * 0.5)}. ${KSF[k][0]}: место свободно.`
+      `Клуб получил ${moE(money(x.w * 0.5))}. ${KSF[k][0]}: место свободно.`
     );
   }
   s.sf[k] = null;
@@ -651,7 +651,7 @@ ACT.kFire = k => {
     pay = kRnd(Math.max(0, ((x.u - G.d) / 365) * x.w * 0.3));
   ask(
     'Уволить сотрудника?',
-    `${esc(x.n)}, ${KSF[k][0].toLowerCase()}. Компенсация ${money(pay)}. Пока место пустое, польза пропадёт: ${kSnote(k, 0).toLowerCase()}`,
+    `${esc(x.n)}, ${KSF[k][0].toLowerCase()}. Компенсация ${moE(money(pay))}. Пока место пустое, польза пропадёт: ${kSnote(k, 0).toLowerCase()}`,
     'Уволить',
     () => {
       fin('sf', -pay);
