@@ -585,9 +585,12 @@ html.tb .df-cs .df-c {
   gap: 1rem;
   min-width: 0;
 }
-.df-vt > b {
+.df-vt > div {
   flex: 1;
   min-width: 0;
+}
+.df-vt b {
+  display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1005,4 +1008,77 @@ html:not(.tb) .ux.u-mm .u-mnu .u-rw.on,
 html:not(.tb) .ux.u-mm .u-mnu .u-rw:first-child {
   padding-top: 0.45rem !important;
   padding-bottom: 0.45rem !important;
+}
+/* главное меню: фото владельца с девушкой и собака у кубка */
+.u-me,
+.tb .u-me {
+  -webkit-mask-image: none;
+  mask-image: none;
+  filter: drop-shadow(0 0.6rem 1.6rem rgb(0 0 0 / 0.35));
+}
+.u-me {
+  left: 41%;
+  height: 92%;
+}
+.tb .u-me {
+  left: 34.5%;
+  height: 82%;
+}
+.tb .u-mm.me .u-mtr {
+  right: 2%;
+  width: 13.5rem;
+  top: 7.5rem;
+}
+.u-pes {
+  position: absolute;
+  z-index: 2;
+  right: 2.5%;
+  bottom: 0;
+  height: 42%;
+  pointer-events: none;
+  filter: drop-shadow(0 0.4rem 1rem rgb(0 0 0 / 0.35));
+}
+.tb .u-pes {
+  right: 1.5%;
+  height: 37%;
+}
+/* серия до трёх побед */
+.df-dt {
+  display: inline-flex;
+  gap: 0.45rem;
+  margin: 0.3rem 0;
+}
+.df-dt i {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.14rem rgb(255 255 255 / 0.6);
+}
+.df-dt i.on {
+  background: #fff;
+  box-shadow: none;
+}
+/* вид «Цвет»: плашки плотнее на ярком фоне, счёт на белом у трещины между командами */
+html.cv .df-cm {
+  background: rgb(var(--d3) / 0.66);
+}
+html.cv .df-cm.nx {
+  background: rgb(var(--m3));
+}
+html.cv .df-g:not(.pri),
+html.cv .df .df-g2 {
+  background: rgb(var(--d3) / 0.62);
+}
+html.cv[data-vs='1'] .df-sm b {
+  background: #fff;
+  color: rgb(var(--d3));
+  border-radius: 1.6rem;
+  padding: 0.16em 0.3em;
+  box-shadow: 0 0.6rem 2rem rgb(0 0 0 / 0.25);
+}
+html.tb.cv[data-vs='1'] .df-sm b {
+  font-size: 4.6rem;
+}
+html.tb.cv[data-vs='1'] .df-vs {
+  gap: 7rem;
 }

@@ -12,6 +12,8 @@ const CVC = {
   sea: ['#701b00', '#cf460a', '#ffb02e'],
   klu: ['#033c50', '#08758f', '#4fe6e6'],
   off: ['#5f0638', '#bd1a64', '#ff7aa8'],
+  // the draft: its picture has all the colours from violet to gold
+  dra: ['#34108a', '#8a1fb4', '#ff9a3c'],
 };
 const cvHsv = h => {
     const [r, g, b] = hx(h).map(v => v / 255),
@@ -42,8 +44,8 @@ function cvLim(h, s) {
   while (v > 0.3 && 1.05 / (lum(cvHex(h, s, v)) + 0.05) < 4.3) v -= 0.02;
   return v;
 }
-const cvPal = k => {
-  const t = k === 'main' && cvTone();
+const cvPal = (k, c) => {
+  const t = k === 'main' && cvTone(c);
   if (!t) return CVC[k];
   const [h, s] = t,
     v = cvLim(h, s);
@@ -55,7 +57,11 @@ const cvPal = k => {
 };
 // the section a screen belongs to
 const cvSec = (c = cur()) =>
-  !G || !NAV.length || NAV[0].s !== 'hub' || ['pre', 'rsh', 'post', 'match'].includes(c.s) ? 'main' : krSec();
+  /^df/.test(c.s)
+    ? 'dra'
+    : !G || !NAV.length || NAV[0].s !== 'hub' || ['pre', 'rsh', 'post', 'match'].includes(c.s)
+      ? 'main'
+      : krSec();
 
 // ---------- the picture behind a page: with the figure on the first pages and where a list is empty, without it under a player ----------
 const CVPX = {}; // pictures in the colour of another club: { 'main-b': [tone, address] }
@@ -109,14 +115,61 @@ async function cvPaint(f, t, key = f) {
   CVPX[key] = [id, u];
   return u;
 }
+// two teams against each other (art/draft_fon.py, vs): the left side of the picture is red, the right one is blue,
+// both get the colours of the teams, white light stays white
+async function cvSmash(a, b) {
+  const id = a + b,
+    o = CVPX.smash;
+  if (o && o[0] === id) return o[1];
+  const i = await cvImg('img/cv/vs.webp'),
+    e = document.createElement('canvas'),
+    W = (e.width = 1600),
+    H = (e.height = 1000),
+    x = e.getContext('2d', { willReadFrequently: true }),
+    K = [a, b].map(c => hx(cvPal('main', c)[1]).map(v => v / 222));
+  x.drawImage(i, 0, 0, W, H);
+  const d = x.getImageData(0, 0, W, H),
+    q = d.data,
+    [[ar, ag, ab], [br, bg, bb]] = K;
+  for (let p = 0; p < q.length; p += 4) {
+    // grey light of the picture would make the colours pale: only strong white is kept
+    const g = Math.min(q[p], q[p + 1], q[p + 2]),
+      w = (g * g) / 255,
+      m = q[p] - g,
+      n = q[p + 2] - g;
+    q[p] = w + m * ar + n * br;
+    q[p + 1] = w + m * ag + n * bg;
+    q[p + 2] = w + m * ab + n * bb;
+  }
+  x.putImageData(d, 0, 0);
+  const u = URL.createObjectURL(await new Promise(r => e.toBlob(r, 'image/jpeg', 0.92)));
+  if (o) URL.revokeObjectURL(o[1]);
+  CVPX.smash = [id, u];
+  return u;
+}
+// the picture of the next page is made while the last cards are being chosen
+const cvSmWarm = () => {
+  const t = DF && DF.t;
+  if (cvOn() && t && t.length > 1) cvSmash(...kits(C(DFI), C(DFI + 1)).map(k => k.c)).catch(() => 0);
+};
+// cards in the air over the picture of the draft, light running along the crack between two teams
+const cvAir = (k, vs) =>
+  typeof zvOn === 'function' && !zvOn()
+    ? ''
+    : vs
+      ? '<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><path pathLength="100" d="M873-694 780-241 898 63 735 352 878 613 716 911 839 1195"/></svg>'
+      : k === 'dra'
+        ? [1, 2, 3, 4, 5, 6].map(n => `<img class="k${n}" alt="" src="img/cv/dra-${n}.webp">`).join('')
+        : '';
 // vs: the colours of the two teams. Then every side of the screen has its own figure
-async function cvPut(k, fig, vs) {
+async function cvPut(k, fig, vs, sm) {
   // the figure itself is drawn by zhiv.js: then the picture behind has none
-  const z = !vs && typeof zvShow === 'function' && zvShow(k, fig);
-  if (vs && typeof zvHide === 'function') zvHide();
+  const df = k === 'dra',
+    z = !vs && !df && typeof zvShow === 'function' && zvShow(k, fig);
+  if ((vs || df) && typeof zvHide === 'function') zvHide();
   const t = k === 'main' ? cvTone() : null,
     f = k + (fig && !z ? '' : '-b'),
-    id = vs ? 'vs|' + vs : f + '|' + (t || '');
+    id = vs ? (sm ? 'sm' + sm + '|' : 'vs|') + vs : f + '|' + (t || '');
   if (CVB.k === id) return;
   const first = !CVB.k;
   CVB.k = id;
@@ -129,16 +182,25 @@ async function cvPut(k, fig, vs) {
       } catch (e) {}
       return u;
     },
-    L = vs
-      ? [await get('main-b', cvTone(vs[0]), 'vs0'), await get('main-b', cvTone(vs[1]), 'vs1')]
-      : [await get(f, t, f)];
+    L = sm
+      ? [await cvSmash(...vs).catch(() => 'img/cv/dra-b.webp')]
+      : vs
+        ? [await get('main-b', cvTone(vs[0]), 'vs0'), await get('main-b', cvTone(vs[1]), 'vs1')]
+        : [await get(f, t, f)];
   if (n !== CVB.t) return;
   const b = $('#cvb'),
     e = document.createElement('i'),
     o = [...b.querySelectorAll('i')];
-  if (vs)
+  if (vs && !sm)
     e.innerHTML = L.map((u, i) => `<b class="v${i}" style="background-image:url('${u}')"></b>`).join('');
-  else e.style.backgroundImage = `url("${L[0]}")`;
+  else {
+    e.style.backgroundImage = `url("${L[0]}")`;
+    if (sm) {
+      e.style.backgroundPosition = '50% 50%';
+      if (sm > 1) e.style.cssText += ';transform-origin:100% 50%;transform:scale(1.35)';
+    }
+    e.innerHTML = cvAir(k, sm);
+  }
   if (first) e.className = 'on';
   b.insertBefore(e, b.querySelector('canvas'));
   requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('on')));
@@ -150,7 +212,12 @@ function cvSync() {
   if (!on) return;
   const c = cur(),
     k = cvSec(c),
-    p = cvPal(k),
+    sm = typeof DF !== 'undefined' && DF && (c.s === 'dfv' || (c.s === 'dfr' && dfDuo())),
+    sd =
+      sm &&
+      (c.s === 'dfv' ? [0, 1].map(i => userFx() && userFx()[i ? 'a' : 'h']) : DF.rs.a.map(i => DFI + i)),
+    vs = sd && sd[0] && sd.map((x, i) => kits(C(sd[0]), C(sd[1]))[i].c),
+    p = vs ? cvPal('main', vs[0]) : cvPal(k),
     hub = c.s === 'hub';
   r.style.setProperty('--d3', hx(p[0]).join(' '));
   r.style.setProperty('--m3', hx(p[1]).join(' '));
@@ -160,9 +227,10 @@ function cvSync() {
   const fig = hub ? c.a.t !== 'main' || !cMan() : c.s === 'menu' ? !SET.me : !!$('.cv-e');
   r.dataset.fig = fig ? 1 : 0;
   r.dataset.hub = hub || c.s === 'menu' ? 1 : 0;
-  const f = (c.s === 'pre' || c.s === 'rsh' || c.s === 'dfv') && userFx();
-  r.dataset.vs = f ? 1 : 0;
-  if (f) {
+  const f = (c.s === 'pre' || c.s === 'rsh') && userFx();
+  r.dataset.vs = f || vs ? 1 : 0;
+  if (vs) cvPut(k, 0, vs, c.s === 'dfr' ? 2 : 1);
+  else if (f) {
     const q = kits(C(f.h), C(f.a));
     cvPut(k, fig, [q[0].c, q[1].c]);
   } else if (c.s !== 'match') cvPut(k, fig);

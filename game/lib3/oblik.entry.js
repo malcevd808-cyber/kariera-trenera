@@ -32,7 +32,7 @@ import {
   ringMat,
   skinStyle,
 } from './pryadi.js';
-import { telo, canon, tkan, tkU, tkReady, bend, bones, T3, t3Ready, neck3 } from './telo.js';
+import { fanGeo, telo, canon, tkan, tkU, tkReady, bend, bones, T3, t3Ready, neck3 } from './telo.js';
 export { SKIN, HAIR };
 const V3 = T.Vector3,
   ss = (a, b, x) => ((x = Math.min(1, Math.max(0, (x - a) / (b - a)))), x * x * (3 - 2 * x)),
@@ -247,10 +247,10 @@ function stance(m, ob, U, back, V, lv) {
     U.y = Math.sin(clamp(-Math.asin(clamp(E3.y, -1, 1)) + (lv ? lv.ey : 0), -0.2, 0.2)) * 0.5;
   }
 }
-// на поле свет холоднее, чем в студии: лица чуть теплее
-const WM = [1.07, 1.01, 0.95],
+// с новым светом поля кожа своего тона, без рыжины
+const WM = [0.99, 1.01, 1.03],
   // лёгкая голова того же тона, что подробная: смена на крупном плане не бросается в глаза
-  WL = [1.12, 1.01, 0.91];
+  WL = [1.02, 1.0, 0.98];
 // нормали и направления волос одним байтом на число: память планшета не бесконечна
 const slim = g => {
   for (const k of ['normal', 'aT']) {
@@ -664,7 +664,7 @@ export class Kit {
       const mt = await this.wear(S, skinMat({ pores: false, live: 1 }), ob, st, false),
         X = [new T.SkinnedMesh(g, mt)],
         // прожекторы светят сверху и холоднее, чем студия: без поправки лицо темнее портрета
-        k = globalThis.HDK || lerp(1.1, 1.3, clamp((ob.sk - 4) / 4, 0, 1)),
+        k = globalThis.HDK || lerp(0.94, 1.16, clamp((ob.sk - 4) / 4, 0, 1)),
         h2 = hair(
           G,
           ob,
@@ -1782,6 +1782,18 @@ export class Kit {
       kit && kit.lo ? 1 : 0,
       ob.ft
     );
+    // одно лёгкое тело на всех болельщиков ближних рядов
+    if (low && !S.fanJ) {
+      const bd = m.ms.find(x => x.material.name === 'body');
+      S.fanJ = fanGeo(bd, K.G.H)
+        .then(g => {
+          if (!g || S.dead) return;
+          S.fanC = canon(bd, K.G.H);
+          S.fanG = S.merge([{ geometry: g, material: { name: 'body' }, skeleton: bd.skeleton }], null);
+        })
+        .catch(e => console.info('fan', e));
+      await S.fanJ;
+    }
     await K.fit(S, m, ob, { low, mid: o.low && !low, q: o.hq, sweat: o.sweat });
     if (!o.low) for (const x of m.ms) x.castShadow = x.receiveShadow = true;
     return m;

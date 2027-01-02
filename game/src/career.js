@@ -1026,7 +1026,8 @@ const TALK = {
   ],
 };
 // ---------- day cycle ----------
-const userFx = () => (G.df ? DF && DF.f : NTON ? ncUser() : fxOn(G.d).find(f => !f.s && (f.h === G.u.club || f.a === G.u.club)));
+const userFx = () =>
+  G.df ? DF && DF.f : NTON ? ncUser() : fxOn(G.d).find(f => !f.s && (f.h === G.u.club || f.a === G.u.club));
 function endDay() {
   mgInit();
   endDay0();

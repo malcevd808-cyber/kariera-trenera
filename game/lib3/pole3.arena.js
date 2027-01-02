@@ -273,6 +273,7 @@ export class Arena {
       uAw: { value: new T.Vector2(k === 1 ? 20 : k === 2 ? 60 : 30, k === 1 ? 0 : k === 2 ? 60 : -20) },
       uF: { value: 0 },
       uFl: { value: 0 },
+      uNr: { value: new T.Vector4() },
       // дымка: вдали трибуна уходит в цвет воздуха
       uHz: { value: L ? haze(L) : new V3() },
       uDk: { value: S.X ? 1 : S.L && S.L.n === 1 ? 0.52 : 0.4 },

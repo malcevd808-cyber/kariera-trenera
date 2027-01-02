@@ -3,7 +3,7 @@ import sys
 from lib import *
 JS = r"""async () => {
   const w = t => new Promise(r => setTimeout(r, t)), R = [], ok = (n, v, x = '') => R.push([!!v, n, String(x).slice(0, 200)]);
-  SET.m3 = 0; SET.lvp = 0; SET.snd = 0; SET.intro = 0; OBH.use = () => false;
+  SET.m3 = 0; SET.lvp = 0; SET.snd = 0; SET.intro = 0; SET.pen = 0; OBH.use = () => false;
   const gs = JSON.stringify(METAS);
   G = null; NAV = [{ s: 'menu', a: {} }]; render();
   ok('строка в меню', $('[data-a="dfIn"]'));

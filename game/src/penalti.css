@@ -1,0 +1,366 @@
+/* ---------- пенальти: метки на воротах, панели на двоих, нарисованные ворота без 3D ---------- */
+.pn {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  color: #fff;
+  pointer-events: none;
+}
+.pn button {
+  pointer-events: auto;
+}
+html.pen-on .mc,
+html.pen-on .dfw,
+html.pen-on #par,
+html.pen-on #cm,
+html.pen-on .p3-nm {
+  opacity: 0;
+  pointer-events: none;
+}
+.pn-h {
+  position: absolute;
+  top: calc(5.4rem + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.7rem 1.7rem 0.8rem;
+  border-radius: 1.5rem;
+  background: rgb(var(--d3) / 0.72);
+  text-align: center;
+  animation: pnin 0.3s ease-out;
+}
+.pn-h h2 {
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+.pn-h p {
+  margin-top: 0.15rem;
+  font-size: 1.1rem;
+  opacity: 0.85;
+}
+@keyframes pnin {
+  from {
+    transform: translate(-50%, -60%);
+    opacity: 0;
+  }
+}
+.pn-t {
+  position: absolute;
+  width: 4.2rem;
+  height: 4.2rem;
+  margin: -2.1rem 0 0 -2.1rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+}
+.pn-t::before {
+  content: '';
+  position: absolute;
+  inset: 0.45rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.2);
+  box-shadow:
+    inset 0 0 0 0.2rem #fff,
+    0 0 1.2rem rgb(0 0 0 / 0.4);
+  animation: pnp 1.5s ease-in-out infinite;
+}
+.pn-t i {
+  position: relative;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: #fff;
+}
+.pn-t:active::before {
+  background: #fff;
+}
+.pn-t.g {
+  width: 5.6rem;
+  height: 5.6rem;
+  margin: -2.8rem 0 0 -2.8rem;
+}
+.pn svg {
+  position: relative;
+  width: 2.1rem;
+  height: 2.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@keyframes pnp {
+  50% {
+    transform: scale(0.88);
+  }
+}
+.pn-x {
+  position: absolute;
+  right: calc(1.3rem + env(safe-area-inset-right));
+  top: calc(1.1rem + env(safe-area-inset-top));
+  min-height: 2.9rem;
+  padding: 0 1.3rem;
+  border: 0;
+  border-radius: 1.5rem;
+  background: rgb(var(--d3) / 0.72);
+  color: #fff;
+  font: 500 1rem/1 inherit;
+}
+/* двое на одном планшете */
+.pn-p {
+  position: absolute;
+  bottom: calc(1.1rem + env(safe-area-inset-bottom));
+  width: 17rem;
+  padding: 0.9rem 1.1rem 1.1rem;
+  border-radius: 1.6rem;
+  background: var(--kc);
+  color: var(--ki);
+  text-align: center;
+  box-shadow: 0 0.6rem 2rem rgb(0 0 0 / 0.35);
+}
+.pn-p.s0 {
+  left: calc(1.2rem + env(safe-area-inset-left));
+}
+.pn-p.s1 {
+  right: calc(1.2rem + env(safe-area-inset-right));
+}
+.pn-p > b {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 1.35rem;
+}
+.pn-o {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+.pn-o button {
+  display: grid;
+  place-items: center;
+  height: 4.1rem;
+  border: 0;
+  border-radius: 1.1rem;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  background: rgb(128 128 128 / 0.3);
+  color: inherit;
+}
+.pn-o button:active {
+  transform: scale(0.94);
+}
+.pn-ok {
+  display: grid;
+  place-items: center;
+  height: 4.1rem;
+  font: 600 1.25rem/1 inherit;
+  opacity: 0.85;
+}
+.pn.m2 .pn-h {
+  top: auto;
+  bottom: calc(1.3rem + env(safe-area-inset-bottom));
+  animation: none;
+}
+.pn.m2 .pn-h p {
+  max-width: 15rem;
+}
+/* без 3D */
+.pn.fl {
+  background:
+    linear-gradient(#2c6a35 0 0) 0 100% / 100% 34% no-repeat,
+    linear-gradient(rgb(var(--d3)), rgb(var(--m3)));
+}
+.pn-g {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.pn-net {
+  position: absolute;
+  left: 21%;
+  right: 21%;
+  top: 24%;
+  height: 42%;
+  border: 0.5rem solid #fff;
+  border-bottom: 0;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.28) 0 1px, transparent 1px 1.4rem),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.28) 0 1px, transparent 1px 1.4rem), rgb(0 0 0 / 0.18);
+}
+.pn-k,
+.pn-b {
+  position: absolute;
+  transition: transform 0.42s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.pn.fl .pn-k {
+  position: absolute;
+  left: calc(50% - 5.4rem);
+  bottom: 34%;
+  width: 10.8rem;
+  height: auto;
+  fill: var(--c);
+  stroke: none;
+  transform-origin: 50% 90%;
+}
+.pn-k .h {
+  fill: #1d2430;
+}
+.pn-k circle {
+  fill: #fff;
+}
+.pn.fl .pn-h {
+  top: calc(1.1rem + env(safe-area-inset-top));
+}
+html:not(.tb) .pn.fl .pn-k {
+  left: calc(50% - 3.4rem);
+  width: 6.8rem;
+}
+.pn-b {
+  left: calc(50% - 1.1rem);
+  bottom: 8%;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 30%, #c9ced6);
+  box-shadow: 0 0.4rem 0.8rem rgb(0 0 0 / 0.4);
+}
+.pn.go .pn-t,
+.pn.go .pn-p,
+.pn.go .pn-x {
+  opacity: 0;
+  pointer-events: none;
+}
+.pn-s {
+  position: absolute;
+  left: 50%;
+  bottom: calc(0.9rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.6rem;
+}
+.pn-s div {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 12rem;
+  height: 2.9rem;
+  padding: 0 1rem;
+  border-radius: 1.45rem;
+  background: rgb(var(--d3) / 0.78);
+  box-shadow: inset 0.35rem 0 0 var(--c);
+}
+.pn-s span {
+  flex: 1;
+  display: flex;
+  gap: 0.3rem;
+}
+.pn-s i,
+html.cv .p3-pr span i {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+}
+.pn-s .ok {
+  background: #4be38a;
+}
+.pn-s .no {
+  box-shadow: inset 0 0 0 0.16rem #ffb3ab;
+}
+.pn-s em {
+  font-style: normal;
+  font-size: 1.25rem;
+}
+.pn.m2 .pn-s {
+  bottom: auto;
+  top: calc(1.1rem + env(safe-area-inset-top));
+}
+html:not(.tb) .pn-h {
+  top: calc(3.2rem + env(safe-area-inset-top));
+  padding: 0.35rem 1rem 0.45rem;
+}
+html:not(.tb) .pn-h h2 {
+  font-size: 1.05rem;
+}
+html:not(.tb) .pn-h p {
+  font-size: 0.85rem;
+}
+html:not(.tb) .pn-t {
+  width: 2.9rem;
+  height: 2.9rem;
+  margin: -1.45rem 0 0 -1.45rem;
+}
+html:not(.tb) .pn-t::before {
+  inset: 0.3rem;
+  box-shadow: inset 0 0 0 0.14rem #fff;
+}
+html:not(.tb) .pn-t i {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+html:not(.tb) .pn-t.g {
+  width: 3.8rem;
+  height: 3.8rem;
+  margin: -1.9rem 0 0 -1.9rem;
+}
+html:not(.tb) .pn-p {
+  width: 12rem;
+  padding: 0.5rem 0.7rem 0.7rem;
+  border-radius: 1.1rem;
+}
+html:not(.tb) .pn-p > b {
+  margin-bottom: 0.3rem;
+  font-size: 1rem;
+}
+html:not(.tb) .pn-o button,
+html:not(.tb) .pn-ok {
+  height: 2.75rem;
+}
+html:not(.tb) .pn-x {
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  font-size: 0.85rem;
+}
+html:not(.tb) .pn-s div {
+  min-width: 9rem;
+  height: 2.1rem;
+}
+/* счёт серии в 3D: одна строка на команду, в тон игры */
+html.cv .p3-pk {
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  min-width: 0;
+  display: flex;
+  gap: 0.6rem;
+  background: none;
+}
+html.cv .p3-ph {
+  display: none;
+}
+html.cv .p3-pr {
+  gap: 0.6rem;
+  min-width: 13rem;
+  height: 3rem;
+  padding: 0 0.6rem 0 1.1rem;
+  border: 0;
+  border-radius: 1.5rem;
+  background: rgb(var(--d3) / 0.78);
+  box-shadow: inset 0.35rem 0 0 var(--c);
+}
+html.cv .p3-pr b {
+  width: auto;
+  padding: 0;
+}
+html.cv .p3-pr .ok {
+  background: #4be38a;
+}
+html.pen-on.cv .pn.m2 ~ .p3-pk,
+html.pen-on .p3-pk.du {
+  bottom: auto;
+  top: calc(1.1rem + env(safe-area-inset-top));
+}
+html.p3-ser .sb {
+  display: none;
+}
+.pn.m2 .pn-h {
+  max-width: 26rem;
+  padding: 0.6rem 1.2rem 0.7rem;
+}

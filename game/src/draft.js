@@ -382,6 +382,11 @@ function dfSim(a, b) {
   return [x, y, w ? 5 : 3, w ? 4 : 4].map((v, i) => (i === 2 && !w ? 3 : v));
 }
 const dfWin = (m, s) => ((s[0] - s[1] || s[2] - s[3]) > 0 ? m[0] : m[1]);
+// серия вдвоём: до трёх побед. null, пока не кончилась
+const DFTO = 3,
+  dfSerW = () => (DF.sr[0] >= DFTO ? 0 : DF.sr[1] >= DFTO ? 1 : null),
+  dfDots = i =>
+    `<span class="df-dt" aria-label="Побед ${DF.sr[i]} из ${DFTO}">${Array.from({ length: DFTO }, (_, k) => `<i class="${k < DF.sr[i] ? 'on' : ''}"></i>`).join('')}</span>`;
 // итог своего матча
 function dfDone(f, r) {
   const s = [...r.s, ...(r.p || [])],
@@ -398,8 +403,16 @@ function dfDone(f, r) {
     w: (s[0] - s[1] || (s[2] || 0) - (s[3] || 0)) > 0 ? 0 : 1,
     a: [f.h - DFI, f.a - DFI],
   };
-  if (dfDuo()) DF.sr[DF.rs.w]++;
-  else {
+  if (DF.po) DF.rs.po = 1;
+  else if (dfDuo()) {
+    if (dfSerW() != null) DF.sr = [0, 0, 0];
+    DF.sr[DF.rs.w]++;
+    // серию выиграли: общий счёт хранится вместе с настройками и новые драфты его не сбрасывают
+    if (dfSerW() != null) {
+      SET.dfh = [0, 1].map(i => ((SET.dfh || [])[i] || 0) + (i === DF.rs.w ? 1 : 0));
+      saveSet();
+    }
+  } else {
     const c = DF.cup,
       M = c.m[c.r];
     M[0] = [M[0][0], M[0][1], s];
@@ -520,6 +533,7 @@ const DFQ = {
 SCR.dfp.after = () => {
   // карточки следующего хода рисуются заранее
   setTimeout(() => cur().s === 'dfp' && dfWarm(), 900);
+  if (dfDuo() && dfRnd() === DFN - 2) setTimeout(cvSmWarm, 1500);
 };
 async function dfWarm() {
   for (const id of DF.of || [])
@@ -539,15 +553,15 @@ function dfLine(t, sd) {
 SCR.dfv = a => {
   const f = DF.f || (dfDuo() ? dfFx(0, 1) : dfFx(...dfMine(), DF.cup.r)),
     T = [dfT(f.h - DFI), dfT(f.a - DFI)],
-    sr = DF.sr[0] + DF.sr[1];
+    sr = dfSerW() == null ? DF.sr[0] + DF.sr[1] : 0;
   return dfFull(
     'df-3',
-    `${dfTop(dfDuo() ? (sr ? `Счёт встреч ${DF.sr[0]}:${DF.sr[1]}` : 'Друг против друга') : DFR[f.r], `<button class="df-tg" data-a="dfLn">${['Короткий матч', 'Обычный матч', 'Длинный матч'][DF.ln]}</button>`)}<div class="df-vs">${T.map(
+    `${dfTop(dfDuo() ? (sr ? `Матч ${sr + 1}, серия до трёх побед` : 'Серия до трёх побед') : DFR[f.r], `<button class="df-tg" data-a="dfLn">${['Короткий матч', 'Обычный матч', 'Длинный матч'][DF.ln]}</button>`)}<div class="df-vs">${T.map(
       (t, i) =>
-        `<div class="df-vt s${i}"><span>${dfShirt(t, 120)}</span><b class="wd" style="${uFit(t.nm, TN(11, 20), TN(1.2, 2.3))}">${esc(t.nm)}</b>${dfRing(dfNum(dfPow(t)), 'сила')}${dfRing(dfSyn(t) + '%', 'связи')}</div>`
+        `<div class="df-vt s${i}"><span>${dfShirt(t, 120)}</span><div><b class="wd" style="${uFit(t.nm, TN(11, 20), TN(1.2, 2.3))}">${esc(t.nm)}</b>${dfDuo() ? dfDots(i) : ''}</div>${dfRing(dfNum(dfPow(t)), 'сила')}${dfRing(dfSyn(t) + '%', 'связи')}</div>`
     ).join(
       ''
-    )}</div><div class="df-fl"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M1 1h98v58H1zM50 1v58M1 14h14v32H1M99 14H85v32h14"/><ellipse cx="50" cy="30" rx="8" ry="9"/></svg>${dfLine(T[0], 0)}${dfLine(T[1], 1)}</div><footer class="df-ft"><button class="df-go" data-a="dfPl">${a && a.again ? 'Реванш' : 'На поле'}</button></footer>`
+    )}</div><div class="df-fl"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M1 1h98v58H1zM50 1v58M1 14h14v32H1M99 14H85v32h14"/><ellipse cx="50" cy="30" rx="8" ry="9"/></svg>${dfLine(T[0], 0)}${dfLine(T[1], 1)}</div><footer class="df-ft">${dfDuo() ? '<button class="df-g2" data-a="dfPo">Только пенальти</button>' : ''}<button class="df-go" data-a="dfPl">${a && a.again ? 'Реванш' : 'На поле'}</button></footer>`
   );
 };
 const dfMine = () => DF.cup.m[DF.cup.r][0].slice(0, 2);
@@ -577,6 +591,7 @@ SCR.dfr = () => {
     bt = T.find(t => t.xi.includes(r.best) || (t.bn || []).includes(r.best)) || T[r.w],
     c = DF.cup,
     won = c && c.won,
+    sw = dfDuo() && !r.po ? dfSerW() : null,
     L = i => {
       const m = new Map();
       for (const [id, mi] of r.gl[i]) m.set(id, [...(m.get(id) || []), mi + '′']);
@@ -587,18 +602,20 @@ SCR.dfr = () => {
     };
   return dfFull(
     'df-5 w' + r.w,
-    `${won || dfDuo() ? '<canvas id="cf"></canvas>' : ''}${dfTop(dfDuo() ? `${esc(T[r.w].nm)} победил` : won ? 'Кубок ваш!' : r.w ? 'Вылет' : DFR[c.r] === 'Финал' && !won ? 'Вы в финале' : 'Победа', dfDuo() ? `<span class="df-w">${DF.sr[0]}:${DF.sr[1]}</span>` : '')}<div class="df-sc">${[
+    `${won || dfDuo() ? '<canvas id="cf"></canvas>' : ''}${dfTop(r.po ? `По пенальти сильнее «${esc(T[r.w].nm)}»` : dfDuo() ? (sw != null ? `Серию выиграл «${esc(T[sw].nm)}»` : `${esc(T[r.w].nm)} победил`) : won ? 'Кубок ваш!' : r.w ? 'Вылет' : DFR[c.r] === 'Финал' && !won ? 'Вы в финале' : 'Победа', dfDuo() && SET.dfh ? `<span class="df-w">Выиграно серий ${SET.dfh[0]}:${SET.dfh[1]}</span>` : '')}<div class="df-sc">${[
       0, 1,
     ]
       .map(
         i =>
-          `<div class="df-si s${i}"><span>${dfShirt(T[i], 150)}</span><b class="wd" style="${uFit(T[i].nm, TN(9, 15), TN(1.1, 1.8))}">${esc(T[i].nm)}</b>${L(i)}</div>`
+          `<div class="df-si s${i}"><span>${dfShirt(T[i], 150)}</span><b class="wd" style="${uFit(T[i].nm, TN(9, 15), TN(1.1, 1.8))}">${esc(T[i].nm)}</b>${dfDuo() && !r.po ? dfDots(r.a[i]) : ''}${L(i)}</div>`
       )
       .join(
-        `<div class="df-sm"><b class="wd">${r.s[0]}:${r.s[1]}</b>${r.s.length > 2 ? `<small>пенальти ${r.s[2]}:${r.s[3]}</small>` : ''}</div>`
+        `<div class="df-sm"><b class="wd">${r.po ? `${r.s[2]}:${r.s[3]}` : `${r.s[0]}:${r.s[1]}`}</b>${r.po ? '<small>пенальти</small>' : r.s.length > 2 ? `<small>пенальти ${r.s[2]}:${r.s[3]}</small>` : ''}</div>`
       )}</div><div class="df-bp">${dfCard(p, bt, { cl: 'bp' })}<span><small>Лучший игрок</small><b class="wd">${uR1c(r.br)}</b></span></div><footer class="df-ft">${
       dfDuo()
-        ? '<button class="df-go" data-a="dfRe">Реванш</button><button class="df-g2" data-a="dfAg">Новый драфт</button>'
+        ? r.po
+          ? '<button class="df-go" data-a="dfPo">Ещё раз</button><button class="df-g2" data-a="dfRe">К матчу</button>'
+          : `<button class="df-go" data-a="dfRe">${sw != null ? 'Новая серия' : 'Следующий матч'}</button><button class="df-g2" data-a="dfAg">Новый драфт</button>`
         : `<button class="df-go" data-a="dfTo">${won || c.out ? 'Сетка кубка' : 'Дальше'}</button>${won || c.out ? '<button class="df-g2" data-a="dfAg">Новый драфт</button>' : ''}`
     }</footer>`
   );
@@ -708,7 +725,17 @@ Object.assign(ACT, {
     DF.ln = (DF.ln + 1) % 3;
     render(1);
   },
-  dfPl: dfPlay,
+  dfPl() {
+    DF.po = 0;
+    dfPlay();
+  },
+  // без матча: сразу серия пенальти
+  dfPo() {
+    DF.st = 'vs';
+    DF.f = dfFx(0, 1);
+    DF.po = 1;
+    dfPlay();
+  },
   dfNx() {
     DF.f = null;
     dfGo('dfv');
@@ -719,7 +746,9 @@ Object.assign(ACT, {
     dfGo('dfc');
   },
   dfRe() {
+    if (dfSerW() != null && !DF.rs.po) DF.sr = [0, 0, 0];
     DF.st = 'vs';
+    DF.po = 0;
     DF.f = null;
     dfGo('dfv');
   },
@@ -736,7 +765,8 @@ Object.assign(ACT, {
         f: o.t[i].f,
       })
     );
-    DF.sr = o.sr;
+    // новый драфт посреди серии её не сбрасывает
+    DF.sr = o.sr && Math.max(o.sr[0], o.sr[1]) < DFTO ? o.sr : [0, 0, 0];
     DF.ln = o.ln;
     DF.t.forEach((t, i) => dfTeam(i));
     DBX.del('drf').catch(() => 0);
@@ -815,7 +845,7 @@ function dfWid(m) {
   if (!m.duo || !$('#ov')) return;
   // построение, повтор и радость после гола смотрят без кнопок
   const p3 = window.POLE3,
-    hd = !MV.ov && p3 && p3.is3() && (!p3.ready || p3.hold() || p3.pn);
+    hd = m.po || $('#gl .gb') || (!MV.ov && p3 && p3.is3() && (!p3.ready || p3.hold() || p3.pn));
   for (const i of [0, 1]) {
     let e = $('#dfw' + i);
     if (!e) {
@@ -921,13 +951,32 @@ function dfStop() {
     try {
       const r = st.apply(this, arguments);
       if (my(f)) dfArm(this.m);
+      if (my(f) && DF.po) dfPens(this.m);
       return r;
     } finally {
       SET.len = ln;
     }
   };
+  // сцену построения пропускаем: команды уже у центра, бьют сразу, как загрузится поле
+  const dfPens = m => {
+    m.po = 1;
+    if (window.POLE3) POLE3.lined = 1;
+  };
   MV.loop = function (t) {
     const m = this.m;
+    if (m && m.po && !m.over && this.v && cur().s === 'match') {
+      const p3 = window.POLE3,
+        w = p3 && p3.want && p3.want() && !p3.err;
+      if (!w || (p3.ready && p3.is3())) {
+        m.pk();
+        m.fin();
+        this.done = 1;
+        return this.end();
+      }
+      this.paused = true;
+      lp.call(this, t);
+      return;
+    }
     if (m && m.duo) {
       if (SET.spd > 2) SET.spd = 1;
       // рывок кончился: темп обычный

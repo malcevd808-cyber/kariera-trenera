@@ -1214,6 +1214,8 @@ if(vC.z<.5){
  gLid=gAO;gAO=smoothstep(.0,.62,gAO);col*=mix(.30,1.,gAO)*mix(.55,1.,smoothstep(-.34,-.12,(vMapUv.y-.86)/.28));
 }else{col=base*${GREY};if(vC.z>2.5){col=mix(col,vec3(.62,.585,.54),.55);gAO=min(1.,gAO+.5);gZ=smoothstep(-.727,-.703,vC.y);col*=vec3(1.24,1.20,1.13)*mix(vec3(.4,.25,.21),vec3(1.05),gZ);}}
 col=toL(clamp(col,0.,1.));diffuseColor.rgb=col;`;
+export const SOFT =
+  '{vec3 k=outgoingLight;float m=max(k.r,max(k.g,k.b)),l=dot(k,vec3(.3,.59,.11));k=mix(vec3(l),k,.9);k=mix(k,vec3(l),.3*smoothstep(.3,1.1,m));outgoingLight=k/(1.+max(0.,m-.45)*.55);}\n';
 export function skinMat(o) {
   const m = new T.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: 0.62 });
   m.name = 'head';
@@ -1320,6 +1322,12 @@ if(gEye>.5&&abs(dd)>1e-12){vec3 A=(px*ey.y-py*ex.y)/dd,B=(py*ex.x-px*ey.x)/dd;fl
 // верхний ряд зубов не тонет в тени губы
 if(vC.z>2.5){reflectedLight.directDiffuse*=.3;reflectedLight.indirectDiffuse+=diffuseColor.rgb*(.03+.5*gZ);}
 if(gEye>.5){reflectedLight.directSpecular+=vec3(min(gCat,1.1)*smoothstep(.10,.34,gLid)+.22*smoothstep(.10,.20,gLid)*smoothstep(.40,.24,gLid)*smoothstep(.05,.2,gE.y));}`
+      );
+    // на поле свет резкий: яркая кожа не выгорает в рыжий, светлые места бледнеют, как на снимке
+    if (o && o.live)
+      q.fragmentShader = q.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        SOFT + '#include <opaque_fragment>'
       );
   };
   if (o && o.pores) m.defines = { ...m.defines, PORES: '.55' };

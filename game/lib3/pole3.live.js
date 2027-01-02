@@ -1210,7 +1210,9 @@ export class Crew {
         if (long && st === 3 && t > this.hugT) {
           st = 4;
           this.rig(f, raise, t, 2.4);
-          M.forEach((q, i) => (i < 3 ? this.rig(q, hug(f), t + i * 0.12, 3.2) : (q.lp = pick(['joy1', 'joy3']))));
+          M.forEach((q, i) =>
+            i < 3 ? this.rig(q, hug(f), t + i * 0.12, 3.2) : (q.lp = pick(['joy1', 'joy3']))
+          );
         }
         // добежал: руки опускаются, дальше у каждого своё движение
         if (st > 1 && v !== 6)
@@ -1313,7 +1315,8 @@ export class Crew {
       // команда радуется прямо у бровки: боковой судья не бежит сквозь обнимающихся
       if (f && f.me.visible && Math.max(...S.cheer) > 0.02) {
         let q = 0;
-        for (const g of S.figs) if (g !== f && g.on && g.k < 100 && Math.hypot(g.x - f.x, g.z - f.z) < 3.2) q++;
+        for (const g of S.figs)
+          if (g !== f && g.on && g.k < 100 && Math.hypot(g.x - f.x, g.z - f.z) < 3.2) q++;
         if (q > 2) f.show(false);
       }
       m.visible = !!f && f.me.visible;

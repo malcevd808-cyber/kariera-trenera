@@ -452,7 +452,14 @@
         o = { yaw: Math.atan2(-s, 0), yt: 0.4 },
         D = { x: 0, z, y: 0.11 + (w.z || 0) };
       if (R === 'save') this.act(g, 'diveLo', T, { ...o, dive: D });
-      else if (Math.abs(z) < 6.4)
+      else if (w.o && w.o.pg != null) {
+        // вратарь угадывал: прыгает туда, куда выбрал, или остаётся на месте
+        if (w.o.pg)
+          this.act(g, 'diveLo', T - 0.2, {
+            ...o,
+            dive: { x: 0, z: w.o.pg * 2.5, y: w.o.pg * z > 0 ? cl(D.y, 0.3, 1.9) : 0.5, miss: 1 },
+          });
+      } else if (Math.abs(z) < 6.4)
         this.act(g, 'diveLo', T + (R === 'goal' ? 0.08 : 0), {
           ...o,
           dive: { ...D, z: cl(z, -3.6, 3.6), miss: 1 },
@@ -723,7 +730,10 @@
         S.seek(R.tape, t);
         cut = 1;
       } else if (t > S.now) S.advance(t - S.now);
-      else if (!dt && !this.dirty && this.cm === cam) return;
+      else if (MV.ov === 'pen' && typeof PEN !== 'undefined' && PEN.q) {
+        for (const f of S.figs) f.it += 1 / 60;
+        dt = 1 / 60;
+      } else if (!dt && !this.dirty && this.cm === cam) return;
       const mv = S.now - (this.pt ?? S.now);
       this.pt = S.now;
       if (cut || !(mv >= 0 && mv < 1.3)) this.pt = S.now;
@@ -743,6 +753,16 @@
         this.inJoy = 1;
       }
       const pk = !cs && R.pk && S.now >= R.pk.t && S.now < R.pk.end && !joy ? R.pk : null;
+      // на пенальти перед камерой никто не стоит
+      for (const f of S.figs)
+        f.nosee =
+          !!pk &&
+          f.k < 100 &&
+          !f.gk &&
+          f.x * pk.s > 27 &&
+          f.x * pk.s < 37.6 &&
+          f.z * pk.s > -2 &&
+          f.z * pk.s < 9;
       if (cs) {
         S.shot(cs.key, dt || 0.001, { cut: this.ck !== cs.key || cut, k: 6, kt: 9, ...cs });
         this.ck = cs.key;
@@ -751,9 +771,7 @@
         // пенальти: камера за спиной бьющего
         S.shot('pk', dt, {
           cut: this.inJoy !== 2,
-          p: V(pk.s * 34.6, 2.3, 3.1),
-          t: V(pk.s * 51, 1.0, 0.2),
-          f: 35,
+          ...this.pcam(pk.s),
           k: 2,
         });
         this.inJoy = 2;
@@ -781,6 +799,10 @@
         MPH.take(S, MV.f, R.m, g);
       }
       this.camx = S.cm.x + 52.5;
+    }
+    // за спиной бьющего и чуть сбоку: он слева от ворот и их не закрывает
+    pcam(s) {
+      return { p: V(s * 29, 2.5, s * 5.6), t: V(s * 52, 1.3, s * -0.25), f: 22 };
     }
     // крупно на автора гола: камера у углового флажка, он бежит на неё
     joy(S, f, dt, cut) {
@@ -908,7 +930,8 @@
         ab: H.ab,
         // занятие на поле: трибуны пустые
         empty: f.tr ? 1 : 0,
-        derby: typeof isDrb === 'function' && isDrb(f),
+        // файеры и дым: дерби и финалы
+        derby: (typeof isDrb === 'function' && isDrb(f)) || !!(f.n && (!f.df || f.r === 2)),
         cup: kName(f.k),
         ads,
         q: this.lite ? 512 : 683,
@@ -1295,8 +1318,9 @@
     // ---------- серия пенальти ----------
     pens(m, done) {
       const S = this.S,
+        I = typeof PEN !== 'undefined' && PEN.want(m) ? PEN.duel(m) : null,
         who = (i, n) => m.team(i).find(a => a.nm === n) || m.team(i).find(a => a.pos !== 'GK'),
-        L = m.pks.map(k => {
+        L = (I ? [] : m.pks).map(k => {
           const a = who(k.i, k.n),
             g = m.team(1 - k.i).find(q => q.pos === 'GK') || m.team(1 - k.i)[0];
           return { ...k, a, g };
@@ -1304,55 +1328,107 @@
       for (const q of L) ((q.ka = this.rec.slot(q.a.id)), (q.kg = this.rec.slot(q.g.id)));
       const d = el(
         `<div class="p3-ph">Серия пенальти</div>${[0, 1].map(i => `<div class="p3-pr" style="--c:${this.kit(i, 0).c}"><b>${esc(C(m.ci[i]).ab)}</b><span></span><em>0</em></div>`).join('')}`,
-        'p3-pk'
+        'p3-pk' + (m.duo ? ' du' : '')
       );
       MV.v.ui.append(d);
       MV.v.box.classList.add('p3-rep');
-      this.pn = { m, L, i: -1, T: 0, u: 0, d, done, s: [0, 0] };
+      document.documentElement.classList.add('p3-ser');
+      this.pn = { m, L, I, i: -1, T: 0, u: 0, d, done, s: [0, 0] };
       S.crew.seek(S.now);
       this.pensNext();
     },
-    pensNext() {
+    // ждём выбора: бьющий у мяча, вратарь переминается. Лента растёт, пока не ответили
+    pensWait() {
       const p = this.pn,
         S = this.S,
-        q = p.L[++p.i];
+        q = p.I.next();
       if (!q) return 0;
-      const m = p.m,
-        T0 = 100 + p.i * 20,
+      p.i++;
+      q.ka = this.rec.slot(q.a.id);
+      q.kg = this.rec.slot(q.g.id);
+      const T0 = S.now > 90 ? S.now + 2 : 100,
+        tp = new TRX.Tape(40, 30),
+        row = this.pensRow(p.m, q);
+      p.fill = t => {
+        const a = new Float32Array(160).fill(-99),
+          put = (k, X, Z) => a.set([X, Z, 0, 0], k * 4);
+        put(q.ka, 41.5 - 3.15 * 0.95, 3.15 * 0.32);
+        put(q.kg, 52.15, Math.sin(t * 3.1) * 0.35);
+        row.forEach((l, i) => l.forEach((k, j) => put(k, -0.4, (i ? 1 : -1) * (2.2 + j * 0.72))));
+        tp.push({ t, p: a, b: [41.5, 0, 0], bm: 'dead', bo: -1, gh: 0 });
+        p.ft = t;
+      };
+      for (let n = 0; n < 30; n++) p.fill(T0 + n * 0.05);
+      Object.assign(p, { q, wait: 1, u: 0, te: 1e9, tg: 1e9, last: 0 });
+      S.seek(tp, T0);
+      const f = S.crew.f(TRX.REF);
+      if (f) S.crew.put(f, 44, 9, Math.PI / 2 + 0.6);
+      S.crew.hush = 1;
+      PEN.ask(p.m, q.i, q.a, q.g, r => {
+        if (this.pn !== p) return;
+        if (!r) return ((p.end = 1), (p.wait = 0));
+        q.r = r;
+        q.ok = r.r === 'goal';
+        q.over = p.I.put(q, q.ok);
+        p.wait = 0;
+        this.pensKick(q, S.now, 1);
+      });
+      PEN.q.sd = 1;
+      PEN.q.ser = 1;
+      return 1;
+    },
+    pensRow(m, q) {
+      return [0, 1].map(i =>
+        m
+          .team(i)
+          .filter(a => a !== q.a && a !== q.g && a.pos !== 'GK')
+          .map(a => this.rec.slot(a.id))
+      );
+    },
+    pensNext() {
+      const p = this.pn;
+      if (p.I) return this.pensWait();
+      const q = p.L[++p.i];
+      return q ? this.pensKick(q, 100 + p.i * 20) : 0;
+    },
+    // live: исход уже выбран людьми (q.r), удар продолжает ту же ленту без склейки
+    pensKick(q, T0, live) {
+      const p = this.pn,
+        S = this.S,
+        m = p.m,
         K = 1.5,
         te = T0 + K,
         r = Math.random,
         sd = r() < 0.5 ? 1 : -1,
-        last = p.i === p.L.length - 1,
+        last = live ? !!q.over : p.i === p.L.length - 1,
+        V_ = q.r,
         z = sd * (q.ok ? 1.1 + r() * 2.2 : 0),
         y = q.ok ? 0.2 + r() * 1.5 : 0,
         // мимо: вратарь отбил или мяч прошёл рядом со штангой
-        sv = !q.ok && r() < 0.65,
-        E = q.ok
-          ? [z, y]
-          : sv
-            ? [sd * (1.3 + r() * 1.4), 0.3 + r() * 0.9]
-            : r() < 0.5
-              ? [sd * (4.1 + r() * 0.8), 0.4 + r()]
-              : [sd * r() * 2.6, 3 + r() * 0.8],
+        sv = V_ ? V_.r === 'save' : !q.ok && r() < 0.65,
+        E = V_
+          ? [V_.z, V_.y]
+          : q.ok
+            ? [z, y]
+            : sv
+              ? [sd * (1.3 + r() * 1.4), 0.3 + r() * 0.9]
+              : r() < 0.5
+                ? [sd * (4.1 + r() * 0.8), 0.4 + r()]
+                : [sd * r() * 2.6, 3 + r() * 0.8],
         fl = 0.46,
         ex = sv ? 51.7 : 52.5,
-        win = m.p[0] > m.p[1] ? 0 : 1,
+        P_ = live ? p.I.p : m.p,
+        win = P_[0] > P_[1] ? 0 : 1,
         tp = new TRX.Tape(40, 30),
-        row = [0, 1].map(i =>
-          m
-            .team(i)
-            .filter(a => a !== q.a && a !== q.g && a.pos !== 'GK')
-            .map(a => this.rec.slot(a.id))
-        );
-      for (let n = 0; n <= 130; n++) {
+        row = this.pensRow(m, q);
+      for (let n = live ? -3 : 0; n <= 130; n++) {
         const u = n * 0.05,
           t = T0 + u,
           a = new Float32Array(160).fill(-99),
           put = (k, X, Z, vx = 0, vz = 0) => a.set([X, Z, vx, vz], k * 4),
-          w = 0.45 + 2.7 * (1 - ss(K - 1.05, K, u)) + (u > K ? 0 : 0);
+          w = 0.45 + 2.7 * (1 - ss(K - 1.05, K, u));
         put(q.ka, 41.5 - w * 0.95, w * 0.32, u > K - 1.05 && u < K ? 3 : 0, u > K - 1.05 && u < K ? -1 : 0);
-        put(q.kg, 52.15, u < K - 0.4 ? Math.sin(u * 5) * 0.35 : 0);
+        put(q.kg, 52.15, Math.sin(t * 3.1) * 0.35 * (1 - ss(K - 0.7, K - 0.35, u)));
         row.forEach((l, i) =>
           l.forEach((k, j) => {
             // после решающего удара победители срываются с места
@@ -1405,15 +1481,18 @@
           d: 9,
         });
       } else {
-        const same = r() < 0.4 ? 1 : -1;
-        tp.ev({
-          k: 'act',
-          te: tg + 0.06,
-          id: q.kg,
-          c: 'diveLo',
-          ...go,
-          dive: { x: 0, z: sd * same * (1.9 + r()), y: 0.4 + r() * 0.8, miss: 1 },
-        });
+        const same = r() < 0.4 ? 1 : -1,
+          dz = V_ ? V_.g * 2.5 : sd * same * (1.9 + r());
+        // остался на месте: прыжка нет
+        if (dz)
+          tp.ev({
+            k: 'act',
+            te: tg + 0.06,
+            id: q.kg,
+            c: 'diveLo',
+            ...go,
+            dive: { x: 0, z: dz, y: V_ && V_.g * E[0] > 0 ? cl(E[1], 0.3, 1.9) : 0.4 + r() * 0.8, miss: 1 },
+          });
         if (q.ok)
           tp.ev({
             k: 'goal',
@@ -1441,11 +1520,14 @@
               id: k,
               c2: i === win ? (r() < 0.5 ? 'up' : 'arms') : 'sad',
             });
-      Object.assign(p, { q, T0, u: 0, te, tg, last, win, sh: 0, end1: last ? 6.2 : 4.3 });
-      S.seek(tp, T0);
-      const f = S.crew.f(TRX.REF);
-      if (f) S.crew.put(f, 44, 9, Math.PI / 2 + 0.6);
-      S.crew.hush = 1;
+      Object.assign(p, { q, T0, u: 0, te, tg, last, win, sh: 0, end1: last ? 6.2 : live ? 3.9 : 4.3 });
+      if (live) S.tape = tp;
+      else {
+        S.seek(tp, T0);
+        const f = S.crew.f(TRX.REF);
+        if (f) S.crew.put(f, 44, 9, Math.PI / 2 + 0.6);
+        S.crew.hush = 1;
+      }
       SFX.whistle(1);
       return 1;
     },
@@ -1460,11 +1542,19 @@
         p.d.remove();
         MV.v && MV.v.box.classList.remove('p3-rep');
         this.pn = null;
+        document.documentElement.classList.remove('p3-ser');
+        if (p.I) {
+          PEN.close();
+          p.I.save();
+        }
         cancelAnimationFrame(MV.raf);
         p.done();
       };
       if (p.end) return fin();
-      if (p.u >= p.end1 && !this.pensNext()) return fin();
+      if (p.wait) {
+        p.u = 0;
+        while (p.ft < S.now + 1) p.fill(p.ft + 0.05);
+      } else if (p.u >= p.end1 && !this.pensNext()) return fin();
       S.advance(Math.max(0.0005, d));
       const q = p.q;
       if (S.now > p.tg + 0.12 && !q.done) {
@@ -1473,7 +1563,7 @@
         const r = p.d.querySelectorAll('.p3-pr')[q.i];
         r.querySelector('span').insertAdjacentHTML('beforeend', `<i class="${q.ok ? 'ok' : 'no'}"></i>`);
         r.querySelector('em').textContent = p.s[q.i];
-        if (q.ok && q.i === p.m.usr) SFX.goal();
+        if (q.ok && (q.i === p.m.usr || p.m.duo)) SFX.goal();
         else SFX.say(q.i === p.m.usr ? 'oh' : q.ok ? 'oh' : 'krik', 0.5, 4);
       }
       if (Math.abs(S.now - p.te) < 0.06 && !q.kk) ((q.kk = 1), SFX.kick());
@@ -1482,7 +1572,9 @@
       let c, key;
       if (w < 1.1 || !a) {
         key = 'pka' + p.i;
-        c = { p: V(35.2, 2.1, 2.6), t: V(51, 1.0, 0.1), f: 33 };
+        c = p.I
+          ? { p: V(29, 2.5, 5.6), t: V(52, 1.3, -0.25), f: 22 }
+          : { p: V(35.2, 2.1, 2.6), t: V(51, 1.0, 0.1), f: 33 };
       } else if (p.last && w > 2.4) {
         key = 'pkw';
         const z = (p.win ? 1 : -1) * 5;
@@ -1665,7 +1757,7 @@
     },
     free() {
       this.n++;
-      document.documentElement.classList.remove('p3-big');
+      document.documentElement.classList.remove('p3-big', 'p3-ser');
       if (this.rec) this.rec.undo();
       if (this.rp) this.rp.d.remove();
       const S = this.S;

@@ -1665,6 +1665,75 @@ html.cv .u-pre .u-cmp i,
 html.cv .u-pre .u-pcn i {
   border-radius: 0.2rem;
 }
+/* драфт: карточки в воздухе, между командами бежит свет */
+#cvb img {
+  position: absolute;
+  width: max(8vw, 5rem);
+  animation: cvKr 7s ease-in-out infinite alternate;
+}
+#cvb .k1 {
+  left: 1.5%;
+  top: 13%;
+}
+#cvb .k2 {
+  left: 55%;
+  top: 1%;
+  width: 6vw;
+  animation-duration: 5.5s;
+}
+#cvb .k3 {
+  right: 1.5%;
+  top: 9%;
+  animation-duration: 8s;
+}
+#cvb .k4 {
+  right: 0.5%;
+  bottom: 4%;
+  width: 11vw;
+  animation-duration: 9s;
+}
+#cvb .k5 {
+  left: 38%;
+  bottom: 2%;
+  width: 6vw;
+  animation-duration: 6.5s;
+}
+#cvb .k6 {
+  left: 0.5%;
+  bottom: 3%;
+  width: 10vw;
+}
+@keyframes cvKr {
+  from {
+    transform: translateY(-6%) rotate(-5deg);
+  }
+  to {
+    transform: translateY(8%) rotate(6deg);
+  }
+}
+#cvb svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#cvb path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 16;
+  stroke-linejoin: round;
+  stroke-dasharray: 9 91;
+  opacity: 0.85;
+  animation: cvMo 2.6s linear infinite;
+}
+@keyframes cvMo {
+  from {
+    stroke-dashoffset: 9;
+  }
+  to {
+    stroke-dashoffset: -91;
+  }
+}
 /* ---------- появление страницы ---------- */
 @keyframes cvu {
   from {

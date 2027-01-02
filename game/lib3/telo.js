@@ -33,37 +33,46 @@ const PARTS = [/^[LR]_(Upper|Fore)/, /^[LR]_(Hand|Finger)/, /^[LR]_(Thigh|Calf)/
   };
 // ---------- тело 6.0: спортивное, форма из посчитанной ткани (art/telo), развёртка прежняя, поэтому все листы формы подходят ----------
 export const T3 = { D: null, on: 1, n0: 3288 };
-export const t3Ready = (typeof fetch === 'undefined' ? Promise.reject() : fetch('img/telo/t3.bin'))
-  .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('t3'))))
-  .then(b => {
-    const n = new Uint32Array(b, 0, 1)[0],
-      h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))),
-      o = 4 + n,
-      g = {};
-    for (const k in h.g) {
-      const r = h.g[k],
-        a = (A, q) => new A(b, o + r[q][0], r[q][1]);
-      g[k] = {
-        lo: r.lo,
-        hi: r.hi,
-        p: a(Uint16Array, 'p'),
-        n: a(Int8Array, 'n'),
-        u: a(Uint16Array, 'u'),
-        a: a(Uint8Array, 'a'),
-        i: a(Uint8Array, 'i'),
-        w: a(Uint16Array, 'w'),
-        t: a(Uint16Array, 't'),
-      };
-    }
-    T3.D = { ...h, g };
-  })
+const t3Load = u =>
+  (typeof fetch === 'undefined' ? Promise.reject(new Error('fetch')) : fetch(u))
+    .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(u))))
+    .then(b => {
+      const n = new Uint32Array(b, 0, 1)[0],
+        h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))),
+        o = 4 + n,
+        g = {};
+      for (const k in h.g) {
+        const r = h.g[k],
+          a = (A, q) => new A(b, o + r[q][0], r[q][1]);
+        g[k] = {
+          lo: r.lo,
+          hi: r.hi,
+          p: a(Uint16Array, 'p'),
+          n: a(Int8Array, 'n'),
+          u: a(Uint16Array, 'u'),
+          a: a(Uint8Array, 'a'),
+          i: a(Uint8Array, 'i'),
+          w: a(Uint16Array, 'w'),
+          t: a(Uint16Array, 't'),
+        };
+      }
+      return { ...h, g };
+    });
+export const t3Ready = t3Load('img/telo/t3.bin')
+  .then(D => (T3.D = D))
   .catch(e => console.info('telo', e && e.message));
+// болельщик ближних рядов: та же посадка на кости, одна густота. Номер части лежит там, где у игрока тень складок
+let fanP;
+export const fanGeo = async (me, H) => {
+  const D = await (fanP = fanP || t3Load('img/pole3/fan.bin').catch(() => null));
+  return D && telo3(me, H, 1, 0, 0, 0, 0, D);
+};
 // годится ли это тело: прежняя сетка футболиста, а не костюм
 const t3Ok = me => T3.on && T3.D && me.geometry.attributes.position.count === T3.n0;
 // из какой сетки собирать: матч берёт три дальности сразу
 const T3Q = q => (q > 1 ? ['hi'] : q > 0 ? ['md'] : ['m0', 'm1', 'm2']);
-function telo3(me, H, bl, q, top, lo, ft) {
-  const D = T3.D,
+function telo3(me, H, bl, q, top, lo, ft, fan) {
+  const D = fan || T3.D,
     m = H.hb,
     C = canon(me, H), // место в сантиметрах из осей этого тела
     HI = new T.Matrix4()
@@ -81,7 +90,7 @@ function telo3(me, H, bl, q, top, lo, ft) {
       )
     ),
     kd = D.bones.map(n => 1 + PARTS.findIndex(r => r.test(n.replace(/^Bip01_/, '')))),
-    L = T3Q(q).map(k => D.g[k]),
+    L = (fan ? ['fan'] : T3Q(q)).map(k => D.g[k]),
     N = L.reduce((s, g) => s + g.p.length / 4, 0),
     P = new Float32Array(N * 3),
     Q = new Float32Array(N * 3),
@@ -126,7 +135,7 @@ function telo3(me, H, bl, q, top, lo, ft) {
         W[kd[q]] += x;
       }
       // низкие гетры: выше их края сетка гетры ложится на ногу, она там закрашена кожей
-      if (lo && pc === 4) {
+      if (lo && pc === 4 && !fan) {
         const t = ss(0.574, 0.59, g.u[i * 2 + 1] / 65535) * (g.a[i * 4 + 3] / 100 + 0.04);
         if (t > 0.01) {
           w.set(g.n[i * 4], g.n[i * 4 + 1], g.n[i * 4 + 2])
@@ -137,7 +146,7 @@ function telo3(me, H, bl, q, top, lo, ft) {
       }
       // сложение: тоньше или крепче вокруг костей, форма на размер больше висит свободнее
       const S = v.x * sL > 0 ? 'L' : 'R',
-        cl = pc === 2 || pc === 3;
+        cl = !fan && (pc === 2 || pc === 3);
       let dx = 0,
         dy = 0,
         dz = 0;
@@ -184,7 +193,7 @@ function telo3(me, H, bl, q, top, lo, ft) {
       U[j * 2] = g.u[i * 2] / 65535;
       U[j * 2 + 1] = g.u[i * 2 + 1] / 65535;
       // тень в складках хранится наоборот: без неё ноль, как у прежних тел
-      O[j * 2] = 255 - g.a[i * 4];
+      O[j * 2] = fan ? pc : 255 - g.a[i * 4];
       O[j * 2 + 1] = 255 - g.a[i * 4 + 1];
     }
     const F = [];
@@ -708,14 +717,15 @@ float hF(vec3 p,float k){
 // S: откуда брать место на листе, dbl: лист матча шире (тело в левых двух третях)
 export function tkan(q, U, sheet) {
   Object.assign(q.uniforms, U);
-  q.vertexShader = q.vertexShader
-    .replace('#include <common>', '#include <common>\n' + TKV)
-    .replace('#include <begin_vertex>', `#include <begin_vertex>
+  q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\n' + TKV).replace(
+    '#include <begin_vertex>',
+    `#include <begin_vertex>
 vB=(uB*vec4(position,1.)).xyz;vO=aO;
 // рука поднята: низ рукава подтягивается к ней, у подмышки не торчит крыло
 {float sA=vB.x<0.?-1.:1.,rA=sA>0.?uP1.x:uP1.y,kA=uWg*smoothstep(.55,1.15,rA)*smoothstep(18.5,23.,abs(vB.x))*smoothstep(112.,120.,vB.y);
 if(kA>.005){vec3 d=vec3(.72*sA,-.692,.02),q=vB-vec3(21.*sA,142.8,-2.5);float t=dot(q,d);vec3 r=q-d*t;float l=length(r);
- transformed+=(uBi*vec4(r*(min(l,6.2+.04*t)/max(l,.01)-1.)*kA*smoothstep(-8.,0.,t),0.)).xyz;}}`);
+ transformed+=(uBi*vec4(r*(min(l,6.2+.04*t)/max(l,.01)-1.)*kA*smoothstep(-8.,0.,t),0.)).xyz;}}`
+  );
   const uv = sheet ? 'vec2(vMapUv.x*1.5,vMapUv.y)' : 'vMapUv',
     on = sheet ? 'if(vMapUv.x<.667)' : '';
   q.fragmentShader = q.fragmentShader

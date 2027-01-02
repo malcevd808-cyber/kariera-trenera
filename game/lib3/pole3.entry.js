@@ -1,10 +1,12 @@
 // Матч в 3D: одна сцена на трансляцию и на повтор гола. Метры, y вверх; x и z это координаты движка минус центр поля.
 import { Kino } from './kino.js';
 import { Fx } from './efekt.js';
+import { Fans } from './fany.js';
 import * as T from 'three';
 import { Press, clamp, lerp, ease } from './press.entry.js';
 import { Crew } from './pole3.live.js';
 import { Arena, kindOf } from './pole3.arena.js';
+import { SOFT } from './golova.js';
 import { tkan, tkU, bend, bones as tkB } from './telo.js';
 
 // ---------- шейдеры ----------
@@ -85,7 +87,7 @@ void main(){
 const CROWD_VS =
   'attribute vec2 aR;varying vec2 u;varying vec2 r;varying vec3 wp;void main(){u=uv;r=aR;wp=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}';
 const CROWD_FS = `precision highp float;
-uniform sampler2D t,m;uniform float uT,uJ,uSnow,uE,uF,uFl;uniform vec2 uAw;uniform vec3 uA,uHz,c1,c2,c3;varying vec2 u,r;varying vec3 wp;
+uniform sampler2D t,m;uniform float uT,uJ,uSnow,uE,uF,uFl;uniform vec4 uNr;uniform vec2 uAw;uniform vec3 uA,uHz,c1,c2,c3;varying vec2 u,r;varying vec3 wp;
 float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 void main(){
  float W=.56,x=u.x/W+r.x*.37,id=floor(x),fx=fract(x);
@@ -94,6 +96,8 @@ void main(){
  // проходы между секторами
  float sec=mod(u.x,21.);if(sec<1.3&&r.y<90.)discard;
  if(a>1.-uE-step(90.,r.y)*.34)discard;
+ // ближние ряды на крупном плане объёмные: плоский человек уступает место
+ if(uNr.w>0.&&(r.y<5.||r.y>89.)&&distance(wp,uNr.xyz)<uNr.w)discard;
  // гости сидят в одном углу
  float away=step(uAw.x,wp.x)*step(wp.z,uAw.y);
  // перед игрой трибуна за воротами держит картину из листов
@@ -1718,8 +1722,13 @@ else{diffuseColor.rgb*=1.-.16*uWt;roughnessFactor=mix(roughnessFactor,.52,uWt);}
 if(vMapUv.x>.667){float hf=vMapUv.y<=.5?1.:clamp((1.-diffuseColor.a)*3.64,0.,1.);hf*=1.-uWt;reflectedLight.directSpecular*=1.-.6*hf;reflectedLight.indirectSpecular*=1.-.88*hf;}`
         );
       if (tk) tkan(q, tk, 1);
+      // кожа и волосы в одном тоне с подробной головой, форма чуть спокойнее
+      q.fragmentShader = q.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        SOFT + '#include <opaque_fragment>'
+      );
     };
-    m.customProgramCacheKey = () => (tk ? 'man5' : 'man3');
+    m.customProgramCacheKey = () => (tk ? 'man6' : 'man4');
     return m;
   }
   async head(id) {
@@ -2294,6 +2303,18 @@ if(vMapUv.x>.667){float hf=vMapUv.y<=.5?1.:clamp((1.-diffuseColor.a)*3.64,0.,1.)
       this.c.updateProjectionMatrix();
     }
   }
+  // объёмные люди в ближних рядах: только когда камера рядом и устройство тянет
+  fans(close, M) {
+    if (!this.fn && this.fanG && close && this.arena && !this.o.empty) {
+      try {
+        this.fn = new Fans(this, this.fanG, this.fanC);
+      } catch (e) {
+        console.info('fans', e);
+        this.fanG = null;
+      }
+    }
+    if (this.fn) this.fn.step(close ? [0, 0, 90, 130, 170, 200, 220][Math.min(6, this.hdN ?? 6)] : 0, M);
+  }
   // ---------- кадр ----------
   render(dt, close) {
     this.time += dt;
@@ -2310,7 +2331,7 @@ if(vMapUv.x>.667){float hf=vMapUv.y<=.5?1.:clamp((1.-diffuseColor.a)*3.64,0.,1.)
       near = 0;
     const P = c.position;
     for (const f of this.figs) {
-      if (!f.on) {
+      if (!f.on || f.nosee) {
         f.show(false);
         continue;
       }
@@ -2412,6 +2433,7 @@ if(vMapUv.x>.667){float hf=vMapUv.y<=.5?1.:clamp((1.-diffuseColor.a)*3.64,0.,1.)
       this.rU.uC.value.copy(P).addScaledVector(this.rU.uF.value, close ? 9 : 34);
       this.rU.uP.value = close ? 0.0045 : 0.012;
     }
+    this.fans(close, UM);
     // ближняя трибуна видна с изнанки, её не рисует видеокарта, а козырёк над камерой убираем сами
     this.crew.hold();
     this.roof.visible = !(P.z > 52 && P.y > this.arena.top);
@@ -2492,6 +2514,7 @@ if(vMapUv.x>.667){float hf=vMapUv.y<=.5?1.:clamp((1.-diffuseColor.a)*3.64,0.,1.)
     this.dead = 1;
     for (const f of this.figs) f.free();
     this.figs = [];
+    if (this.fn) this.fn.free();
     if (this.kino) this.kino.free();
     this.kino = null;
     this.U = {};
@@ -2510,6 +2533,57 @@ if(vMapUv.x>.667){float hf=vMapUv.y<=.5?1.:clamp((1.-diffuseColor.a)*3.64,0.,1.)
         .catch(() => {});
     this.heads = {};
     super.free();
+  }
+}
+// кадр движения без игрока: место и нормаль каждой точки сетки m (из merge). Ноги на нуле, лицом вдоль z
+export function skinFrame(K, m, c, f, P, N) {
+  const q = new Float32Array(NB * 4),
+    p = new Float32Array(3),
+    W = new Float32Array(NB * 4),
+    X = new Float32Array(NB * 3),
+    A = new T.Matrix4(),
+    B = new T.Matrix4(),
+    M = [],
+    Q = new T.Quaternion(),
+    U = new V3(),
+    S = new V3(0.01, 0.01, 0.01);
+  K.add(c.o, f, 0, 1, q, p);
+  norm(q);
+  W.set(q.subarray(0, 4));
+  X.set(p);
+  for (let i = 1; i < NB; i++) {
+    const a = PAR[i];
+    qm(W, i * 4, W, a * 4, q, i * 4);
+    rot(R3, W, a * 4, m.off[i * 3], m.off[i * 3 + 1], m.off[i * 3 + 2]);
+    for (let k = 0; k < 3; k++) X[i * 3 + k] = X[a * 3 + k] + R3[k];
+  }
+  for (let i = 0; i < NB; i++)
+    M.push(
+      A.compose(U.fromArray(X, i * 3), Q.fromArray(W, i * 4), S)
+        .multiply(B.fromArray(m.inv, i * 16))
+        .toArray()
+    );
+  const a = m.at.position.array,
+    b = m.at.normal.array,
+    si = m.at.skinIndex.array,
+    sw = m.at.skinWeight.array;
+  for (let i = 0; i < a.length; i += 3) {
+    const r = [0, 0, 0, 0, 0, 0],
+      j = (i / 3) * 4;
+    for (let z = 0; z < 4; z++) {
+      const w = sw[j + z];
+      if (!w) continue;
+      const e = M[si[j + z]];
+      for (let k = 0; k < 3; k++) {
+        r[k] += w * (e[k] * a[i] + e[4 + k] * a[i + 1] + e[8 + k] * a[i + 2] + e[12 + k]);
+        r[3 + k] += w * (e[k] * b[i] + e[4 + k] * b[i + 1] + e[8 + k] * b[i + 2]);
+      }
+    }
+    const l = Math.hypot(r[3], r[4], r[5]) || 1;
+    for (let k = 0; k < 3; k++) {
+      P[i + k] = r[k];
+      N[i + k] = r[3 + k] / l;
+    }
   }
 }
 export { rr, CROWD_VS, CROWD_FS };
