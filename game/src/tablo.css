@@ -111,7 +111,6 @@ html .sb.tb-eng .n1 {
   padding: 0 0.9rem 0 0.5rem;
 }
 .tb-eng .k,
-.tb-ucl .k,
 .tb-nat .k,
 .tb-drf .k {
   display: none;
@@ -137,29 +136,144 @@ html .sb.tb-eng .n0 {
 html .sb.tb-eng .n1 {
   border-radius: 0 0.35rem 0.35rem 0;
 }
-/* Лига чемпионов: всё одного синего цвета */
+/* Лига чемпионов: всё синее, белое только время. У команд полоса цвета формы, края косые */
 html .sb.tb-ucl {
-  background: #0a1fd0;
-  background: linear-gradient(180deg, #1230ea, #0a1bb4);
-  border-radius: 0.3rem !important;
+  height: 2.5rem;
+  background: linear-gradient(90deg, #0c10b8, #02024f 45%, #02024f 62%, #0c10b8);
 }
-html .sb.tb-ucl .s {
-  padding: 0 0.5rem;
-  font-size: 1.7rem;
+html .sb.tb-ucl .tb-l {
+  order: -2;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.35rem;
+  background: #0d12c4;
 }
 html .sb.tb-ucl .t {
   order: -1;
-  color: #a9d8ff;
-  border-right: 1px solid rgb(255 255 255 / 0.28);
+  min-width: 4.4rem;
+  margin-right: 0.5rem;
+  background: #fff;
+  color: #05053a;
+  font-weight: 600;
+  font-size: 1.1rem;
 }
-.tb-ucl:before {
-  content: '';
+.tb-ucl .tb-e {
+  display: none;
+}
+.tb-ucl .tb-g > .tb-e {
+  display: block;
+}
+html .sb.tb-ucl .k {
+  display: block;
+  align-self: stretch;
+  width: 0.45rem;
+  height: auto;
+  border-radius: 0;
+}
+html .sb.tb-ucl .n {
+  gap: 0;
+  padding: 0;
+  background: linear-gradient(90deg, #0a0d8f, #1420e6);
+  clip-path: polygon(0 0, calc(100% - 0.8rem) 0, 100% 100%, 0 100%);
+}
+html .sb.tb-ucl .n1 {
+  background: linear-gradient(270deg, #0a0d8f, #1420e6);
+  clip-path: polygon(0.8rem 0, 100% 0, 100% 100%, 0 100%);
+}
+html .sb.tb-ucl .n b {
+  min-width: 5.3rem;
+  padding: 0 0.9rem;
+  font-weight: 600;
+}
+html .sb.tb-ucl .s {
+  min-width: 5rem;
+  padding: 0 0.6rem;
+  gap: 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.tb-ucl .s u {
+  width: 1px;
+  height: 1.3rem;
+  overflow: hidden;
+  color: transparent;
+  background: #5a78ff;
+  opacity: 1;
+}
+/* Испания: красная клетка, белое время, тёмные имена, белый счёт. Без сценок */
+html .sb.esp {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  grid-template-rows: 2.05rem 2.05rem;
+  height: auto;
+}
+html .sb.esp .tb-l {
+  grid-area: 1 / 1;
+  justify-self: stretch;
+  width: auto;
+  height: 2.05rem;
+  padding: 0.25rem;
+  background: #ff4b44;
+}
+.esp .tb-l svg,
+.tb-ucl .tb-l svg {
+  height: 100%;
+}
+html .sb.tb-lg.esp .t {
+  grid-area: 2 / 1;
+  min-width: 4.2rem;
+  background: #fff;
+  color: #05071d;
+}
+html .sb.tb-lg.esp .n {
+  grid-area: 1 / 2;
+  position: relative;
+  flex-direction: row;
+  justify-content: center;
+  padding: 0;
+  background: #05071d;
+}
+html .sb.tb-lg.esp .n1 {
+  grid-area: 2 / 2;
+}
+html .sb.esp .n b {
+  min-width: 4.6rem;
+}
+.esp .n .tb-e {
+  display: none;
+}
+html .sb.esp .k {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 0.16rem;
-  background: linear-gradient(90deg, transparent, #6fd0ff, transparent);
+  z-index: 1;
+  left: 100%;
+  top: 0.35rem;
+  width: 0.4rem;
+  height: 1.35rem;
+  border-radius: 0;
+  box-shadow: 0 0 0 1px rgb(5 7 29 / 0.16);
+}
+html .sb.tb-lg.esp .s {
+  display: contents;
+}
+html .sb.esp .s u {
+  display: none;
+}
+html .sb.esp .s i {
+  grid-area: 1 / 3;
+  display: grid;
+  place-items: center;
+  min-width: 2.9rem;
+  padding-left: 0.4rem;
+  background: #fff;
+  color: #05071d;
+  font-size: 1.45rem;
+}
+html .sb.esp .s .d1 {
+  grid-area: 2 / 3;
+  box-shadow: inset 0 1px #05071d;
+}
+.esp ~ #par {
+  top: 5.3rem;
 }
 /* в два ряда: еврокубки, Германия, Франция */
 html .sb.stk {
@@ -1021,16 +1135,50 @@ html:not(.tb) .sb.tbo .n {
 html:not(.tb) .sb.tbo .n b {
   min-width: 2.6rem;
 }
-html:not(.tb) .sb.tbo .s {
+html:not(.tb) .sb.tbo:not(.tb-ucl) .s {
   padding: 0 0.6rem;
 }
 html:not(.tb) .sb.cut .s {
   padding: 0 1rem;
 }
-html:not(.tb) .sb.tbo .t {
+html:not(.tb) .sb.tbo:not(.tb-ucl):not(.esp) .t {
   min-width: 3rem;
   padding: 0 0.4rem;
 }
 html:not(.tb) .sb.tb-eng .t {
   min-width: 5rem;
+}
+/* загруженная эмблема турнира */
+.tbo .tb-l {
+  order: -2;
+  width: 2.9rem;
+}
+.tb-eng .tb-l {
+  background: #2b0b45;
+  border-radius: 0.35rem 0 0 0.35rem;
+}
+.sb.stk .tb-l {
+  display: none;
+}
+html .sb.tb-eng .tb-l ~ .n0 {
+  border-radius: 0;
+}
+html .tb-eng .tb-l ~ .t,
+html .tb-cup .tb-l ~ .t,
+html .sb.tab.tb-lg .tb-l ~ .t {
+  left: calc(50% + 1.45rem);
+}
+html:not(.tb) .sb.tb-ucl .n b {
+  min-width: 4.5rem;
+  padding: 0 0.6rem;
+}
+html:not(.tb) .sb.tb-ucl .s {
+  min-width: 4.4rem;
+  gap: 0.55rem;
+}
+html:not(.tb) .sb.tb-ucl .t {
+  min-width: 3.7rem;
+  margin-right: 0.35rem;
+  padding: 0 0.45rem;
+  font-size: 1rem;
 }

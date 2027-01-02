@@ -74,7 +74,7 @@ async def t_play(b, url, err):
 const f=POLE3.S.fig(POLE3.ids.indexOf(n)),g=POLE3.S.fig(POLE3.ids.indexOf(o.id===n?-1:o.id));return {on:!!(f&&f.on),nm:f&&f.nm,want:sn(P(n)),play:!MV.paused,n:POLE3.S.figs?POLE3.S.figs.filter(x=>x&&x.on).length:-1}}""")
     need(err, r['on'] and r['nm'] == r['want'] and r['play'], f"замена: на поле вышел {r['nm']}"); await shot('zamena')
     # пенальти
-    r = await E("async()=>{const m=MV.m;__in(m=>m.setDead('PK',m.usr,m.wx(m.usr,94),34));let cam=0,s0=m.st.sh[m.usr];for(let i=0;i<60;i++){await __run(200);if(MV.v.inJoy===2)cam=1;if(cam&&m.dead&&m.dead.k==='PK'&&!window.__pk){window.__pk=1;return {cam}}}return {cam}}")
+    r = await E("async()=>{const m=MV.m;__in(m=>m.setDead('PK',m.usr,m.wx(m.usr,94),34));let cam=0,s0=m.st.sh[m.usr];for(let i=0;i<60;i++){await __run(200);if(PEN.q){await __run(800);cam=1;window.__pk=1;ACT.penZ(0);return {cam,ask:1}}if(MV.v.inJoy===2)cam=1;if(cam&&m.dead&&m.dead.k==='PK'&&!window.__pk){window.__pk=1;return {cam}}}return {cam}}")
     await shot('penalti'); r2 = await E("async()=>{const m=MV.m;let n=0;while((m.dead||MV.v.inJoy===2||POLE3.rp||POLE3.rec.pad>0||(POLE3.rec.goals[0]&&!POLE3.rec.goals[0].seen))&&n++<120)await __run(200);return {n,err:POLE3.err}}")
     need(err, r['cam'] and r2['n'] < 120 and not r2['err'], 'пенальти: камера за бьющим, удар нанесён, игра пошла дальше')
     # удаление

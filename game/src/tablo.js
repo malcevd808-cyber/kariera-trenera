@@ -30,6 +30,7 @@ const TO = {
     twr: `<g class="m-gro"><path fill="var(--f)" d="M23 0h2l1 9 2 13h-8l2-13zM18 23h12l1 4H17zM18 28h12c1 7 4 12 9 18h-9c-1-5-3-7-6-7s-5 2-6 7H9c5-6 8-11 9-18z"/></g>`,
     lil: `<g class="m-gro"><path fill="var(--f)" d="M24 0c6 7 7 14 4 22h-8c-3-8-2-15 4-22zM17 25C15 15 8 11 2 15c-4 4-1 11 5 10-2-5 3-7 5 0zM31 25c2-10 9-14 15-10 4 4 1 11-5 10 2-5-3-7-5 0zM12 25h24v5H12zM20 31h8c0 6 2 10 6 13-4 0-7-1-10-4-3 3-6 4-10 4 4-3 6-7 6-13z"/></g>`,
     ham: `<g class="m-hl"><path stroke="var(--h)" stroke-width="4" stroke-linecap="round" d="M12 44 33 13"/><path fill="var(--f)" d="m22 6 6-5 16 11-4 7z"/></g><g class="m-hr"><path stroke="var(--h)" stroke-width="4" stroke-linecap="round" d="M36 44 15 13"/><path fill="var(--f)" d="m26 6-6-5L4 12l4 7z"/></g>`,
+    cup: `<path fill="#fff" d="M14 3h20v11c0 8-4 13-8 14.500V37h7v6H15v-6h7v-8.500C18 27 14 22 14 14z"/><path fill="none" stroke="#fff" stroke-width="3" d="M14 7H6c0 8 3 12 9 13M34 7h8c0 8-3 12-9 13"/>`,
     mon: `<circle cx="24" cy="24" r="21" fill="var(--f)"/><g fill="var(--h)" opacity=".45"><circle cx="16" cy="16" r="5.500"/><circle cx="31" cy="21" r="4"/><circle cx="21" cy="32" r="6"/><circle cx="35" cy="34" r="3"/><circle cx="28" cy="9" r="2.200"/></g>`,
     str: `<path class="m-rot" fill="var(--f)" d="m24 1 7 15.500 17 1.800-12.700 11.400L39 46.500 24 37.900 9 46.500l3.700-16.800L0 18.300l17-1.800z"/>`,
     bal: `<g class="m-rol"><circle cx="24" cy="26" r="20" fill="#fff" stroke="#15181c" stroke-width="1.500"/><path fill="#15181c" d="m24 18 7.600 5.500-2.900 9h-9.400l-2.900-9zM22 6.100h4l4 3.400-6 4.300-6-4.300zM43.600 21.500l.4 4-2 4.800-5.900-4.200 2.300-7zM4.400 21.500l-.4 4 2 4.800 5.900-4.200-2.300-7zM37 41.100l-3.400 2.400-5.200.4-.100-7.200 7.400-.1zM11 41.100l3.400 2.400 5.200.4.100-7.200-7.400-.1z"/></g>`,
@@ -117,7 +118,7 @@ const TO = {
   },
   // страна: вид табло. У АПЛ, Лиги чемпионов, кубков и сборных свои
   L: {
-    ESP: 'tab',
+    ESP: 'esp',
     ITA: 'sq',
     GER: 'stk',
     FRA: 'stk',
@@ -146,8 +147,14 @@ const TO = {
     const t = compTh(f.k) || {},
       sk = this.skin(f),
       c = [C(f.h), C(f.a)],
+      // клетка эмблемы: загруженная игроком, у Лиги чемпионов и Испании без неё простой значок
+      em =
+        compPic(f.k, 'tb-l') ||
+        (/ucl|esp/.test(sk)
+          ? `<span class="tb-l"><svg viewBox="0 0 48 48">${this.I[sk === 'ucl' ? 'cup' : 'bal']}</svg></span>`
+          : ''),
       w = i => `<i class="k"></i>${badge(c[i], 'tb-e')}<b>${esc(c[i].ab)}</b>`;
-    return `<div class="sb tbo tb-${sk}" id="tbo" style="--k0:${k[0].c};--k1:${k[1].c}${t.a ? `;--a:${t.a};--b:${t.b};--c:${t.c || t.b};--d:${t.d};--ia:${ink(t.a)};--ib:${ink(t.b)}` : ''};--i0:${ink(k[0].c)};--i1:${ink(k[1].c)}">${compPic(f.k, 'tb-l')}<span class="t" id="ck"></span><span class="n n0">${w(0)}</span><span class="s" id="sc"></span><span class="n n1">${w(1)}</span></div>`;
+    return `<div class="sb tbo tb-${sk}" id="tbo" style="--k0:${k[0].c};--k1:${k[1].c}${t.a ? `;--a:${t.a};--b:${t.b};--c:${t.c || t.b};--d:${t.d};--ia:${ink(t.a)};--ib:${ink(t.b)}` : ''};--i0:${ink(k[0].c)};--i1:${ink(k[1].c)}">${em}<span class="t" id="ck"></span><span class="n n0">${w(0)}</span><span class="s" id="sc"></span><span class="n n1">${w(1)}</span></div>`;
   },
   // счёт: две цифры, новая подпрыгивает
   sc(e, s) {
@@ -183,7 +190,8 @@ const TO = {
     }
   },
   goal(i, f, k, e = $('#tbo')) {
-    if (!e || SET.spd > 2) return;
+    // Испания: без сценки, меняется только цифра
+    if (!e || SET.spd > 2 || e.classList.contains('esp')) return;
     const c = C(i ? f.a : f.h),
       eu = !G.df && !NTON && EUR[f.k] && compTh(f.k),
       q = eu
@@ -204,7 +212,10 @@ const TO = {
       `<div class="tb-g g-${q[0] || 'eu'} f-${q[1]}"><span class="tb-a"><b>${esc(c.ab)}</b></span>${b}<div class="tb-r">${this.fx(q[1])}${L}<span class="tb-w">${wd}</span>${q[2] === 2 ? svg(1) : ''}</div></div>`
     );
     const g = e.lastChild;
-    const mid = f.k === 'ENG1' || (this.skin(f) + '').match(/cup|tab/) ? e.offsetWidth / 2 : 0;
+    const mid =
+      f.k === 'ENG1' || (this.skin(f) + '').match(/cup|tab/)
+        ? (e.offsetWidth + (e.querySelector('.tb-l')?.offsetWidth || 0)) / 2
+        : 0;
     g.style.cssText = `${mid ? `--mid:${mid}px;` : ''}--g:${q[3]};--f:${q[4]};--h:${q[5]};--w:${ink(q[3])}`;
     clearTimeout(this.gt);
     this.gt = setTimeout(() => {

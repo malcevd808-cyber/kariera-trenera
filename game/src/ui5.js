@@ -158,7 +158,7 @@ const MV = {
     if (!e) return;
     TO.goal(i, this.f, this.v.k);
     const th = compTh(this.f.k);
-    e.innerHTML = `<div class="gb ${SET.spd > 2 ? '' : 'sm'}" style="--gc:${c.c};--gt:${ink(c.c)};--g2:${th ? th.b : c.d}">${a.p ? face(a.p, 'gf') : ''}<span><span class="huge">Гол!</span><br><b class="cd">${esc(a.nm)}</b> <i>${this.m.clock()}′</i>${as ? `<small>Пас: ${esc(as.nm)}</small>` : ''}</span>${badge(C(i ? this.f.a : this.f.h), 'm')}</div>`;
+    e.innerHTML = `<div class="gb ${$('#tbo .tb-g') ? 'sm' : ''}" style="--gc:${c.c};--gt:${ink(c.c)};--g2:${th ? th.b : c.d}">${a.p ? face(a.p, 'gf') : ''}<span><span class="huge">Гол!</span><br><b class="cd">${esc(a.nm)}</b> <i>${this.m.clock()}′</i>${as ? `<small>Пас: ${esc(as.nm)}</small>` : ''}</span>${badge(C(i ? this.f.a : this.f.h), 'm')}</div>`;
     mountKl();
     clearTimeout(this.gt);
     this.gt = setTimeout(
