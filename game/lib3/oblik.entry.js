@@ -342,6 +342,7 @@ export class Kit {
     me.userData.tk.uLo.value = lo;
     // у каждого человека своя обёртка: при уходе со сцены её освобождают, а данные остаются
     me.geometry = g.clone();
+    me.userData.tk.uWg.value = g.userData.t3 ? 1 : 0;
   }
   // складки на форме идут за позой
   cloth(me) {

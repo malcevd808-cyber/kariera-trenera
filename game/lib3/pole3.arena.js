@@ -722,10 +722,17 @@ export class Arena {
       // на закате небо светлое, лучи почти не видны
       dk = this.S.o.wx && this.S.o.wx.t === 'dusk' ? 0.35 : 1,
       U = { uC: { value: new V3(0.62 * dk, 0.78 * dk, dk) } },
+      // радиус угла стадиона: лучи с дуги не должны сойтись в точку
+      bend = P => {
+        const a = P[0],
+          e = P[P.length - 1],
+          t = Math.acos(Math.max(-1, Math.min(1, a[2] * e[2] + a[3] * e[3])));
+        return t < 0.05 ? 99 : Math.abs(e[4] - a[4]) / t;
+      },
       build = (f, min = 0) => {
         // путь короче min от центра лучей не даёт
         const LP = this.lamp.filter(l => Math.max(...l[0].map(q => Math.hypot(q[0], q[1]))) > min),
-          g = ribbon(LP.flatMap(([P, L, n]) => L.map(([d, y, , z]) => [P, [f(d, (y + z) / 2)], n]))),
+          g = ribbon(LP.flatMap(([P, L, n]) => L.map(([d, y, , z]) => [P, [f(d, (y + z) / 2, bend(P))], n]))),
           A = g.attributes.aR.array;
         let b = 0;
         for (const [P, L] of LP) {
@@ -751,7 +758,7 @@ export class Arena {
     const X = this.lamp.flatMap(l => l[0].map(q => Math.abs(q[0])));
     if (Math.max(...X) < 50) return;
     this.add(
-      build((d, m) => [d - 24, m - 30, d - 0.4, m], 40),
+      build((d, m, r) => [d - Math.min(24, r * 0.8), m - 30, d - 0.4, m], 40),
       this.sh(
         VS,
         fs('.045', 'float a=pow(clamp(u.y,0.,1.),1.6)*(.72+.28*sin(u.x*.9)*sin(u.x*.37+1.3));'),

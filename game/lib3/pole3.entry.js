@@ -457,6 +457,7 @@ class Fig {
     if (this.tk) {
       this.tb = tkB(n => S.K.bones.indexOf(n));
       this.tk.uLo.value = m.lo;
+      this.tk.uWg.value = m.wg || 0;
     }
     const mat = S.manMat(m.map, this.tk),
       me = (this.me = new T.SkinnedMesh(g, mat));
@@ -1848,6 +1849,7 @@ if(vMapUv.x>.667){float hf=vMapUv.y<=.5?1.:clamp((1.-diffuseColor.a)*3.64,0.,1.)
       if (tb) {
         m.tk = tb.userData.tk.uB.value;
         m.lo = tb.userData.tk.uLo.value;
+        m.wg = tb.userData.tk.uWg.value;
       }
       // лист в Press перевёрнут уже при загрузке
       m.flip = 1;

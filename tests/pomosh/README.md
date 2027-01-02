@@ -10,3 +10,5 @@
 - `lab.py файл.json итог.jpg размер` облик игроков крупно с пробными приметами, `formy.py итог.jpg размер "Клуб,Клуб"` футболки на людях.
 - `sh4.py` сходится ли тень матча с матчем. `err.py` ошибки при запуске.
 - Подпись APK: `mkdir -p /tmp/sig && javac -cp android/tools/apksig.jar -d /tmp/sig tests/pomosh/V.java && java -cp android/tools/apksig.jar:/tmp/sig V файл.apk`. Должно быть `verified=true` и `cert 990C4450…`.
+
+Матч вблизи (6.0): `joy.py вид секунды ширина зерно клуб` праздник после гола, `beg.py клуб зерно run,pass,slide шаг кадров угол` движение по кадрам, `fl3.py клуб зерно мс погода` общий план и стадион, `fxt.py` эффекты, `krug.py имя файл` игрок со всех сторон. Папка игры в `WWW`.

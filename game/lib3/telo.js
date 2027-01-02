@@ -668,7 +668,7 @@ export function telo(me, H, bl, q, top, lo, ft = 0) {
 
 // ---------- складки ----------
 // Высота складки считается в позе привязки, сила берётся из позы: рука поднята, корпус согнут, бедро впереди.
-const TKV = `varying vec3 vB;uniform mat4 uB;attribute vec2 aO;varying vec2 vO;`;
+const TKV = `varying vec3 vB;uniform mat4 uB,uBi;uniform vec4 uP1;uniform float uWg;attribute vec2 aO;varying vec2 vO;`;
 const TKF = `varying vec3 vB;varying vec2 vO;uniform vec4 uP1,uP2;uniform vec3 uP3;uniform float uTw,uLs,uLo,uFo;uniform sampler2D uTf;
 float rg(float a){a=.5+.5*sin(a);return a*a*(3.-2.*a);}
 float ga(float x,float m,float s){x=(x-m)/s;return exp(-x*x);}
@@ -710,7 +710,12 @@ export function tkan(q, U, sheet) {
   Object.assign(q.uniforms, U);
   q.vertexShader = q.vertexShader
     .replace('#include <common>', '#include <common>\n' + TKV)
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvB=(uB*vec4(position,1.)).xyz;vO=aO;');
+    .replace('#include <begin_vertex>', `#include <begin_vertex>
+vB=(uB*vec4(position,1.)).xyz;vO=aO;
+// рука поднята: низ рукава подтягивается к ней, у подмышки не торчит крыло
+{float sA=vB.x<0.?-1.:1.,rA=sA>0.?uP1.x:uP1.y,kA=uWg*smoothstep(.55,1.15,rA)*smoothstep(18.5,23.,abs(vB.x))*smoothstep(112.,120.,vB.y);
+if(kA>.005){vec3 d=vec3(.72*sA,-.692,.02),q=vB-vec3(21.*sA,142.8,-2.5);float t=dot(q,d);vec3 r=q-d*t;float l=length(r);
+ transformed+=(uBi*vec4(r*(min(l,6.2+.04*t)/max(l,.01)-1.)*kA*smoothstep(-8.,0.,t),0.)).xyz;}}`);
   const uv = sheet ? 'vec2(vMapUv.x*1.5,vMapUv.y)' : 'vMapUv',
     on = sheet ? 'if(vMapUv.x<.667)' : '';
   q.fragmentShader = q.fragmentShader
@@ -756,12 +761,15 @@ export const tkReady = new T.ImageLoader()
 export const tkU = (C, seed) => ({
   uTf: tkT,
   uB: { value: C },
+  uBi: { value: C.clone().invert() },
   uP1: { value: new T.Vector4() },
   uP2: { value: new T.Vector4() },
   uP3: { value: new T.Vector3(0, 0, (seed % 97) * 0.13) },
   uTw: { value: 0 },
   uLs: { value: 0 },
   uLo: { value: 0 },
+  // новое тело: рукав подтягивается к поднятой руке. Костюмов это не касается
+  uWg: { value: 0 },
   uFo: { value: 1 },
 });
 // поза в числа. M: матрицы костей подряд (сцена × привязка), id: номера костей в этом ряду
