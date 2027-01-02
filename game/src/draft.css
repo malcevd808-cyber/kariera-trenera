@@ -1,0 +1,994 @@
+/* драфт: классы df-, сторона игрока в матче вдвоём dfw */
+.ux.df {
+  display: grid;
+  place-items: stretch;
+  place-content: stretch;
+  gap: 0;
+  padding: calc(0.9rem + env(safe-area-inset-top)) calc(1.4rem + env(safe-area-inset-right))
+    calc(0.9rem + env(safe-area-inset-bottom)) calc(1.4rem + env(safe-area-inset-left));
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  text-align: left;
+}
+html.cv .df > .u-bg {
+  display: none;
+}
+.df > * {
+  position: relative;
+  min-width: 0;
+}
+.df-h {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 2.9rem;
+  z-index: 3;
+}
+.df-h > b {
+  font-size: 1.35rem;
+}
+html.tb .df-h > b {
+  font-size: 1.9rem;
+}
+.df-x {
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.16);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.df-x svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+.df-w {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+.df-w svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.df-ft {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.8rem;
+  padding-top: 0.7rem;
+  z-index: 3;
+}
+.df-go,
+.df-g2 {
+  min-height: 3.1rem;
+  padding: 0 1.9rem;
+  border-radius: 1.6rem;
+  font-weight: 800;
+  font-size: 1.12rem;
+}
+.df-go {
+  background: #fff;
+  color: rgb(var(--d3));
+}
+.df-g2 {
+  background: rgb(255 255 255 / 0.18);
+}
+.df-go:active,
+.df-g2:active,
+.df-g:active {
+  transform: scale(0.97);
+}
+/* вход */
+.ux.df-0 {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.2fr);
+}
+.df-0 .df-b {
+  grid-row: 2 / 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6rem;
+  z-index: 2;
+}
+.df-0 h1 {
+  font-size: 1.7rem;
+  line-height: 1.02;
+  margin: 0 0 0.5rem;
+}
+html.tb .df-0 h1 {
+  font-size: 3rem;
+  margin-bottom: 1.2rem;
+}
+.df-g {
+  display: block;
+  padding: 0.6rem 1.2rem;
+  border-radius: 1.2rem;
+  background: rgb(var(--d3) / 0.34);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  max-width: 24rem;
+}
+html.tb .df-g {
+  padding: 1rem 1.5rem;
+}
+.df-g b {
+  display: block;
+  font-size: 1.15rem;
+}
+html.tb .df-g b {
+  font-size: 1.5rem;
+}
+.df-g small {
+  font-size: 0.95rem;
+  opacity: 0.85;
+}
+.df-g.pri {
+  background: #fff;
+  color: rgb(var(--d3));
+}
+.df-fan {
+  grid-row: 2 / 4;
+  position: relative;
+}
+.df-fan .df-c {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(44%, 15rem);
+  transform: translate(-50%, -50%) translateX(calc((var(--i) - 1) * 62%)) rotate(calc((var(--i) - 1) * 9deg))
+    translateY(calc((var(--i) - 1) * (var(--i) - 1) * 7%));
+  animation: dfFan 0.7s cubic-bezier(0.2, 1.1, 0.3, 1) calc(var(--i) * 0.09s) backwards;
+}
+html.tb .df-fan .df-c {
+  width: min(46%, 20rem);
+}
+.df-fan .df-c:nth-child(2) {
+  z-index: 2;
+}
+@keyframes dfFan {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -30%) rotate(0deg) scale(0.8);
+  }
+}
+/* карточка игрока */
+.df-c {
+  position: relative;
+  display: block;
+  aspect-ratio: 0.7;
+  border-radius: 1.1rem;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  --h: #6f86a6;
+  --l: #d5e0ec;
+  --e: #31435c;
+  box-shadow: 0 0.9rem 2.2rem rgb(0 0 0 / 0.34);
+}
+.df-c.z1 {
+  --h: #e39a12;
+  --l: #ffe08a;
+  --e: #7a4300;
+}
+.df-c.z3 {
+  --h: #b4653a;
+  --l: #f0b48d;
+  --e: #55270f;
+}
+.df-f {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(115deg, transparent 46%, rgb(255 255 255 / 0.2) 46.3%, transparent 62%),
+    linear-gradient(62deg, transparent 54%, rgb(0 0 0 / 0.12) 54.3%, transparent 78%),
+    radial-gradient(120% 75% at 62% 26%, var(--l), var(--h) 52%, var(--e));
+}
+.df-c::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  pointer-events: none;
+}
+.df-m {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  height: 92%;
+  max-width: none;
+  transform: translateX(-45%);
+  filter: drop-shadow(0 0.3rem 0.8rem rgb(0 0 0 / 0.35));
+}
+.df-o {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.6rem;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-shadow: 0 1px 0.4rem rgb(0 0 0 / 0.4);
+}
+.df-o b {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+html.tb .df-o b {
+  font-size: 2.4rem;
+}
+.df-o em {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.df-o .bdg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+html.tb .df-o .bdg {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+.df-n {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1.5rem 0.5rem 0.5rem;
+  text-align: center;
+  background: linear-gradient(transparent, var(--e) 46%);
+}
+.df-n b {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.df-n small {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #d9ff4d;
+}
+html.tb .df-n small {
+  font-size: 0.98rem;
+}
+/* имена и цвет */
+.df-ts {
+  grid-row: 2;
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: 1fr;
+  align-items: center;
+}
+.df-1.duo .df-ts {
+  grid-template-columns: 1fr 1fr;
+}
+.df-ts section {
+  border-radius: 1.5rem;
+  background: linear-gradient(140deg, var(--c1), rgb(0 0 0 / 0.42) 180%);
+  color: var(--ci);
+  padding: 0.9rem 1.1rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.4rem 1.2rem;
+  align-items: center;
+  height: 100%;
+  max-height: 31rem;
+  border: 1px solid rgb(255 255 255 / 0.18);
+}
+html.tb .duo .df-ts section {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+}
+.df-k img {
+  width: 7.5rem;
+  display: block;
+  filter: drop-shadow(0 0.6rem 1rem rgb(0 0 0 / 0.3));
+}
+html.tb .df-k img {
+  width: 8.6rem;
+}
+.df-e {
+  min-width: 0;
+  width: 100%;
+  max-width: 28rem;
+}
+.df-e input {
+  width: 100%;
+  background: rgb(255 255 255 / 0.18);
+  border: 0;
+  border-radius: 1rem;
+  min-height: 2.9rem;
+  padding: 0 1rem;
+  font-weight: 800;
+  font-size: 1.25rem;
+  text-align: inherit;
+}
+.df-cl,
+.df-fm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+  justify-content: inherit;
+}
+html.tb .duo .df-cl,
+html.tb .duo .df-fm {
+  justify-content: center;
+}
+.df-cl button {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / 0.35);
+}
+html.tb .df-cl button {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.df-cl .on {
+  border: 4px solid #fff;
+}
+.df-fm button {
+  padding: 0 0.85rem;
+  min-height: 2.3rem;
+  border-radius: 1.2rem;
+  background: rgb(0 0 0 / 0.18);
+  font-weight: 700;
+}
+html.tb .df-fm button {
+  min-height: 2.3rem;
+  padding: 0 0.95rem;
+}
+.df-fm .on {
+  background: #fff;
+  color: #14181c;
+}
+/* выбор */
+.ux.df-2 {
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.6fr);
+  column-gap: 1.4rem;
+}
+.df-d {
+  display: flex;
+  gap: 0.35rem;
+}
+.df-d i {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.25);
+}
+.df-d .ok {
+  background: #fff;
+}
+.df-d .on {
+  background: #d9ff4d;
+  transform: scale(1.35);
+}
+.df-l {
+  grid-row: 2 / 4;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+}
+.df-pt {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 1.2rem;
+  background: repeating-linear-gradient(#178a4c 0 12.5%, #138044 12.5% 25%);
+  box-shadow: inset 0 0 3rem rgb(0 0 0 / 0.25);
+}
+.df-pt svg,
+.df-fl svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.df-pt path,
+.df-pt ellipse,
+.df-fl path,
+.df-fl ellipse {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.4);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.df-pt line {
+  stroke: #d9ff4d;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.45;
+}
+.df-pt .k2,
+.df-pt .k3 {
+  stroke-width: 5;
+  opacity: 0.85;
+}
+.df-s {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 4.4rem;
+}
+.df-s i {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  border: 2px dashed rgb(255 255 255 / 0.55);
+  display: grid;
+  place-items: center;
+  font: 700 0.72rem/1 var(--tx, inherit);
+  font-style: normal;
+  overflow: hidden;
+  background: rgb(4 40 24 / 0.45);
+}
+html.tb .df-s i {
+  width: 3.1rem;
+  height: 3.1rem;
+  font-size: 0.95rem;
+}
+.df-s.in i {
+  border: 2px solid #cfd9e5;
+  background: #0d4a2b;
+}
+.df-s.in.z1 i {
+  border-color: #ffc83d;
+}
+.df-s.in.z3 i {
+  border-color: #e3925f;
+}
+.df-s img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.df-s b {
+  max-width: 100%;
+  font-size: 0.68rem;
+  line-height: 1.15;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+}
+html.tb .df-s b {
+  font-size: 0.86rem;
+}
+.df-s.on i {
+  border: 3px solid #d9ff4d;
+  background: rgb(217 255 77 / 0.25);
+  animation: dfOn 1.1s ease-in-out infinite alternate;
+}
+.df-s.nw i {
+  animation: dfNw 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes dfOn {
+  to {
+    box-shadow: 0 0 0 0.5rem rgb(217 255 77 / 0.22);
+  }
+}
+@keyframes dfNw {
+  from {
+    transform: scale(1.7);
+  }
+}
+.df-r {
+  display: flex;
+  gap: 1.4rem;
+}
+.df-q {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+.df-q b {
+  font-size: 1.2rem;
+}
+html.tb .df-q b {
+  font-size: 1.8rem;
+}
+.df-q small {
+  opacity: 0.85;
+  font-size: 0.85rem;
+}
+.df-cs {
+  grid-row: 2 / 4;
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  perspective: 90rem;
+}
+.df-cs .df-c {
+  height: min(100%, 21rem);
+  flex: 0 1 auto;
+  max-width: 32%;
+}
+html.tb .df-cs .df-c {
+  height: auto;
+  width: 32%;
+}
+.df-c.fly {
+  animation: dfIn 0.55s cubic-bezier(0.2, 1.05, 0.3, 1) calc(var(--i) * 0.1s) backwards;
+}
+@keyframes dfIn {
+  from {
+    opacity: 0;
+    transform: translateY(40%) rotateY(70deg);
+  }
+}
+.df-c.yes {
+  z-index: 5;
+  animation: dfYes 0.62s cubic-bezier(0.5, 0, 0.3, 1) forwards;
+}
+.df-c.no {
+  animation: dfNo 0.35s ease forwards;
+}
+@keyframes dfYes {
+  30% {
+    transform: scale(1.07);
+  }
+  to {
+    transform: translate(var(--tx), var(--ty)) scale(0.12);
+    opacity: 0.4;
+  }
+}
+@keyframes dfNo {
+  to {
+    transform: translateY(30%) scale(0.85);
+    opacity: 0;
+  }
+}
+/* лицом к лицу */
+.ux.df-3 {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.df-3 .df-ft {
+  grid-row: 4;
+}
+.df-tg {
+  padding: 0 1.1rem;
+  min-height: 2.5rem;
+  border-radius: 1.3rem;
+  background: rgb(255 255 255 / 0.16);
+  font-weight: 700;
+}
+.df-vs {
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  padding: 0.3rem 0 0.6rem;
+}
+.df-vt {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+.df-vt > b {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.df-vt.s1 {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.df-vt img {
+  width: 2.8rem;
+  display: block;
+}
+html.tb .df-vt img {
+  width: 4.6rem;
+}
+.df-fl {
+  grid-row: 3;
+  position: relative;
+  border-radius: 1.2rem;
+  background: repeating-linear-gradient(90deg, #178a4c 0 10%, #138044 10% 20%);
+  box-shadow: inset 0 0 4rem rgb(0 0 0 / 0.28);
+}
+.df-fl .df-s {
+  animation: dfNw2 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) calc(var(--i) * 0.04s) backwards;
+}
+@keyframes dfNw2 {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+}
+/* сетка */
+.df-br {
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: 1.15fr 1.15fr 1.15fr;
+  gap: 1.6rem;
+  min-height: 0;
+  padding-top: 0.5rem;
+}
+.df-cr {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.df-cr > small {
+  opacity: 0.85;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.df-cr > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  min-height: 0;
+}
+.df-cm {
+  border-radius: 1rem;
+  background: rgb(var(--d3) / 0.36);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  padding: 0.25rem 0.8rem;
+}
+html.tb .df-cm {
+  padding: 0.6rem 1rem;
+}
+.df-cm.nx {
+  border: 2px solid #fff;
+  background: rgb(255 255 255 / 0.18);
+}
+.df-cm span {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 1.75rem;
+}
+html.tb .df-cm span {
+  min-height: 2.5rem;
+}
+.df-cm .bdg,
+.df-em {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+}
+html.tb .df-cm .bdg {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+.df-em {
+  border-radius: 50%;
+  border: 2px dashed rgb(255 255 255 / 0.35);
+}
+.df-cm b {
+  flex: 1;
+}
+html.tb .df-cm b {
+  font-size: 1.15rem;
+}
+.df-cm em {
+  font-style: normal;
+}
+.df-cm sup {
+  font-size: 0.65em;
+  margin-left: 0.2rem;
+}
+.df-cm .lo {
+  opacity: 0.5;
+}
+.df-cm .me b {
+  color: #d9ff4d;
+}
+/* итог */
+.ux.df-5 {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr);
+  column-gap: 1.5rem;
+}
+.df-5 #cf {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+.df-sc {
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.2rem;
+}
+.df-si {
+  text-align: center;
+  min-width: 0;
+}
+.df-si img {
+  width: 4.5rem;
+}
+html.tb .df-si img {
+  width: 8.5rem;
+}
+.df-si > b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0.3rem 0;
+}
+.df-si p {
+  margin: 0.1rem 0;
+  font-weight: 600;
+}
+.df-si p i {
+  font-style: normal;
+  opacity: 0.75;
+}
+.df-sm {
+  text-align: center;
+}
+.df-sm b {
+  font-size: 3rem;
+  line-height: 1;
+}
+html.tb .df-sm b {
+  font-size: 5.6rem;
+}
+.df-sm small {
+  display: block;
+  font-weight: 700;
+  margin-top: 0.3rem;
+}
+.df-bp {
+  grid-row: 2;
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+.df-bp .df-c {
+  height: min(100%, 15rem);
+}
+html.tb .df-bp .df-c {
+  height: auto;
+  width: 15rem;
+}
+.df-bp > span {
+  line-height: 1.1;
+}
+.df-bp small {
+  display: block;
+}
+.df-bp > span b {
+  font-size: 2rem;
+}
+.df-bp .df-n small {
+  display: none;
+}
+/* матч вдвоём */
+.dfw {
+  position: absolute;
+  z-index: 30;
+  bottom: calc(0.6rem + env(safe-area-inset-bottom));
+  width: 12.5rem;
+  border-radius: 1.2rem;
+  padding: 0.45rem;
+  background: rgb(10 14 18 / 0.6);
+  color: #fff;
+  border-bottom: 4px solid var(--kc);
+  transition:
+    transform 0.35s ease,
+    opacity 0.35s ease;
+}
+.dfw.hd {
+  transform: translateY(130%);
+  opacity: 0;
+  pointer-events: none;
+}
+html.tb .dfw {
+  width: 15.5rem;
+  padding: 0.55rem;
+}
+.dfw.s0 {
+  left: calc(0.7rem + env(safe-area-inset-left));
+}
+.dfw.s1 {
+  right: calc(0.7rem + env(safe-area-inset-right));
+}
+.dfw > b {
+  display: block;
+  font-size: 0.82rem;
+  margin: 0 0.4rem 0.3rem;
+}
+html.tb .dfw > b {
+  font-size: 0.95rem;
+}
+.dw-m {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-radius: 1.2rem;
+  background: rgb(255 255 255 / 0.12);
+  overflow: hidden;
+}
+.dw-m button {
+  min-height: 2.1rem;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  border-radius: 1.2rem;
+}
+html.tb .dw-m button {
+  min-height: 2.4rem;
+  font-size: 0.92rem;
+}
+.dw-m .on {
+  background: var(--kc);
+  color: var(--ki);
+}
+.dw-b {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+.dw-b button,
+.dw-c {
+  min-height: 2.1rem;
+  border-radius: 1.2rem;
+  background: rgb(255 255 255 / 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+html.tb .dw-b button,
+html.tb .dw-c {
+  min-height: 2.4rem;
+  font-size: 0.95rem;
+}
+.dw-b .go {
+  background: #d9ff4d;
+  color: #10160a;
+}
+.dw-b .of {
+  opacity: 0.45;
+}
+.dw-s {
+  display: grid;
+  grid-template-columns: 1fr 2.6rem 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.2rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+}
+html.tb .dw-s {
+  min-height: 2.9rem;
+  font-size: 1rem;
+}
+.dw-s span:last-child {
+  text-align: right;
+}
+.dw-s i {
+  height: 0.35rem;
+  border-radius: 0.2rem;
+  background: rgb(255 255 255 / 0.2);
+  overflow: hidden;
+}
+.dw-s u {
+  display: block;
+  height: 100%;
+  background: #ffb02e;
+}
+.dw-c {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+.df-ov {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.4rem;
+  padding: 1.2rem 1rem;
+  color: #fff;
+  background: rgb(8 12 16 / 0.66);
+}
+html.tb .df-ov {
+  padding-top: 3.5rem;
+}
+.df-os {
+  font-size: 2.6rem;
+  line-height: 1;
+}
+html.tb .df-os {
+  font-size: 4.6rem;
+}
+.df-oc {
+  width: min(28rem, 46%);
+}
+.df-ob {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 0.8rem;
+}
+/* одна команда: по центру и крупнее */
+.df-1.one .df-ts section {
+  justify-content: center;
+  grid-template-columns: auto minmax(0, 28rem);
+  gap: 0.4rem 2.4rem;
+}
+html.tb .df-1.one .df-k img {
+  width: 14rem;
+}
+html.tb .df-1.one .df-cl button {
+  width: 2.7rem;
+  height: 2.7rem;
+}
+/* телефон: всё ниже ростом */
+html:not(.tb) .duo .df-k img {
+  width: 5.4rem;
+}
+html:not(.tb) .duo .df-ts section {
+  padding: 0.6rem 0.8rem;
+  gap: 0.3rem 0.8rem;
+}
+html:not(.tb) .duo .df-e input {
+  min-height: 2.4rem;
+}
+html:not(.tb) .duo .df-cl,
+html:not(.tb) .duo .df-fm {
+  margin-top: 0.4rem;
+  gap: 0.3rem;
+}
+html:not(.tb) .duo .df-cl button {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+html:not(.tb) .duo .df-fm button {
+  padding: 0 0.5rem;
+  min-height: 1.9rem;
+  font-size: 0.85rem;
+}
+html:not(.tb) .df-cm {
+  padding: 0 0.7rem;
+}
+html:not(.tb) .df-cm span {
+  min-height: 1.5rem;
+}
+html:not(.tb) .df-br {
+  padding-top: 0;
+}
+html:not(.tb) .u-mm .u-rw {
+  min-height: 2.15rem;
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
+}

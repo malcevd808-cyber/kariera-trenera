@@ -1,5 +1,6 @@
 // Матч в 3D: одна сцена на трансляцию и на повтор гола. Метры, y вверх; x и z это координаты движка минус центр поля.
 import { Kino } from './kino.js';
+import { Fx } from './efekt.js';
 import * as T from 'three';
 import { Press, clamp, lerp, ease } from './press.entry.js';
 import { Crew } from './pole3.live.js';
@@ -24,20 +25,22 @@ void main(){
  // вторая стрижка вдоль поля едва видна
  float b2=fract(p.y/17.+.25),s2=step(.5,b2);
  vec3 V=normalize(e);
- vec3 lo=vec3(.034,.086,.017),hi=vec3(.066,.142,.025);
+ vec3 lo=vec3(.072,.146,.033),hi=vec3(.115,.207,.045);
  vec3 c=mix(lo,hi,mix(.5,s,.9)*mix(1.,.75,1.-inn));
- c*=.95+.1*s2*inn;
- c*=.72+.56*n1.r;
- c=mix(c,c*vec3(1.22,1.02,.78),smoothstep(.52,.85,n2.r)*.4);
+ c*=.965+.07*s2*inn;
+ c*=.84+.32*n1.r;
+ c=mix(c,c*vec3(1.16,1.02,.84),smoothstep(.52,.85,n2.r)*.3);
  // вытоптанные места у ворот и в центре
  float we=max(1.-length(vec2((q.x-48.5)/4.6,p.y/6.5)),.6*(1.-length(p/3.5)));
- we=max(0.,we)*smoothstep(.3,.75,n2.g+n1.g*.3);c=mix(c,vec3(.088,.082,.034),we*.55);
+ we=max(0.,we)*smoothstep(.3,.75,n2.g+n1.g*.3);c=mix(c,vec3(.15,.145,.062),we*.55);
  // травинки
- float k1=clamp(1.-D/34.,0.,1.),k2=clamp(1.-D/110.,0.,1.);
+ float k1=clamp(1.-D/34.,0.,1.),k2=clamp(1.-D/170.,0.,1.);
  vec3 g1=texture2D(tB,p*.95).rgb,g2=texture2D(tB,p.yx*.19+.2).rgb;
  float l1=dot(g1,vec3(.333)),l2=dot(g2,vec3(.333));
  c*=mix(1.,.2+l1*1.85,k1*.95)*mix(1.,.58+l2*.98,k2*.7);
  c*=mix(vec3(1.),g1*2.2+.06,k1*.3);
+ // короткая рябь стрижки: издали поле не выглядит пластиком
+ {vec2 mp=vec2(p.x*.55,p.y*1.5);float m1=texture2D(tN,mp*.21).b,m2=texture2D(tN,p*.77).g;c*=1.+((m1-.5)*.42+(m2-.5)*.34)*clamp(1.35-D/120.,0.,1.)*(1.-k1*.6);}
  // разметка 12 см, углы и дуги считаются точно
  float a=max(fw.x,fw.y),ax=fw.x,ay=fw.y,L=0.,w=.06;
  float inX=step(q.x,52.56),inY=step(q.y,34.06);
@@ -61,12 +64,13 @@ void main(){
  c*=uG;
  // свет: пятна прожекторов, блеск мокрой травы, мягкий край
  float nd=clamp(1.-dot(p/vec2(92.,70.),p/vec2(92.,70.)),0.,1.);
- c*=mix(1.,.74+.44*nd,uNight);
+ c*=mix(1.,.72+.42*nd,uNight);
+ {float ld=min(abs(57.-q.x),abs(38.-q.y));c+=c*vec3(.55,.7,.95)*exp(-ld*.55)*uNight*(.6+.8*n1.g);}
  // ясный день: тень трибуны лежит на поле, граница мягкая
  if(uDay>.5)c*=mix(vec3(.5,.56,.66),vec3(1.1,1.07,1.),smoothstep(-.7,.7,p.x*.16-p.y+17.+uOut*22.));
  float fr=pow(1.-clamp(V.y,0.,1.),3.);
- c+=vec3(.045,.07,.045)*fr*(.35+.5*n1.r);
- if(uWet>.5){vec3 h=normalize(V+normalize(vec3(uSun.x,uSun.y*.55,-abs(uSun.z)-.6)));c+=vec3(.34,.38,.44)*pow(max(h.y,0.),46.)*(.3+n2.g)*.26+vec3(.02,.026,.034)*fr*2.4;}
+ c+=vec3(.06,.1,.055)*fr*(.45+.35*n1.r);
+ if(uWet>.5){vec3 h=normalize(V+normalize(vec3(uSun.x,uSun.y*.55,-abs(uSun.z)-.6)));c+=vec3(.34,.38,.44)*pow(max(h.y,0.),46.)*(.45+.6*texture2D(tN,p*.9).b)*.24+vec3(.02,.026,.034)*fr*2.4;}
  c=mix(c,vec3(.80,.84,.82)*mix(1.,.93+.1*nd,uNight),L);
  // кольцо под игроком с мячом
  if(uRing.w>0.){float d=length(p-uRing.xy);c=mix(c,uRc,(ln(d-uRing.z,.045,a*1.1))*uRing.w);}
@@ -81,7 +85,7 @@ void main(){
 const CROWD_VS =
   'attribute vec2 aR;varying vec2 u;varying vec2 r;varying vec3 wp;void main(){u=uv;r=aR;wp=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}';
 const CROWD_FS = `precision highp float;
-uniform sampler2D t,m;uniform float uT,uJ,uSnow,uE,uF;uniform vec2 uAw;uniform vec3 uA,c1,c2,c3;varying vec2 u,r;varying vec3 wp;
+uniform sampler2D t,m;uniform float uT,uJ,uSnow,uE,uF,uFl;uniform vec2 uAw;uniform vec3 uA,uHz,c1,c2,c3;varying vec2 u,r;varying vec3 wp;
 float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 void main(){
  float W=.56,x=u.x/W+r.x*.37,id=floor(x),fx=fract(x);
@@ -117,8 +121,13 @@ void main(){
  vec3 col=h1(k+9.1)<fan?(away>.5?c3:(h1(k+2.2)<.86?c1:c2)):civ;
  vec3 o=mix(T.rgb,T.rgb*col*1.25+.006,M);
  o*=.62+.38*smoothstep(0.,.6,u.y);
- // верхний ярус дальше от света
- o*=mix(1.05,.78,step(40.,r.y))*uA*1.08;
+ // издали пёстрые тени между людьми сливаются, верх трибуны темнее, у поля светлее
+ float fa=clamp(lod*2.4-.2,0.,1.);o=mix(o,col*.42+.05,fa*.45);
+ o*=.72+.5*h1(k+13.7);o=mix(vec3(dot(o,vec3(.3,.59,.11))),o,.86);
+ o*=mix(1.18,.55,smoothstep(2.,34.,wp.y))*uA*1.1;
+ {float hz=1.-exp(-length(wp-cameraPosition)*.0035);o=mix(o,uHz,hz);}
+ // вспышки камер: редкие точки на уровне лиц, после гола их много
+ if(uFl>0.){float tk=floor(uT*8.+a*7.);if(h1(k+vec2(mod(tk,97.)*.37,mod(tk,61.)*.71))>1.-uFl){float fd=length(vec2(fx-.5,(u.y-.72)*1.6));o+=vec3(1.9,2.1,2.4)*pow(max(0.,1.-fd*2.2),2.);}}
  gl_FragColor=vec4(o,1.);${OUT}}`;
 
 const LED_VS =
@@ -795,7 +804,10 @@ class Fig {
     N[0] = this.x + px * C1 + pz * S1;
     N[1] = p[1] * s;
     N[2] = this.z - px * S1 + pz * C1;
-    if (lw > 0) N[1] = lerp(N[1], 0.15 * s, lw) + 0.16 * Math.sin(Math.PI * Math.min(1, (t - Li.a) / 0.34)) * (t - Li.a < 0.34 ? 1 : 0);
+    if (lw > 0)
+      N[1] =
+        lerp(N[1], 0.15 * s, lw) +
+        0.16 * Math.sin(Math.PI * Math.min(1, (t - Li.a) / 0.34)) * (t - Li.a < 0.34 ? 1 : 0);
     if (Li && t > Li.b) this.lie = null;
     if (sw) {
       N[0] += sw[0];
@@ -1174,6 +1186,10 @@ export class Pole3 extends Press {
     this.balls();
     this.weather();
     this.marks();
+    this.fx = new Fx(
+      this.s,
+      this.L.amb.map(v => Math.min(1.1, v * 0.95))
+    );
     if (this.live3) this.crew.props({ col: [o.c1, o.a1] });
   }
   // ---------- свет и погода ----------
@@ -1185,8 +1201,8 @@ export class Pole3 extends Press {
       L = {
         night: {
           sky: ['#05080f', '#0d1626', '#1b2a40'],
-          hemi: ['#dfe9ff', '#2b3a2c', 1.25],
-          key: ['#f3f7ff', 2.1],
+          hemi: ['#e6eeff', '#41563c', 1.6],
+          key: ['#f6f8ff', 2.35],
           k2: ['#dfe9ff', 1.0],
           g: [1, 1.02, 1.02],
           st: 0.5,
@@ -1197,7 +1213,7 @@ export class Pole3 extends Press {
         },
         dusk: {
           sky: ['#1d2440', '#6b4a5c', '#e0946a'],
-          hemi: ['#ffd9c2', '#3a3a30', 1.25],
+          hemi: ['#ffdfca', '#4c4c3a', 1.5],
           key: ['#ffc58a', 2.2],
           k2: ['#cfdcff', 0.9],
           g: [1.26, 0.98, 0.76],
@@ -1209,7 +1225,7 @@ export class Pole3 extends Press {
         },
         day: {
           sky: ['#3f7fc4', '#86b4dd', '#d6e6f0'],
-          hemi: ['#e8f3ff', '#5b6b45', 1.5],
+          hemi: ['#e8f3ff', '#66784c', 1.75],
           key: ['#fff4dc', 2.9],
           k2: ['#dcebff', 0.5],
           g: [1.42, 1.32, 1.06],
@@ -1734,6 +1750,7 @@ if(vMapUv.x>.667){float hf=vMapUv.y<=.5?1.:clamp((1.-diffuseColor.a)*3.64,0.,1.)
       uv = new Float32Array(N * 2),
       si = new Uint8Array(N * 4),
       sw = new Float32Array(N * 4),
+      ao = new Uint8Array(N * 2),
       I = [[], [], []],
       sk = ms[0].skeleton,
       near = b => {
@@ -1747,8 +1764,8 @@ if(vMapUv.x>.667){float hf=vMapUv.y<=.5?1.:clamp((1.-diffuseColor.a)*3.64,0.,1.)
       if (j < 0) return; // корень держит только место, вершин на нём нет
       inv.set(sk.boneInverses[j].elements, i * 16);
       const p = sk.bones[j].position;
-      // голова на два с половиной сантиметра ближе к плечам: на бегу шея была столбиком
-      const z = n === 'Bip01_Head' ? 0.64 / 100 : 0.01;
+      // голова на три с лишним сантиметра ближе к плечам: на бегу шея была столбиком
+      const z = n === 'Bip01_Head' ? 0.54 / 100 : 0.01;
       if (i) off.set([p.x * z, p.y * z, p.z * z], i * 3);
     });
     let b = 0;
@@ -1771,6 +1788,10 @@ if(vMapUv.x>.667){float hf=vMapUv.y<=.5?1.:clamp((1.-diffuseColor.a)*3.64,0.,1.)
         nor[q * 3 + 2] = A.normal.getZ(i);
         uv[q * 2] = R[0] + clamp(A.uv.getX(i), 0.002, 0.998) * R[2];
         uv[q * 2 + 1] = R[1] + clamp(A.uv.getY(i), 0.002, 0.998) * R[3];
+        if (A.aO) {
+          ao[q * 2] = A.aO.array[i * 2];
+          ao[q * 2 + 1] = A.aO.array[i * 2 + 1];
+        }
         for (let z = 0; z < 4; z++) {
           si[q * 4 + z] = map[A.skinIndex.getComponent(i, z)];
           sw[q * 4 + z] = A.skinWeight.getComponent(i, z);
@@ -1798,6 +1819,7 @@ if(vMapUv.x>.667){float hf=vMapUv.y<=.5?1.:clamp((1.-diffuseColor.a)*3.64,0.,1.)
         uv: new T.BufferAttribute(uv, 2),
         skinIndex: new T.BufferAttribute(si, 4),
         skinWeight: new T.BufferAttribute(sw, 4),
+        aO: new T.BufferAttribute(ao, 2, true),
       },
       L = [];
     let s = 0;
@@ -1950,12 +1972,17 @@ if(vMapUv.x>.667){float hf=vMapUv.y<=.5?1.:clamp((1.-diffuseColor.a)*3.64,0.,1.)
     if (e.k === 'act') {
       const f = this.fig(e.id);
       if (f && f.on) f.start(e.dive ? this.dive(f, e) : e, t);
+      if (f && f.on && this.near > 0 && this.dt < 0.2) this.dust(f, e, t);
     } else if (e.k === 'up') {
       for (const f of this.figs)
         if (e.id === undefined ? f.team === e.team && !f.gk : f.k === e.id) f.up = e.c2;
     } else if (e.k === 'noup') for (const f of this.figs) f.up = null;
     else if (e.k === 'goal') {
-      if (t - e.te < 0.3) this.hitNet(e.side, e.z, e.y, e.v);
+      if (t - e.te < 0.3) {
+        this.hitNet(e.side, e.z, e.y, e.v);
+        // важный гол хозяев: пламя за воротами
+        if (e.big && e.home) this.fire4(e.big > 1, e.side);
+      }
       this.cheer[e.home ? 0 : 1] = 1;
     } else if (e.k === 'snap') {
       const f = this.fig(e.id);
@@ -1967,6 +1994,39 @@ if(vMapUv.x>.667){float hf=vMapUv.y<=.5?1.:clamp((1.-diffuseColor.a)*3.64,0.,1.)
       }
       this.cutF = 1;
     }
+  }
+  // из-под ноги летят клочья газона, в дождь ещё и вода. Издали этого не видно
+  dust(f, e, t) {
+    const X = this.fx,
+      go = (d, w, k = 0.4) =>
+        X.Q.push([
+          X.u.uT.value + Math.max(0, d),
+          () => {
+            const a = f.yaw;
+            X.turf(
+              f.x + Math.sin(a) * k,
+              f.z + Math.cos(a) * k,
+              Math.sin(a),
+              Math.cos(a),
+              w,
+              this.wet,
+              this.snow
+            );
+          },
+        ]);
+    if (/^slide/.test(e.c)) for (let i = 0; i < 9; i++) go(e.te - t - 0.1 + i * 0.08, 0.9, 0.7);
+    else if (/^shot/.test(e.c)) go(e.te - t, 0.9);
+    else if (/^dive/.test(e.dive ? 'dive' : e.c))
+      for (let i = 0; i < 4; i++) go(e.te - t + 0.35 + i * 0.07, 0.6, 0);
+    else if (e.kick && this.wet) go(e.te - t, 0.45);
+    else if (/^fall/.test(e.c)) go(e.te - t + 0.3, 0.6, 0.3);
+  }
+  // гол хозяев на большом стадионе: за воротами бьёт пламя
+  fire4(big, side) {
+    if (!this.fx || !this.arena || this.arena.k < 3) return;
+    const c = new T.Color(this.o.c1),
+      q = Math.max(c.r, c.g, c.b) < 0.15 ? [1, 0.8, 0.45] : [0.35 + c.r, 0.35 + c.g, 0.35 + c.b];
+    for (const s of big ? [-1, 1] : [side]) for (const z of [-27, -18, 18, 27]) this.fx.jet(s * 55.3, z, q);
   }
   // какой бросок нужен, видно только в момент старта: где вратарь и куда придёт мяч
   dive(f, e) {
@@ -2341,6 +2401,9 @@ if(vMapUv.x>.667){float hf=vMapUv.y<=.5?1.:clamp((1.-diffuseColor.a)*3.64,0.,1.)
       this.crew.sc.length ? 0 : t
     );
     this.lU.uT.value = this.time;
+    this.fx.step(this.dt);
+    if (this.arena.S.cU.uFl)
+      this.arena.S.cU.uFl.value = 0.00002 + 0.0009 * Math.min(1, this.cheer[0] + this.cheer[1]);
     if (this.rU) {
       this.rU.uT.value = this.time;
       c.getWorldDirection(this.rU.uF.value);

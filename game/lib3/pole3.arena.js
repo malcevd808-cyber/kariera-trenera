@@ -12,6 +12,10 @@ export const kindOf = cap =>
 
 // ---------- геометрия ----------
 // путь: точки [x, z, наружу x, наружу z, длина от начала]
+const ss = (a, b, x) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
 const line = (x0, z0, x1, z1, nx, nz, l0 = 0, k = 8) =>
   Array.from({ length: k + 1 }, (_, i) => [
     lerp(x0, x1, i / k),
@@ -231,6 +235,14 @@ const cvs = (w, h, f) => {
 };
 const seedR = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
+// цвет воздуха над полем: ночью синеватый, на закате тёплый
+const haze = L => {
+  if (!L.sky || !L.sky[2]) return new V3();
+  const n = L.sky[0] === '#05080f',
+    q = new T.Color(L.sky[n ? 2 : 1]),
+    k = (n ? 0.05 : L.n === 4 ? 0.075 : 0.17) / (q.r * 0.3 + q.g * 0.59 + q.b * 0.11);
+  return new V3(q.r * k, q.g * k, q.b * k);
+};
 export class Arena {
   // S сцена матча, rr строит путь по скруглённому прямоугольнику, cr и crm лист зрителей и его маска
   constructor(S, rr, cr, crm, CVS, CFS) {
@@ -260,7 +272,10 @@ export class Arena {
       uE: { value: [0, 0.36, 0.2, 0.09, 0.045, 0.035][k] },
       uAw: { value: new T.Vector2(k === 1 ? 20 : k === 2 ? 60 : 30, k === 1 ? 0 : k === 2 ? 60 : -20) },
       uF: { value: 0 },
-      uDk: { value: S.X ? 1 : S.L && S.L.n === 1 ? 0.52 : 0.44 },
+      uFl: { value: 0 },
+      // дымка: вдали трибуна уходит в цвет воздуха
+      uHz: { value: L ? haze(L) : new V3() },
+      uDk: { value: S.X ? 1 : S.L && S.L.n === 1 ? 0.52 : 0.4 },
       ...this.U,
     };
     this.basic = (r, g, b, side) =>
@@ -339,7 +354,10 @@ export class Arena {
           // трибуны темнее поля: игроки видны сразу, а не тонут в пёстром фоне
           fragmentShader:
             'uniform float uDk;\n' +
-            CFS.replace('#include <colorspace_fragment>', 'gl_FragColor.rgb*=uDk;\n#include <colorspace_fragment>'),
+            CFS.replace(
+              '#include <colorspace_fragment>',
+              'gl_FragColor.rgb*=uDk;\n#include <colorspace_fragment>'
+            ),
           uniforms: SH ? { ...S.cU, ...SU } : S.cU,
         }),
         -5
@@ -681,6 +699,7 @@ export class Arena {
     if (this.lamp.length) {
       t.repeat.set(1 / 9, 1);
       this.add(ribbon(this.lamp), m, -4);
+      if (!this.S.X) this.glow();
     }
     if (this.masts) {
       const c = this.lamp.length ? m.clone() : m,
@@ -694,6 +713,53 @@ export class Arena {
       for (const a of this.masts) q.quad(...a);
       this.add(q.done(), c, -4);
     }
+  }
+  // сияние вокруг прожекторов и лучи к полю: две прозрачные ленты вдоль каждого ряда ламп. К концам ряда они тают
+  glow() {
+    const fs = (k, f) =>
+        `precision highp float;uniform vec3 uC;varying vec2 u,r;varying vec3 wp;void main(){${f}a*=r.y*smoothstep(38.,80.,length(wp-cameraPosition));gl_FragColor=vec4(uC*a*${k},1.);${OUT}}`,
+      o = { transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide },
+      // на закате небо светлое, лучи почти не видны
+      dk = this.S.o.wx && this.S.o.wx.t === 'dusk' ? 0.35 : 1,
+      U = { uC: { value: new V3(0.62 * dk, 0.78 * dk, dk) } },
+      build = (f, min = 0) => {
+        // путь короче min от центра лучей не даёт
+        const LP = this.lamp.filter(l => Math.max(...l[0].map(q => Math.hypot(q[0], q[1]))) > min),
+          g = ribbon(LP.flatMap(([P, L, n]) => L.map(([d, y, , z]) => [P, [f(d, (y + z) / 2)], n]))),
+          A = g.attributes.aR.array;
+        let b = 0;
+        for (const [P, L] of LP) {
+          const a = P[0],
+            e = P[P.length - 1],
+            shut = Math.hypot(a[0] - e[0], a[1] - e[1]) < 1,
+            len = Math.abs(e[4] - a[4]) || 1;
+          for (let i = 0; i < L.length * P.length; i++) {
+            const t = Math.abs(P[i % P.length][4] - a[4]) / len,
+              v = shut ? 1 : P.length < 4 ? 1 : ss(0, 0.16, t) * ss(1, 0.84, t);
+            A[(b + i * 2) * 2 + 1] = A[(b + i * 2 + 1) * 2 + 1] = v;
+          }
+          b += L.length * P.length * 2;
+        }
+        return g;
+      };
+    this.add(
+      build((d, m) => [d - 0.3, m - 4.5, d - 0.3, m + 4.5]),
+      this.sh(VS, fs('.34', 'float h=abs(u.y-.5)*2.,a=pow(max(0.,1.-h),3.);'), U, o),
+      -3
+    );
+    // маленькое кольцо ламп над центром поля: лучи внутрь сошлись бы в точку
+    const X = this.lamp.flatMap(l => l[0].map(q => Math.abs(q[0])));
+    if (Math.max(...X) < 50) return;
+    this.add(
+      build((d, m) => [d - 24, m - 30, d - 0.4, m], 40),
+      this.sh(
+        VS,
+        fs('.045', 'float a=pow(clamp(u.y,0.,1.),1.6)*(.72+.28*sin(u.x*.9)*sin(u.x*.37+1.3));'),
+        U,
+        o
+      ),
+      2
+    );
   }
   // лента с названием клуба между ярусами
   name() {

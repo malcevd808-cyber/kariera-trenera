@@ -514,7 +514,7 @@ function sdStart(k) {
     if (m.brk) m.brk = null;
   };
   Object.assign(MV, { f, m, paused: false, tx: 0, lm: '', done: 0, ov: 0, acc: 0 });
-  m.onGoal = (i, a) => MV.goal(i, a);
+  m.onGoal = (i, a, as) => MV.goal(i, a, as);
   // первая подача стоит с первого кадра, а с первым шагом матча ставится ещё раз: тогда её видит 3D-сцена
   sdBall(m);
   SDR.st = 'go';

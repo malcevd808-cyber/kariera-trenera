@@ -160,7 +160,7 @@ function cvSync() {
   const fig = hub ? c.a.t !== 'main' || !cMan() : c.s === 'menu' ? !SET.me : !!$('.cv-e');
   r.dataset.fig = fig ? 1 : 0;
   r.dataset.hub = hub || c.s === 'menu' ? 1 : 0;
-  const f = (c.s === 'pre' || c.s === 'rsh') && userFx();
+  const f = (c.s === 'pre' || c.s === 'rsh' || c.s === 'dfv') && userFx();
   r.dataset.vs = f ? 1 : 0;
   if (f) {
     const q = kits(C(f.h), C(f.a));

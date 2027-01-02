@@ -353,7 +353,11 @@
           // взгляд на тренера: после гола всегда, в игре изредка
           const g = k === 'KO' && this.goals[0];
           if (g) {
-            this.ev('coach', T, { i: m.usr, d: 2.3, m: g.i === m.usr ? 'joy2' : 'angry' });
+            this.ev('coach', T, {
+              i: m.usr < 0 ? g.i : m.usr,
+              d: 2.3,
+              m: m.usr < 0 || g.i === m.usr ? 'joy2' : 'angry',
+            });
             this.ex8 += 2.3;
             this.coT = T;
           } else if (
@@ -370,7 +374,10 @@
             this.ex8 = 2.7;
           } else if (k === 'GK' && !this.ex8 && T - this.coT > 60 && Math.random() < 0.6) {
             this.coT = T;
-            this.ev('coach', T + 0.9, { i: Math.random() < 0.7 ? m.usr : 1 - m.usr, d: 2.6 });
+            this.ev('coach', T + 0.9, {
+              i: m.usr < 0 ? (Math.random() < 0.5 ? 0 : 1) : Math.random() < 0.7 ? m.usr : 1 - m.usr,
+              d: 2.6,
+            });
             this.ex8 = 3.5;
           }
         }
@@ -451,6 +458,16 @@
           dive: { ...D, z: cl(z, -3.6, 3.6), miss: 1 },
         });
     }
+    // важный ли гол: 2 дерби, финал или развязка в конце, 0 обычный. Пламя зажигают только свои трибуны
+    weight(i) {
+      const m = this.m,
+        f = m.f || {},
+        fin = !!f.n,
+        d = m.s[i] - m.s[1 - i],
+        end = m.min >= 80 && (d === 1 || d === 0);
+      if (i && !fin) return 0;
+      return fin || end || (!G.df && typeof isDrb === 'function' && isDrb(f)) ? 2 : 0;
+    }
     goal(w) {
       const m = this.m,
         T = this.T,
@@ -468,7 +485,8 @@
           v: cl(v, 12, 30),
           vz: (w.ty - w.y0) / w.T,
           d: 60,
-          home: i === 0,
+          home: i === 0 || !!(m.f && m.f.n),
+          big: this.weight(i),
           id,
           joy: this.show() ? JOY : 0,
         };
@@ -526,8 +544,9 @@
       for (const [a, q] of D.pos) Q.set(a, [q[0] - 52.5, q[1] - 34]);
       const wall = [],
         jos = [];
-      if (P3.S.live3 && D.sh) 
-        for (const a of D.pos.keys()) a.on && a.i !== D.i && (!D.wl || D.wl.has(a)) && wall.push(this.slot(a.id));
+      if (P3.S.live3 && D.sh)
+        for (const a of D.pos.keys())
+          a.on && a.i !== D.i && (!D.wl || D.wl.has(a)) && wall.push(this.slot(a.id));
       else if (P3.S.live3 && D.cr && !D.zn) {
         const O = [...D.pos.keys()].filter(a => a.on && a.i !== D.i),
           gx = m.dir[D.i] > 0 ? 52.5 : -52.5;
@@ -1797,7 +1816,7 @@
       this.m = m;
     }
   };
-  MV.goal = function (i, a) {
+  MV.goal = function (i, a, as) {
     const R = P3.rec,
       m = this.m;
     if (!is3() || !R || R.m !== m || !P3.in) return old.goal.apply(this, arguments);
@@ -1808,7 +1827,7 @@
         if (this.m !== m || !this.v) return;
         this.m = { clock: () => c };
         try {
-          old.goal.call(this, i, a);
+          old.goal.call(this, i, a, as);
         } finally {
           this.m = m;
         }

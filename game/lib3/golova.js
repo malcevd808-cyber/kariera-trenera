@@ -1089,15 +1089,15 @@ export const MOOD = {
 // чувства в матче на крупном плане: крик, радость, досада, злость, боль, усилие
 export const FEEL = {
   roar: {
-    open: 0.66,
+    open: 0.5,
     parl: 0.45,
-    elev: 0.6,
-    bdown: 0.8,
-    slit: 0.5,
-    ncomp: 0.2,
-    nel: 0.1,
-    plat: 0.5,
-    ndil: 0.5,
+    elev: 0.85,
+    pull: 0.35,
+    bdown: 0.3,
+    slit: 0.45,
+    nel: 0.35,
+    plat: 0.25,
+    ndil: 0.35,
     bout: 0.1,
   },
   joy: { pull: 0.9, elev: 1, open: 0.36, parl: 0.42, slit: 0.42, bout: 0.15, bin: 0.5, bup: 0.3, nel: 0.6 },

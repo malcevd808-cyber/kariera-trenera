@@ -5,15 +5,55 @@
 // sg: подпись комплекта, по ней хранятся готовые картинки.
 // Запись в таблице formatab.js: "основной рисунок:цвет,цвет S:рукава C:манжеты O:воротник.цвет F:бока U:отделка.цвет H:шорты G:гетры N:номер X:фактура"
 const FMC = {
-    w: '#F5F6F7', k: '#15171B', r: '#D3141E', b: '#1C49B0', n: '#152145', s: '#7DBBE8', y: '#FFDD1A', g: '#0B8A3E',
-    o: '#F4711F', p: '#5A2A86', m: '#6E1530', i: '#F4A3BE', a: '#9AA1A8', e: '#EFE6D0', d: '#C9A24B', t: '#17918C',
-    G: '#0C4A2C', A: '#3A3E44', L: '#C9B3E4', S: '#C7E3F5', M: '#9FE0C4', V: '#D7F21C', R: '#8E1320', B: '#0E2F7E',
-    T: '#CBB28B', C: '#FF6F61', Q: '#0F5C63',
+    w: '#F5F6F7',
+    k: '#15171B',
+    r: '#D3141E',
+    b: '#1C49B0',
+    n: '#152145',
+    s: '#7DBBE8',
+    y: '#FFDD1A',
+    g: '#0B8A3E',
+    o: '#F4711F',
+    p: '#5A2A86',
+    m: '#6E1530',
+    i: '#F4A3BE',
+    a: '#9AA1A8',
+    e: '#EFE6D0',
+    d: '#C9A24B',
+    t: '#17918C',
+    G: '#0C4A2C',
+    A: '#3A3E44',
+    L: '#C9B3E4',
+    S: '#C7E3F5',
+    M: '#9FE0C4',
+    V: '#D7F21C',
+    R: '#8E1320',
+    B: '#0E2F7E',
+    T: '#CBB28B',
+    C: '#FF6F61',
+    Q: '#0F5C63',
   },
-  FMN = { v: 'v', vn: 'v', vw: 'v', vx: 'v', vj: 'v', vg: 'v', h: 'h', hn: 'h', b: 'b', q: 'q', d: 'd', c: 'c', c3: 'c' };
+  FMN = {
+    v: 'v',
+    vn: 'v',
+    vw: 'v',
+    vx: 'v',
+    vj: 'v',
+    vg: 'v',
+    h: 'h',
+    hn: 'h',
+    b: 'b',
+    q: 'q',
+    d: 'd',
+    c: 'c',
+    c3: 'c',
+  };
 const fmRng = s => {
   let a = hash(s) || 1;
-  return () => ((a = Math.imul(a ^ (a >>> 15), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909)), (a >>> 0) / 4294967296);
+  return () => (
+    (a = Math.imul(a ^ (a >>> 15), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909)),
+    (a >>> 0) / 4294967296
+  );
 };
 // ---------- рисунки ----------
 // Одна система для всех мест: u от -100 до 100 поперёк груди, v от 0 (плечи) до 240 (низ), рукава дальше 100
@@ -39,9 +79,14 @@ const FMP = {
   vn: ['Узкие полосы', 1, x => fmV(x, 14, 14, (u, w) => fmB(x, u, -40, w, 330))],
   vw: ['Широкие полосы', 1, x => fmV(x, 48, 48, (u, w) => fmB(x, u, -40, w, 330))],
   vt: ['Тонкие линии', 1, x => fmV(x, 2.6, 17, (u, w) => fmB(x, u, -40, w, 330))],
-  vd: ['Двойные линии', 1, x => fmV(x, 10, 22, (u, w) => (fmB(x, u, -40, 3, 330), fmB(x, u + w - 3, -40, 3, 330)))],
+  vd: [
+    'Двойные линии',
+    1,
+    x => fmV(x, 10, 22, (u, w) => (fmB(x, u, -40, 3, 330), fmB(x, u + w - 3, -40, 3, 330))),
+  ],
   vx: [
-    'Полосы разной ширины', 1,
+    'Полосы разной ширины',
+    1,
     x => {
       for (let i = 0, u = 9; u < 230; i++) {
         const w = [30, 7, 20, 12, 26][i % 5];
@@ -52,7 +97,8 @@ const FMP = {
     },
   ],
   vj: [
-    'Полосы с рваным краем', 1,
+    'Полосы с рваным краем',
+    1,
     x =>
       fmV(x, 30, 28, (u, w) => {
         const L = [];
@@ -63,7 +109,8 @@ const FMP = {
       }),
   ],
   vg: [
-    'Полосы с переходом', 1,
+    'Полосы с переходом',
+    1,
     (x, B, E) =>
       fmV(x, 34, 24, (u, w) => {
         const g = x.createLinearGradient(u, 0, u + w, 0);
@@ -75,7 +122,8 @@ const FMP = {
   ],
   c: ['Центральная полоса', 0, x => fmB(x, -33, -40, 66, 330)],
   c3: [
-    'Полоса с каймой', 0,
+    'Полоса с каймой',
+    0,
     (x, B, E) => {
       x.fillStyle = E;
       fmB(x, -38, -40, 76, 330);
@@ -83,86 +131,460 @@ const FMP = {
       fmB(x, -26, -40, 52, 330);
     },
   ],
-  l: ['Полоса сбоку', 0, (x, B, E) => { fmB(x, 34, -40, 30, 330); x.fillStyle = E; fmB(x, 64, -40, 9, 330); }],
-  h: ['Поперечные полосы', 1, x => { for (let v = -14; v < 280; v += 52) fmB(x, -260, v, 520, 26); }],
-  hn: ['Узкие поперечные', 1, x => { for (let v = -12; v < 280; v += 26) fmB(x, -260, v, 520, 12); }],
-  ht: ['Поперечные линии', 1, (x, B, E) => { for (let v = 4, i = 0; v < 280; v += 17, i++) { x.fillStyle = i & 1 ? E : B; fmB(x, -260, v, 520, 3); } }],
-  hb: ['Полоса на груди', 0, (x, B, E) => { x.fillStyle = E; fmB(x, -260, 72, 520, 54); x.fillStyle = B; fmB(x, -260, 77, 520, 44); }],
-  hd: ['Две полосы на груди', 0, (x, B, E) => { fmB(x, -260, 72, 520, 24); x.fillStyle = E; fmB(x, -260, 100, 520, 24); }],
+  l: [
+    'Полоса сбоку',
+    0,
+    (x, B, E) => {
+      fmB(x, 34, -40, 30, 330);
+      x.fillStyle = E;
+      fmB(x, 64, -40, 9, 330);
+    },
+  ],
+  h: [
+    'Поперечные полосы',
+    1,
+    x => {
+      for (let v = -14; v < 280; v += 52) fmB(x, -260, v, 520, 26);
+    },
+  ],
+  hn: [
+    'Узкие поперечные',
+    1,
+    x => {
+      for (let v = -12; v < 280; v += 26) fmB(x, -260, v, 520, 12);
+    },
+  ],
+  ht: [
+    'Поперечные линии',
+    1,
+    (x, B, E) => {
+      for (let v = 4, i = 0; v < 280; v += 17, i++) {
+        x.fillStyle = i & 1 ? E : B;
+        fmB(x, -260, v, 520, 3);
+      }
+    },
+  ],
+  hb: [
+    'Полоса на груди',
+    0,
+    (x, B, E) => {
+      x.fillStyle = E;
+      fmB(x, -260, 72, 520, 54);
+      x.fillStyle = B;
+      fmB(x, -260, 77, 520, 44);
+    },
+  ],
+  hd: [
+    'Две полосы на груди',
+    0,
+    (x, B, E) => {
+      fmB(x, -260, 72, 520, 24);
+      x.fillStyle = E;
+      fmB(x, -260, 100, 520, 24);
+    },
+  ],
   b: ['Половины', 0, x => fmB(x, 0, -40, 260, 330)],
-  q: ['Четверти', 0, x => { fmB(x, 0, -40, 260, 150); fmB(x, -260, 110, 260, 180); }],
-  d: ['Лента через плечо', 0, (x, B, E) => { x.fillStyle = E; fmP(x, [-112, -20, -54, -20, 112, 206, 112, 270, 100, 270]); x.fill(); x.fillStyle = B; fmP(x, [-104, -20, -62, -20, 112, 218, 112, 262]); x.fill(); }],
-  dw: ['Широкая диагональ', 0, x => { fmP(x, [130, -60, 130, 290, -200, 290]); x.fill(); }],
-  dt: ['Косые линии', 1, x => { x.strokeStyle = x.fillStyle; for (let i = -320; i < 320; i += 19) fmL(x, [i, -40, i + 190, 290], 2.6); }],
-  y: ['Шеврон', 0, (x, B, E) => { x.fillStyle = E; fmP(x, [-112, 30, 0, 112, 112, 30, 112, 76, 0, 158, -112, 76]); x.fill(); x.fillStyle = B; fmP(x, [-112, 37, 0, 119, 112, 37, 112, 69, 0, 151, -112, 69]); x.fill(); }],
-  yy: ['Шевроны', 1, x => { x.strokeStyle = x.fillStyle; for (let v = -110; v < 300; v += 26) fmL(x, [-240, v, -120, v + 60, 0, v, 120, v + 60, 240, v], 9); }],
-  k: ['Клетка', 1, x => { for (let i = -7; i < 7; i++) for (let j = -2; j < 8; j++) if ((i + j) & 1) fmB(x, i * 36, j * 36, 36, 36); }],
-  ks: ['Мелкая клетка', 1, x => { for (let i = -13; i < 13; i++) for (let j = -2; j < 16; j++) if ((i + j) & 1) fmB(x, i * 18, j * 18, 18, 18); }],
-  a: ['Ромбы', 1, x => { for (let i = -5; i < 6; i++) for (let j = -1; j < 5; j++) { const u = i * 46 + (j & 1 ? 23 : 0), v = j * 60 + 20; fmP(x, [u, v - 27, u + 18, v, u, v + 27, u - 18, v]); x.fill(); } }],
-  z: ['Зигзаг', 1, x => { x.strokeStyle = x.fillStyle; x.lineJoin = 'miter'; for (let v = -10; v < 280; v += 30) { const L = []; for (let u = -260, i = 0; u <= 260; u += 15, i++) L.push(u, v + (i & 1 ? 13 : 0)); fmL(x, L, 7); } }],
-  zb: ['Рваная полоса', 0, (x, B, E) => { x.lineJoin = 'miter'; [E, B, E].forEach((c, k) => { x.strokeStyle = c; const L = []; for (let u = -120, i = 0; u <= 120; u += 20, i++) L.push(u, 84 + k * 20 + (i & 1 ? 20 : -4)); fmL(x, L, 13); }); }],
-  w: ['Волны', 1, x => { x.strokeStyle = x.fillStyle; for (let v = -10; v < 290; v += 22) { x.beginPath(); for (let u = -260; u <= 260; u += 8) x[u > -260 ? 'lineTo' : 'moveTo'](u, v + Math.sin(u / 19 + v * 0.03) * 7); x.lineWidth = 6; x.stroke(); } }],
+  q: [
+    'Четверти',
+    0,
+    x => {
+      fmB(x, 0, -40, 260, 150);
+      fmB(x, -260, 110, 260, 180);
+    },
+  ],
+  d: [
+    'Лента через плечо',
+    0,
+    (x, B, E) => {
+      x.fillStyle = E;
+      fmP(x, [-112, -20, -54, -20, 112, 206, 112, 270, 100, 270]);
+      x.fill();
+      x.fillStyle = B;
+      fmP(x, [-104, -20, -62, -20, 112, 218, 112, 262]);
+      x.fill();
+    },
+  ],
+  dw: [
+    'Широкая диагональ',
+    0,
+    x => {
+      fmP(x, [130, -60, 130, 290, -200, 290]);
+      x.fill();
+    },
+  ],
+  dt: [
+    'Косые линии',
+    1,
+    x => {
+      x.strokeStyle = x.fillStyle;
+      for (let i = -320; i < 320; i += 19) fmL(x, [i, -40, i + 190, 290], 2.6);
+    },
+  ],
+  y: [
+    'Шеврон',
+    0,
+    (x, B, E) => {
+      x.fillStyle = E;
+      fmP(x, [-112, 30, 0, 112, 112, 30, 112, 76, 0, 158, -112, 76]);
+      x.fill();
+      x.fillStyle = B;
+      fmP(x, [-112, 37, 0, 119, 112, 37, 112, 69, 0, 151, -112, 69]);
+      x.fill();
+    },
+  ],
+  yy: [
+    'Шевроны',
+    1,
+    x => {
+      x.strokeStyle = x.fillStyle;
+      for (let v = -110; v < 300; v += 26) fmL(x, [-240, v, -120, v + 60, 0, v, 120, v + 60, 240, v], 9);
+    },
+  ],
+  k: [
+    'Клетка',
+    1,
+    x => {
+      for (let i = -7; i < 7; i++)
+        for (let j = -2; j < 8; j++) if ((i + j) & 1) fmB(x, i * 36, j * 36, 36, 36);
+    },
+  ],
+  ks: [
+    'Мелкая клетка',
+    1,
+    x => {
+      for (let i = -13; i < 13; i++)
+        for (let j = -2; j < 16; j++) if ((i + j) & 1) fmB(x, i * 18, j * 18, 18, 18);
+    },
+  ],
+  a: [
+    'Ромбы',
+    1,
+    x => {
+      for (let i = -5; i < 6; i++)
+        for (let j = -1; j < 5; j++) {
+          const u = i * 46 + (j & 1 ? 23 : 0),
+            v = j * 60 + 20;
+          fmP(x, [u, v - 27, u + 18, v, u, v + 27, u - 18, v]);
+          x.fill();
+        }
+    },
+  ],
+  z: [
+    'Зигзаг',
+    1,
+    x => {
+      x.strokeStyle = x.fillStyle;
+      x.lineJoin = 'miter';
+      for (let v = -10; v < 280; v += 30) {
+        const L = [];
+        for (let u = -260, i = 0; u <= 260; u += 15, i++) L.push(u, v + (i & 1 ? 13 : 0));
+        fmL(x, L, 7);
+      }
+    },
+  ],
+  zb: [
+    'Рваная полоса',
+    0,
+    (x, B, E) => {
+      x.lineJoin = 'miter';
+      [E, B, E].forEach((c, k) => {
+        x.strokeStyle = c;
+        const L = [];
+        for (let u = -120, i = 0; u <= 120; u += 20, i++) L.push(u, 84 + k * 20 + (i & 1 ? 20 : -4));
+        fmL(x, L, 13);
+      });
+    },
+  ],
+  w: [
+    'Волны',
+    1,
+    x => {
+      x.strokeStyle = x.fillStyle;
+      for (let v = -10; v < 290; v += 22) {
+        x.beginPath();
+        for (let u = -260; u <= 260; u += 8)
+          x[u > -260 ? 'lineTo' : 'moveTo'](u, v + Math.sin(u / 19 + v * 0.03) * 7);
+        x.lineWidth = 6;
+        x.stroke();
+      }
+    },
+  ],
   br: [
-    'Мазки', 0,
+    'Мазки',
+    0,
     (x, B, E, R) => {
       x.lineCap = 'round';
       for (let i = 0; i < 46; i++) {
-        const u = -130 + R() * 230, v = R() * 260 - 20, l = 40 + R() * 90;
+        const u = -130 + R() * 230,
+          v = R() * 260 - 20,
+          l = 40 + R() * 90;
         x.strokeStyle = i % 3 ? B : E;
         x.globalAlpha *= 1;
-        for (let j = 0; j < 4; j++) fmL(x, [u + j * 3, v + j * 5 + R() * 3, u + l + j * 4 - R() * 16, v - l * 0.42 + j * 5], 1 + R() * 4);
+        for (let j = 0; j < 4; j++)
+          fmL(
+            x,
+            [u + j * 3, v + j * 5 + R() * 3, u + l + j * 4 - R() * 16, v - l * 0.42 + j * 5],
+            1 + R() * 4
+          );
       }
     },
   ],
   m: [
-    'Разводы', 1,
+    'Разводы',
+    1,
     (x, B, E, R) => {
       for (let i = 0; i < 17; i++) {
         x.strokeStyle = i % 3 ? B : E;
-        const u = -230 + i * 28, a = R() * 9;
+        const u = -230 + i * 28,
+          a = R() * 9;
         x.beginPath();
-        for (let v = -40; v <= 290; v += 10) x[v > -40 ? 'lineTo' : 'moveTo'](u + Math.sin(v / 31 + a) * 17 + Math.sin(v / 13 + a * 3) * 5, v);
+        for (let v = -40; v <= 290; v += 10)
+          x[v > -40 ? 'lineTo' : 'moveTo'](u + Math.sin(v / 31 + a) * 17 + Math.sin(v / 13 + a * 3) * 5, v);
         x.lineWidth = 3 + R() * 9;
         x.stroke();
       }
     },
   ],
   cm: [
-    'Пятна', 1,
+    'Пятна',
+    1,
     (x, B, E, R) => {
       for (let i = 0; i < 74; i++) {
-        const u = R() * 460 - 230, v = R() * 310 - 30, r = 10 + R() * 17;
+        const u = R() * 460 - 230,
+          v = R() * 310 - 30,
+          r = 10 + R() * 17;
         x.fillStyle = i & 1 ? B : E;
         x.beginPath();
         for (let a = 0; a <= 9; a++) {
-          const t = (a / 9) * 6.283, q = r * (0.65 + 0.5 * Math.abs(Math.sin(a * 2.1 + i)));
+          const t = (a / 9) * 6.283,
+            q = r * (0.65 + 0.5 * Math.abs(Math.sin(a * 2.1 + i)));
           x[a ? 'lineTo' : 'moveTo'](u + Math.cos(t) * q * 1.4, v + Math.sin(t) * q);
         }
         x.fill();
       }
     },
   ],
-  o: ['Точки', 1, x => { for (let j = -1; j < 14; j++) for (let i = -12; i < 13; i++) { x.beginPath(); x.arc(i * 20 + (j & 1 ? 10 : 0), j * 20, 4.4, 0, 7); x.fill(); } }],
-  og: ['Россыпь точек', 0, x => { for (let j = 0; j < 17; j++) for (let i = -9; i < 10; i++) { const r = 6.4 * clamp((j - 3) / 13, 0, 1); if (r < 0.7) continue; x.beginPath(); x.arc(i * 13 + (j & 1 ? 6.5 : 0), j * 15, r, 0, 7); x.fill(); } }],
-  hx: ['Соты', 1, x => { x.strokeStyle = x.fillStyle; for (let j = -1; j < 10; j++) for (let i = -7; i < 8; i++) { const u = i * 34 + (j & 1 ? 17 : 0), v = j * 29, L = []; for (let a = 0; a < 7; a++) L.push(u + Math.sin(a * 1.0472) * 19, v + Math.cos(a * 1.0472) * 19); fmL(x, L, 4); } }],
-  tr: ['Треугольники', 1, (x, B, E, R) => { for (let j = -1; j < 9; j++) for (let i = -8; i < 9; i++) { const u = i * 30 + (j & 1 ? 15 : 0), v = j * 28; if (R() < 0.3) continue; x.fillStyle = R() < 0.5 ? B : E; fmP(x, R() < 0.5 ? [u, v, u + 30, v, u + 15, v + 28] : [u, v + 28, u + 30, v + 28, u + 15, v]); x.fill(); } }],
-  gl: ['Осколки', 1, (x, B, E, R) => { for (let i = 0; i < 40; i++) { const u = R() * 440 - 220, v = R() * 300 - 30; x.fillStyle = i & 1 ? B : E; fmP(x, [u, v, u + 20 + R() * 46, v - 14 + R() * 30, u - 10 + R() * 26, v + 24 + R() * 40]); x.fill(); } }],
-  gv: ['Переход книзу', 0, (x, B) => { const g = x.createLinearGradient(0, 40, 0, 225); g.addColorStop(0, rgba(B, 0)); g.addColorStop(1, B); x.fillStyle = g; fmB(x, -260, 40, 520, 260); }],
-  gt: ['Переход кверху', 1, (x, B) => { const g = x.createLinearGradient(0, 0, 0, 150); g.addColorStop(0, B); g.addColorStop(1, rgba(B, 0)); x.fillStyle = g; fmB(x, -260, -40, 520, 190); }],
-  yk: ['Кокетка', 0, x => { fmP(x, [-260, -40, 260, -40, 260, 60, 112, 60, 30, 46, -30, 46, -112, 60, -260, 60]); x.fill(); }],
-  cr: ['Крест', 0, (x, B, E) => { x.fillStyle = E; fmB(x, -26, -40, 52, 330); fmB(x, -260, 72, 520, 52); x.fillStyle = B; fmB(x, -20, -40, 40, 330); fmB(x, -260, 78, 520, 40); }],
-  xx: ['Косой крест', 0, x => { x.strokeStyle = x.fillStyle; fmL(x, [-120, -10, 120, 250], 32); fmL(x, [120, -10, -120, 250], 32); }],
-  sp: ['Брызги', 0, (x, B, E, R) => { for (let i = 0; i < 210; i++) { x.fillStyle = i % 4 ? B : E; x.beginPath(); const t = R(); x.arc((R() - 0.5) * 230, 250 - t * t * 260, 1 + R() * R() * 9, 0, 7); x.fill(); } }],
-  ry: ['Лучи', 0, x => { for (let i = 0; i < 22; i += 2) { const a = (i / 22) * 6.283, b = ((i + 1) / 22) * 6.283; fmP(x, [0, 100, Math.cos(a) * 420, 100 + Math.sin(a) * 420, Math.cos(b) * 420, 100 + Math.sin(b) * 420]); x.fill(); } }],
+  o: [
+    'Точки',
+    1,
+    x => {
+      for (let j = -1; j < 14; j++)
+        for (let i = -12; i < 13; i++) {
+          x.beginPath();
+          x.arc(i * 20 + (j & 1 ? 10 : 0), j * 20, 4.4, 0, 7);
+          x.fill();
+        }
+    },
+  ],
+  og: [
+    'Россыпь точек',
+    0,
+    x => {
+      for (let j = 0; j < 17; j++)
+        for (let i = -9; i < 10; i++) {
+          const r = 6.4 * clamp((j - 3) / 13, 0, 1);
+          if (r < 0.7) continue;
+          x.beginPath();
+          x.arc(i * 13 + (j & 1 ? 6.5 : 0), j * 15, r, 0, 7);
+          x.fill();
+        }
+    },
+  ],
+  hx: [
+    'Соты',
+    1,
+    x => {
+      x.strokeStyle = x.fillStyle;
+      for (let j = -1; j < 10; j++)
+        for (let i = -7; i < 8; i++) {
+          const u = i * 34 + (j & 1 ? 17 : 0),
+            v = j * 29,
+            L = [];
+          for (let a = 0; a < 7; a++) L.push(u + Math.sin(a * 1.0472) * 19, v + Math.cos(a * 1.0472) * 19);
+          fmL(x, L, 4);
+        }
+    },
+  ],
+  tr: [
+    'Треугольники',
+    1,
+    (x, B, E, R) => {
+      for (let j = -1; j < 9; j++)
+        for (let i = -8; i < 9; i++) {
+          const u = i * 30 + (j & 1 ? 15 : 0),
+            v = j * 28;
+          if (R() < 0.3) continue;
+          x.fillStyle = R() < 0.5 ? B : E;
+          fmP(x, R() < 0.5 ? [u, v, u + 30, v, u + 15, v + 28] : [u, v + 28, u + 30, v + 28, u + 15, v]);
+          x.fill();
+        }
+    },
+  ],
+  gl: [
+    'Осколки',
+    1,
+    (x, B, E, R) => {
+      for (let i = 0; i < 40; i++) {
+        const u = R() * 440 - 220,
+          v = R() * 300 - 30;
+        x.fillStyle = i & 1 ? B : E;
+        fmP(x, [u, v, u + 20 + R() * 46, v - 14 + R() * 30, u - 10 + R() * 26, v + 24 + R() * 40]);
+        x.fill();
+      }
+    },
+  ],
+  gv: [
+    'Переход книзу',
+    0,
+    (x, B) => {
+      const g = x.createLinearGradient(0, 40, 0, 225);
+      g.addColorStop(0, rgba(B, 0));
+      g.addColorStop(1, B);
+      x.fillStyle = g;
+      fmB(x, -260, 40, 520, 260);
+    },
+  ],
+  gt: [
+    'Переход кверху',
+    1,
+    (x, B) => {
+      const g = x.createLinearGradient(0, 0, 0, 150);
+      g.addColorStop(0, B);
+      g.addColorStop(1, rgba(B, 0));
+      x.fillStyle = g;
+      fmB(x, -260, -40, 520, 190);
+    },
+  ],
+  yk: [
+    'Кокетка',
+    0,
+    x => {
+      fmP(x, [-260, -40, 260, -40, 260, 60, 112, 60, 30, 46, -30, 46, -112, 60, -260, 60]);
+      x.fill();
+    },
+  ],
+  cr: [
+    'Крест',
+    0,
+    (x, B, E) => {
+      x.fillStyle = E;
+      fmB(x, -26, -40, 52, 330);
+      fmB(x, -260, 72, 520, 52);
+      x.fillStyle = B;
+      fmB(x, -20, -40, 40, 330);
+      fmB(x, -260, 78, 520, 40);
+    },
+  ],
+  xx: [
+    'Косой крест',
+    0,
+    x => {
+      x.strokeStyle = x.fillStyle;
+      fmL(x, [-120, -10, 120, 250], 32);
+      fmL(x, [120, -10, -120, 250], 32);
+    },
+  ],
+  sp: [
+    'Брызги',
+    0,
+    (x, B, E, R) => {
+      for (let i = 0; i < 210; i++) {
+        x.fillStyle = i % 4 ? B : E;
+        x.beginPath();
+        const t = R();
+        x.arc((R() - 0.5) * 230, 250 - t * t * 260, 1 + R() * R() * 9, 0, 7);
+        x.fill();
+      }
+    },
+  ],
+  ry: [
+    'Лучи',
+    0,
+    x => {
+      for (let i = 0; i < 22; i += 2) {
+        const a = (i / 22) * 6.283,
+          b = ((i + 1) / 22) * 6.283;
+        fmP(x, [
+          0,
+          100,
+          Math.cos(a) * 420,
+          100 + Math.sin(a) * 420,
+          Math.cos(b) * 420,
+          100 + Math.sin(b) * 420,
+        ]);
+        x.fill();
+      }
+    },
+  ],
   // цветы: пять лепестков и листья, рисунок свой
-  rz: ['Цветы', 1, (x, B, E, R) => { for (let v = -30, r = 0; v < 300; v += 46, r++) for (let u = -250 + (r % 2) * 27; u < 270; u += 54) { x.save(); x.translate(u + R() * 8, v + R() * 8); x.rotate(R() * 6); for (let i = 0; i < 5; i++) { x.rotate(1.2566); x.beginPath(); x.ellipse(0, -10, 7, 9, 0, 0, 7); x.fill(); x.fillRect(-1, -25, 2, 8); } x.restore(); } }],
-  fl: ['Язычки', 0, (x, B, E, R) => { x.fillStyle = B; const L = [-260, 290]; for (let u = -120, i = 0; u <= 120; u += 13, i++) L.push(u, i & 1 ? 70 + R() * 60 : 165 + R() * 40); L.push(260, 290); fmP(x, L); x.fill(); }],
+  rz: [
+    'Цветы',
+    1,
+    (x, B, E, R) => {
+      for (let v = -30, r = 0; v < 300; v += 46, r++)
+        for (let u = -250 + (r % 2) * 27; u < 270; u += 54) {
+          x.save();
+          x.translate(u + R() * 8, v + R() * 8);
+          x.rotate(R() * 6);
+          for (let i = 0; i < 5; i++) {
+            x.rotate(1.2566);
+            x.beginPath();
+            x.ellipse(0, -10, 7, 9, 0, 0, 7);
+            x.fill();
+            x.fillRect(-1, -25, 2, 8);
+          }
+          x.restore();
+        }
+    },
+  ],
+  fl: [
+    'Язычки',
+    0,
+    (x, B, E, R) => {
+      x.fillStyle = B;
+      const L = [-260, 290];
+      for (let u = -120, i = 0; u <= 120; u += 13, i++) L.push(u, i & 1 ? 70 + R() * 60 : 165 + R() * 40);
+      L.push(260, 290);
+      fmP(x, L);
+      x.fill();
+    },
+  ],
 };
 // ткань: тот же рисунок, но чуть темнее или светлее основы
-const FMX = { 0: 'Гладкая', vn: 'В рубчик', dt: 'Косая нить', yy: 'Ёлочка', a: 'Ромбики', o: 'Точка', w: 'Волна', hx: 'Соты', tr: 'Грани', m: 'Мрамор', z: 'Зигзаг', ks: 'Клеточка', rz: 'Цветы' };
-const FMO = { r: 'Круглый', n: 'Тонкий', d: 'Двухцветный', v: 'Мысок', c: 'Запах', h: 'На пуговицах', p: 'Поло', m: 'Стойка' };
+const FMX = {
+  0: 'Гладкая',
+  vn: 'В рубчик',
+  dt: 'Косая нить',
+  yy: 'Ёлочка',
+  a: 'Ромбики',
+  o: 'Точка',
+  w: 'Волна',
+  hx: 'Соты',
+  tr: 'Грани',
+  m: 'Мрамор',
+  z: 'Зигзаг',
+  ks: 'Клеточка',
+  rz: 'Цветы',
+};
+const FMO = {
+  r: 'Круглый',
+  n: 'Тонкий',
+  d: 'Двухцветный',
+  v: 'Мысок',
+  c: 'Запах',
+  h: 'На пуговицах',
+  p: 'Поло',
+  m: 'Стойка',
+};
 // отделка: полоски по плечу, кант, кокетка, плечи другого цвета, двойная манжета
-const FMU = { 0: 'Без отделки', st: 'Полоски на плечах', pi: 'Кант', yk: 'Кокетка', sh: 'Цветные плечи', cf: 'Двойная манжета' };
+const FMU = {
+  0: 'Без отделки',
+  st: 'Полоски на плечах',
+  pi: 'Кант',
+  yk: 'Кокетка',
+  sh: 'Цветные плечи',
+  cf: 'Двойная манжета',
+};
 const fmIn = c => (lum(c) > 0.36 ? '#12161C' : '#FFFFFF');
 const fmTn = (c, t = 0.13) => (lum(c) > 0.35 ? mixc(c, '#000000', t * 0.7) : mixc(c, '#FFFFFF', t));
 function fmCol(s, c) {
@@ -207,10 +629,42 @@ function fmFill(k) {
   k.so = k.so || k.c;
   k.st = k.st || (cdist(k.so, k.cc) > 45 ? k.cc : fmIn(k.so));
   const big = ['v', 'vw', 'vx', 'vj', 'vg', 'h', 'hn', 'b', 'q', 'k'].includes(k.z);
-  k.n = k.n || (big && cdist(k.c, k.b) > 45 ? (lum(k.c) + lum(k.b) > 0.8 && lum(k.c) > 0.3 && lum(k.b) > 0.3 ? '#12161C' : '#FFFFFF') : fmIn(k.c));
+  k.n =
+    k.n ||
+    (big && cdist(k.c, k.b) > 45
+      ? lum(k.c) + lum(k.b) > 0.8 && lum(k.c) > 0.3 && lum(k.b) > 0.3
+        ? '#12161C'
+        : '#FFFFFF'
+      : fmIn(k.c));
   k.p = cdist(k.c, k.b) > 45 ? FMN[k.z] || 's' : 's';
-  k.d = cdist(k.c, k.b) > 45 && k.z !== 's' ? k.b : cdist(k.c, k.cc) > 45 ? k.cc : cdist(k.c, k.sl) > 45 ? k.sl : k.st;
-  k.sg = [k.z, k.b, k.e, k.sl, k.cu, k.co, k.cc, k.sd, k.sh, k.so, k.st, k.n, k.fx, k.sp || '', k.sv || '', k.im || '', k.u || '', k.u ? k.uc : ''].join('/');
+  k.d =
+    cdist(k.c, k.b) > 45 && k.z !== 's'
+      ? k.b
+      : cdist(k.c, k.cc) > 45
+        ? k.cc
+        : cdist(k.c, k.sl) > 45
+          ? k.sl
+          : k.st;
+  k.sg = [
+    k.z,
+    k.b,
+    k.e,
+    k.sl,
+    k.cu,
+    k.co,
+    k.cc,
+    k.sd,
+    k.sh,
+    k.so,
+    k.st,
+    k.n,
+    k.fx,
+    k.sp || '',
+    k.sv || '',
+    k.im || '',
+    k.u || '',
+    k.u ? k.uc : '',
+  ].join('/');
   return k;
 }
 // рисунок в своей системе координат. sl: это рукав
@@ -339,7 +793,13 @@ function fmTrim(x, k) {
   if (k.u === 'yk') {
     for (const d of [1, -1]) {
       x.beginPath();
-      [[352, 0], [672, 0], [672, 62], [512, 40], [352, 62]].forEach(([X, Y], i) => x[i ? 'lineTo' : 'moveTo'](X, 489 + Y * d));
+      [
+        [352, 0],
+        [672, 0],
+        [672, 62],
+        [512, 40],
+        [352, 62],
+      ].forEach(([X, Y], i) => x[i ? 'lineTo' : 'moveTo'](X, 489 + Y * d));
       x.closePath();
       x.fill();
     }
@@ -359,13 +819,47 @@ function fmTrim(x, k) {
       };
     if (k.u === 'st') {
       // две полоски по плечу от ворота до рукава
-      L([[472, 482], [364, 482]], 8);
-      L([[472, 499], [364, 499]], 8);
+      L(
+        [
+          [472, 482],
+          [364, 482],
+        ],
+        8
+      );
+      L(
+        [
+          [472, 499],
+          [364, 499],
+        ],
+        8
+      );
     } else if (k.u === 'pi') {
-      L([[476, 512], [440, 560], [402, 590]], 5);
-      L([[476, 466], [440, 418], [402, 388]], 5);
+      L(
+        [
+          [476, 512],
+          [440, 560],
+          [402, 590],
+        ],
+        5
+      );
+      L(
+        [
+          [476, 466],
+          [440, 418],
+          [402, 388],
+        ],
+        5
+      );
     } else if (k.u === 'sh') {
-      F([[470, 489], [432, 524], [394, 556], [376, 560], [376, 418], [394, 422], [432, 454]]);
+      F([
+        [470, 489],
+        [432, 524],
+        [394, 556],
+        [376, 560],
+        [376, 418],
+        [394, 422],
+        [432, 454],
+      ]);
     } else if (k.u === 'cf') {
       x.fillRect(m(291) - 3.5, 317, 7, 327);
     }
@@ -377,7 +871,16 @@ const fmOk = k => (k.sg ? k : k.z ? fmFill({ ...k }) : fmOld(k));
 // комплект из старых трёх полей: цвета тренера без клуба, силуэты
 function fmOld(k) {
   const z = { v: 'v', h: 'h', b: 'b', q: 'q', d: 'd', c: 'c' }[k.p] || 's',
-    r = fmFill({ c: k.c, z, b: z === 's' ? undefined : k.d, cc: k.d, co: 'r', fx: 0, sh: k.sh || shortsOf(k), so: z === 's' ? k.c : shortsOf(k) });
+    r = fmFill({
+      c: k.c,
+      z,
+      b: z === 's' ? undefined : k.d,
+      cc: k.d,
+      co: 'r',
+      fx: 0,
+      sh: k.sh || shortsOf(k),
+      so: z === 's' ? k.c : shortsOf(k),
+    });
   r.d = k.d;
   return r;
 }
@@ -402,7 +905,13 @@ kitSheet = function (skin, k0, o) {
   if (Math.max(...skin) > 1.01) {
     x.globalCompositeOperation = 'lighter';
     x.fillStyle = `rgb(${skin.map((v, i) => Math.round(Math.max(0, v - 1) * [180, 130, 105][i]))})`;
-    for (const [X, Y, W, H] of [[0, 211, 290, 105], [734, 211, 290, 105], [0, 590, 246, 434], [778, 590, 246, 434]]) x.fillRect(X, Y, W, H);
+    for (const [X, Y, W, H] of [
+      [0, 211, 290, 105],
+      [734, 211, 290, 105],
+      [0, 590, 246, 434],
+      [778, 590, 246, 434],
+    ])
+      x.fillRect(X, Y, W, H);
   }
   x.globalCompositeOperation = 'source-over';
   // бутсы остаются как были
@@ -410,9 +919,11 @@ kitSheet = function (skin, k0, o) {
     x.save();
     x.beginPath();
     for (const m of [v => v, v => 1024 - v]) {
-      [250, 740, 250, 874, 240, 874, 240, 904, 262, 904, 214, 988, 214, 1024, 400, 1024, 400, 740].forEach((v, i, L) => {
-        if (i % 2) x[i > 1 ? 'lineTo' : 'moveTo'](m(L[i - 1]), v);
-      });
+      [250, 740, 250, 874, 240, 874, 240, 904, 262, 904, 214, 988, 214, 1024, 400, 1024, 400, 740].forEach(
+        (v, i, L) => {
+          if (i % 2) x[i > 1 ? 'lineTo' : 'moveTo'](m(L[i - 1]), v);
+        }
+      );
       x.closePath();
     }
     x.clip();
@@ -440,12 +951,12 @@ kitSheet = function (skin, k0, o) {
   });
   if (!sm)
     part(330, 78, 364, 411, () => {
-    x.translate(512, 488);
-    x.rotate(Math.PI);
-    x.scale(1.44, 1.56);
-    fmDraw(x, k);
-    if (k.sd) for (const m of [-1, 1]) fmB(x, m < 0 ? -200 : 84, 66, 116, 220, (x.fillStyle = k.sd));
-  });
+      x.translate(512, 488);
+      x.rotate(Math.PI);
+      x.scale(1.44, 1.56);
+      fmDraw(x, k);
+      if (k.sd) for (const m of [-1, 1]) fmB(x, m < 0 ? -200 : 84, 66, 116, 220, (x.fillStyle = k.sd));
+    });
   box(290, 8, 72, 304, k.sd || k.c);
   box(664, 8, 72, 304, k.sd || k.c);
   // рукава: вдоль руки сверху вниз
@@ -523,7 +1034,18 @@ kitSheet = function (skin, k0, o) {
   x.beginPath();
   for (const m of [v => v, v => 1024 - v]) {
     x.moveTo(512, 78);
-    for (const [X, Y] of [[368, 78], [368, 312], [395, 345], [409, 400], [409, 540], [395, 585], [368, 612], [368, 858], [512, 858]]) x.lineTo(m(X), Y);
+    for (const [X, Y] of [
+      [368, 78],
+      [368, 312],
+      [395, 345],
+      [409, 400],
+      [409, 540],
+      [395, 585],
+      [368, 612],
+      [368, 858],
+      [512, 858],
+    ])
+      x.lineTo(m(X), Y);
     x.closePath();
   }
   x.clip();
@@ -557,7 +1079,15 @@ kitSheet = function (skin, k0, o) {
   // складки
   if (KSH) {
     x.globalCompositeOperation = 'multiply';
-    for (const [a, b, w, h] of sm ? [[250, 290, 526, 570]] : [[250, 0, 526, 860], [0, 0, 290, 211], [734, 0, 290, 211], [0, 316, 250, 250], [776, 316, 248, 250]])
+    for (const [a, b, w, h] of sm
+      ? [[250, 290, 526, 570]]
+      : [
+          [250, 0, 526, 860],
+          [0, 0, 290, 211],
+          [734, 0, 290, 211],
+          [0, 316, 250, 250],
+          [776, 316, 248, 250],
+        ])
       x.drawImage(KSH, a, b, w, h, a, b, w, h);
     x.globalCompositeOperation = 'source-over';
   }
@@ -609,18 +1139,126 @@ function fmInk(x, X, s) {
       x.globalAlpha = 0.6;
       x.fill();
     } else if (k === 1) {
-      for (let j = 0; j < 3; j++) x.arc(0, 0, w * (0.4 + j * 0.28), 0, 2.4), x.moveTo(w * (0.68 + j * 0.28), 0);
+      for (let j = 0; j < 3; j++)
+        (x.arc(0, 0, w * (0.4 + j * 0.28), 0, 2.4), x.moveTo(w * (0.68 + j * 0.28), 0));
       x.stroke();
     } else if (k === 2) {
       x.moveTo(-w, 0);
       x.bezierCurveTo(-w * 0.3, -w, w * 0.3, w, w, 0);
       x.stroke();
-    } else for (let j = 0; j < 4; j++) x.beginPath(), x.arc(j * 11 - 16, 0, 3.4, 0, 7), x.fill();
+    } else for (let j = 0; j < 4; j++) (x.beginPath(), x.arc(j * 11 - 16, 0, 3.4, 0, 7), x.fill());
     x.restore();
   }
   // тень между рисунками, чтобы рука читалась издали
   x.globalAlpha = 0.24;
   x.fillRect(X, 560, 308, 296);
+  x.restore();
+}
+// бутса нового тела лежит на листе отдельно: по x длина от носка к пятке, по y угол вокруг стопы, верх посередине
+function fmBoot(x, c) {
+  const X = 410,
+    Y = 838,
+    W = 204,
+    H = 176,
+    st = Math.max(0, OBBT.indexOf(c)) % 3,
+    p = (u, a) => [X + u * W, Y + H / 2 + (a / 2.3) * (H / 2)],
+    way = L => {
+      x.beginPath();
+      L.forEach((q, i) =>
+        q.length > 2
+          ? x.quadraticCurveTo(...p(q[0], q[1]), ...p(q[2], q[3]))
+          : x[i ? 'lineTo' : 'moveTo'](...p(...q))
+      );
+    },
+    dark = lum(c[0]) < 0.06;
+  x.save();
+  x.beginPath();
+  x.rect(X, Y, W, H);
+  x.clip();
+  x.fillStyle = c[0];
+  x.fillRect(X, Y, W, H);
+  const g = x.createLinearGradient(X, 0, X + W, 0);
+  for (const s of [-1, 1]) {
+    x.fillStyle = c[1];
+    if (st === 0) {
+      // волна от пятки к носку
+      way([
+        [1.02, 0.45 * s],
+        [0.66, 0.75 * s, 0.14, 1.6 * s],
+        [0.2, 1.78 * s],
+        [0.66, 1.25 * s, 1.02, 1.15 * s],
+      ]);
+      x.fill();
+    } else if (st === 1) {
+      // задняя половина другой краски, граница косая
+      way([
+        [0.62, 0],
+        [0.5, 2.3 * s],
+        [1.02, 2.3 * s],
+        [1.02, 0],
+      ]);
+      x.fill();
+      x.fillStyle = c[0];
+      way([
+        [0.66, 0.9 * s],
+        [0.6, 1.6 * s],
+        [0.64, 1.6 * s],
+        [0.7, 0.9 * s],
+      ]);
+      x.fill();
+    } else {
+      // носок второй краски уходит в основную
+      g.addColorStop(0, c[1]);
+      g.addColorStop(0.16, c[1]);
+      g.addColorStop(0.42, c[0]);
+      if (s > 0) {
+        x.fillStyle = g;
+        x.fillRect(X, Y, W * 0.42, H);
+      }
+      x.fillStyle = c[1];
+      way([
+        [0.72, 1.0 * s],
+        [0.84, 0.7 * s, 1.02, 0.75 * s],
+        [1.02, 1.0 * s],
+        [0.86, 0.95 * s, 0.72, 1.0 * s],
+      ]);
+      x.fill();
+    }
+    // строчки носка и пятки
+    x.strokeStyle = dark ? 'rgba(255,255,255,.16)' : 'rgba(0,0,0,.2)';
+    x.lineWidth = 1.1;
+    way([
+      [0.2, 0],
+      [0.24, 0.9 * s, 0.13, 1.75 * s],
+    ]);
+    x.stroke();
+    way([
+      [0.86, 0.3 * s],
+      [0.83, 1.1 * s, 0.88, 1.75 * s],
+    ]);
+    x.stroke();
+    // подошва: светлый кант и сама колодка
+    x.fillStyle = c[2];
+    x.fillRect(X, p(0, 1.92 * s)[1] - (s < 0 ? 40 : 0), W, 40);
+    x.fillStyle = 'rgba(0,0,0,.22)';
+    x.fillRect(X, p(0, 1.88 * s)[1] - 1, W, 2);
+  }
+  // язычок и шнурки
+  x.fillStyle = dark ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.13)';
+  x.fillRect(...p(0.34, -0.3), W * 0.34, (0.6 / 2.3) * (H / 2));
+  x.strokeStyle = dark ? '#3c4046' : lum(c[0]) > 0.55 ? '#c9ccd0' : '#f2f3f4';
+  x.lineWidth = 2.4;
+  for (let i = 0; i < 6; i++) {
+    const u = 0.37 + i * 0.045;
+    way([
+      [u, -0.34],
+      [u + 0.022, 0.34],
+    ]);
+    x.stroke();
+  }
+  // носок вязаного верха у щиколотки
+  x.fillStyle = 'rgba(0,0,0,.28)';
+  x.fillRect(...p(0.68, -0.22), W * 0.32, (0.44 / 2.3) * (H / 2));
   x.restore();
 }
 // рукава до запястья, перчатки, тейп, повязка капитана, гетры и бутсы. g из obGear
@@ -646,7 +1284,9 @@ function fmGear(x, k, g, skin) {
       const c = fmSlv(k, m).sl;
       x.save();
       x.beginPath();
-      [0, 590, 308, 590, 300, 650, 285, 735, 250, 800, 246, 870, 0, 870].forEach((v, i, L) => i % 2 && x[i > 1 ? 'lineTo' : 'moveTo'](M[m](L[i - 1]), v));
+      [0, 590, 308, 590, 300, 650, 285, 735, 250, 800, 246, 870, 0, 870].forEach(
+        (v, i, L) => i % 2 && x[i > 1 ? 'lineTo' : 'moveTo'](M[m](L[i - 1]), v)
+      );
       x.clip();
       x.fillStyle = c;
       x.fillRect(X, 590, 308, 280);
@@ -657,7 +1297,12 @@ function fmGear(x, k, g, skin) {
         x.strokeStyle = i % 2 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.09)';
         x.beginPath();
         x.moveTo(ex + s * 10, y);
-        x.quadraticCurveTo(ex + s * (90 + (i * 37) % 90), y + 16 - (i % 3) * 14, ex + s * 300, y + (i % 4) * 5 - 6);
+        x.quadraticCurveTo(
+          ex + s * (90 + ((i * 37) % 90)),
+          y + 16 - (i % 3) * 14,
+          ex + s * 300,
+          y + (i % 4) * 5 - 6
+        );
         x.stroke();
       }
       x.fillStyle = k.cu;
@@ -744,6 +1389,7 @@ function fmGear(x, k, g, skin) {
       x.restore();
     }
   }
+  if (g.bt) fmBoot(x, g.bt);
   // повязка капитана на левом рукаве
   if (g.cap) {
     const c = lum(k.sl) > 0.5 ? '#17191D' : '#F2F3F0';
@@ -782,7 +1428,9 @@ kitAtlas = function (k0, c, no, nm) {
     for (const m of [-1, 1]) {
       const X = ox + 256;
       T(() => {
-        [96, 40, 122, 140, 132, 270, 260, 270, 260, 40].forEach((v, i, L) => i % 2 && x[i > 1 ? 'lineTo' : 'moveTo'](X + m * L[i - 1], v));
+        [96, 40, 122, 140, 132, 270, 260, 270, 260, 40].forEach(
+          (v, i, L) => i % 2 && x[i > 1 ? 'lineTo' : 'moveTo'](X + m * L[i - 1], v)
+        );
         x.clip();
       });
       fmDraw(x, fmSlv(k, (ox ? -m : m) > 0), 1);
@@ -861,7 +1509,9 @@ function fmIcon(k0, w, no, bk, nm) {
   for (const m of [-1, 1]) {
     x.save();
     x.beginPath();
-    [7.5, -1, 11, 14, 11, 38, 24, 38, 24, -1].forEach((v, i, L) => i % 2 && x[i > 1 ? 'lineTo' : 'moveTo'](20 + m * L[i - 1], v));
+    [7.5, -1, 11, 14, 11, 38, 24, 38, 24, -1].forEach(
+      (v, i, L) => i % 2 && x[i > 1 ? 'lineTo' : 'moveTo'](20 + m * L[i - 1], v)
+    );
     x.clip();
     x.translate(20 + m * 13, 3);
     x.rotate(-m * 0.28);
@@ -892,7 +1542,7 @@ function fmIcon(k0, w, no, bk, nm) {
   x.lineWidth = k.co === 'n' ? 1.3 : k.co === 'm' ? 2.6 : 1.9;
   x.beginPath();
   x.moveTo(13, 1.6);
-  if ((k.co === 'v' || k.co === 'c') && !bk) x.lineTo(20, 8.6), x.lineTo(27, 1.6);
+  if ((k.co === 'v' || k.co === 'c') && !bk) (x.lineTo(20, 8.6), x.lineTo(27, 1.6));
   else x.bezierCurveTo(15, 6.4, 25, 6.4, 27, 1.6);
   x.stroke();
   if (k.co === 'p' && !bk) {
@@ -951,13 +1601,29 @@ function fmMake(c) {
     B = c.c2,
     wh = lum(A) > 0.75,
     pk = (L, s) => L[(h >>> s) % L.length],
-    z = c.pat === 'v' ? pk(['v', 'v', 'vw', 'vn', 'v'], 3) : c.pat === 's' ? pk(['s', 's', 's', 'vt', 's', 'l', 'gv', 's'], 5) : c.pat,
+    z =
+      c.pat === 'v'
+        ? pk(['v', 'v', 'vw', 'vn', 'v'], 3)
+        : c.pat === 's'
+          ? pk(['s', 's', 's', 'vt', 's', 'l', 'gv', 's'], 5)
+          : c.pat,
     ton = cdist(A, B) < 60,
     H = `1 ${z}:${z === 'gv' ? '1-' : ton ? 'w' : '2'} O:${pk(FMLT, 7)}.${ton ? 'w' : '2'} H:${pk(['1', '2', c.pat === 'v' ? '2' : '1'], 9)} G:1 X:${pk(FMFX, 11)}`;
   // гостевая: светлая у тёмных, тёмная у светлых
   const aw = wh
     ? pk([`2 s O:r.1 X:${pk(FMFX, 13)}`, `k gt:2 O:v.2`, `2 yk:2- O:p.1`, `n hb:2 O:r.w`], 15)
-    : pk([`w hb:1 O:r.1 H:w G:w`, `w vt:1 O:p.1 H:1 G:w`, `w s S:1 O:v.1 H:w G:w`, `e d:1 O:r.1 H:e G:e`, `w yk:1 O:v.2 H:w G:1`, `w br:1,2 O:r.1`, `w s O:p.1 H:1 G:1 X:${pk(FMFX, 13)}`], 15);
+    : pk(
+        [
+          `w hb:1 O:r.1 H:w G:w`,
+          `w vt:1 O:p.1 H:1 G:w`,
+          `w s S:1 O:v.1 H:w G:w`,
+          `e d:1 O:r.1 H:e G:e`,
+          `w yk:1 O:v.2 H:w G:1`,
+          `w br:1,2 O:r.1`,
+          `w s O:p.1 H:1 G:1 X:${pk(FMFX, 13)}`,
+        ],
+        15
+      );
   const T = ['k', 'n', 'y', 'M', 'L', 's', 'o', 'Q', 'C', 'A', 'T', 'V', 'i', 'G'].filter(
       q => cdist(FMC[q], A) > 120 && cdist(FMC[q], fmCol(aw.split(' ')[0], c)) > 120
     ),
@@ -970,7 +1636,14 @@ function fmSeason(s, c, y, i) {
   if (y <= 2026) return s;
   const h = hash(fmId(c) + '|' + y + '|' + i),
     L = s.split(' ');
-  const fam = [['v', 'vw', 'vx', 'vj'], ['vn', 'vd', 'vt'], ['h', 'hn'], ['d', 'dw'], ['c', 'c3'], ['s', 's', 's', 'gv', 'l', 'yk']];
+  const fam = [
+    ['v', 'vw', 'vx', 'vj'],
+    ['vn', 'vd', 'vt'],
+    ['h', 'hn'],
+    ['d', 'dw'],
+    ['c', 'c3'],
+    ['s', 's', 's', 'gv', 'l', 'yk'],
+  ];
   let fx = 0;
   const o = L.map((t, j) => {
     if (!j) return t;
@@ -996,15 +1669,24 @@ function fmDet(s, c, y, i) {
     L = s.split(' ');
   if (!/ U:/.test(s)) {
     const busy = L.slice(1).some(t => FMBZ.includes(t.split(':')[0])),
-      u = (busy ? ['', 'cf', '', ''] : i ? ['pi', 'yk', 'cf', 'st', 'sh', '', 'pi', 'cf'] : ['', 'pi', 'cf', 'st', 'pi', '', 'sh', 'cf'])[(h >>> 3) % (busy ? 4 : 8)];
+      u = (
+        busy
+          ? ['', 'cf', '', '']
+          : i
+            ? ['pi', 'yk', 'cf', 'st', 'sh', '', 'pi', 'cf']
+            : ['', 'pi', 'cf', 'st', 'pi', '', 'sh', 'cf']
+      )[(h >>> 3) % (busy ? 4 : 8)];
     if (u) L.push('U:' + u);
-  }
-  else return s;
+  } else return s;
   // круглый ворот бывает тонким и двухцветным, мысок с запахом, поло без отложных уголков
   return L.map(t => {
     const m = /^O:([rvp])(.*)$/.exec(t);
     if (!m) return t;
-    return 'O:' + { r: ['r', 'n', 'd', 'r'], v: ['v', 'c', 'v', 'v'], p: ['p', 'p', 'p', 'h'] }[m[1]][(h >>> 9) % 4] + m[2];
+    return (
+      'O:' +
+      { r: ['r', 'n', 'd', 'r'], v: ['v', 'c', 'v', 'v'], p: ['p', 'p', 'p', 'h'] }[m[1]][(h >>> 9) % 4] +
+      m[2]
+    );
   }).join(' ');
 }
 const fmCd = () => (typeof CDB !== 'undefined' && CDB && CDB.f) || {};
@@ -1013,7 +1695,9 @@ function fmRows(c) {
   const b = fmBase(c),
     own = !b || b[3] !== c.c1 || b[4] !== c.c2 || b[5] !== c.pat,
     t = !own && typeof FORMATAB !== 'undefined' && FORMATAB[fmId(c)];
-  return (c.ft ? c.ft.split('|').concat(fmMake(c)[2]) : t || fmMake(c)).slice(0, 3).map((s, i) => fmDet(fmSeason(s, c, fmY(), i), c, fmY(), i));
+  return (c.ft ? c.ft.split('|').concat(fmMake(c)[2]) : t || fmMake(c))
+    .slice(0, 3)
+    .map((s, i) => fmDet(fmSeason(s, c, fmY(), i), c, fmY(), i));
 }
 // [домашняя, гостевая, третья]
 function fmKits(c) {
@@ -1049,25 +1733,53 @@ function fmWear(p) {
 const fmPl = c => !c.k0 && (!fmBase(c) || c.n === 'fa' || c.n === 'base' || c.n === 'st');
 kitOf = c => (fmPl(c) ? { c: c.c1, d: c.c2, p: c.pat } : fmKits(c)[0]);
 // ---------- вратарь ----------
-const FMG = ['#E9C21A', '#F07F2E', '#7E57D6', '#1FA98B', '#E85D9A', '#23B5C7', '#8BD132', '#2E3238', '#C9CED4'];
+const FMG = [
+  '#E9C21A',
+  '#F07F2E',
+  '#7E57D6',
+  '#1FA98B',
+  '#E85D9A',
+  '#23B5C7',
+  '#8BD132',
+  '#2E3238',
+  '#C9CED4',
+];
 // вратарские комплекты, которые известны: первый, не похожий на полевых, и надевается
 const FMGT = {
-  'Manchester United': ['1A1B1F tr:2F3238 O:r.k C:k H:k G:k,FFFFFF N:w', 'DDBFDD hx:D2AFD3 O:r.w C:w H:DDBFDD G:DDBFDD,0E8F86 N:w', 'F2D230 tr:E3C11E O:r.1E4FA8 C:1E4FA8 H:F2D230 G:F2D230,1E4FA8 N:1E4FA8'],
+  'Manchester United': [
+    '1A1B1F tr:2F3238 O:r.k C:k H:k G:k,FFFFFF N:w',
+    'DDBFDD hx:D2AFD3 O:r.w C:w H:DDBFDD G:DDBFDD,0E8F86 N:w',
+    'F2D230 tr:E3C11E O:r.1E4FA8 C:1E4FA8 H:F2D230 G:F2D230,1E4FA8 N:1E4FA8',
+  ],
 };
 function fmGk(c, avoid, j) {
   const own = !j && !fmPl(c) && FMGT[c.n];
   if (own)
     for (const s of own) {
       const k = fmKit(s, c);
-      if (Math.min(...avoid.map(a => cdist(k.c, a))) > 60) return typeof fmDress === 'function' ? fmDress(k, c) : k;
+      if (Math.min(...avoid.map(a => cdist(k.c, a))) > 60)
+        return typeof fmDress === 'function' ? fmDress(k, c) : k;
     }
   const h = hash('gk' + fmId(c) + fmY()),
     D = q => Math.min(...avoid.map(a => cdist(q, a))),
-    L = FMG.map(q => [Math.min(D(q), 190) + ((hash(q + fmId(c) + fmY()) >>> 3) % 40), q]).sort((a, b) => b[0] - a[0]),
+    L = FMG.map(q => [Math.min(D(q), 190) + ((hash(q + fmId(c) + fmY()) >>> 3) % 40), q]).sort(
+      (a, b) => b[0] - a[0]
+    ),
     q = L[j || 0][1],
     z = ['gl', 'gv', 'yk', 'zb', 'cm', 'dt', 'tr', 'fl', 'w', 'gt'][h % 10],
     t = lum(q) > 0.3 ? mixc(q, '#000000', 0.3) : mixc(q, '#FFFFFF', 0.24);
-  const k = fmFill({ c: q, z, b: t, e: mixc(t, q, 0.5), co: ['r', 'v', 'm'][(h >>> 6) % 3], cc: '#15181C', sh: '#15181C', so: q, st: '#15181C', fx: 0 });
+  const k = fmFill({
+    c: q,
+    z,
+    b: t,
+    e: mixc(t, q, 0.5),
+    co: ['r', 'v', 'm'][(h >>> 6) % 3],
+    cc: '#15181C',
+    sh: '#15181C',
+    so: q,
+    st: '#15181C',
+    fx: 0,
+  });
   k.d = '#15181C';
   k.p = 's';
   return typeof fmDress === 'function' ? fmDress(k, c) : k;
@@ -1088,7 +1800,21 @@ const fmFlush = () => {
 };
 // ---------- выбор формы на матч ----------
 // сколько второго цвета видно издалека
-const FMQ = { s: 0, v: 0.5, vw: 0.5, vx: 0.5, vj: 0.5, h: 0.5, hn: 0.5, b: 0.5, q: 0.5, k: 0.4, c: 0.35, d: 0.22, dw: 0.35 },
+const FMQ = {
+    s: 0,
+    v: 0.5,
+    vw: 0.5,
+    vx: 0.5,
+    vj: 0.5,
+    h: 0.5,
+    hn: 0.5,
+    b: 0.5,
+    q: 0.5,
+    k: 0.4,
+    c: 0.35,
+    d: 0.22,
+    dw: 0.35,
+  },
   fmMix = k => (cdist(k.c, k.b) < 45 ? k.c : mixc(k.c, k.b, FMQ[k.z] ?? 0.12)),
   fmDs = (a, b) => cdist(fmMix(a), fmMix(b)) * 0.6 + cdist(a.c, b.c) * 0.4;
 // насколько команды различимы: футболка главная, шорты и гетры помогают
@@ -1128,7 +1854,9 @@ function fmPick(H, a, y) {
     ok = o.map(i => L[i]).filter(k => fmSee(H, k));
   const A = ok.find(k => cdist(fmMix(k), FMPT) > 60) || ok[0];
   if (A) return A;
-  const [c, d] = fmZap.slice().sort((p, q) => cdist(q[0], fmMix(H)) + cdist(q[0], H.c) - cdist(p[0], fmMix(H)) - cdist(p[0], H.c))[0];
+  const [c, d] = fmZap
+    .slice()
+    .sort((p, q) => cdist(q[0], fmMix(H)) + cdist(q[0], H.c) - cdist(p[0], fmMix(H)) - cdist(p[0], H.c))[0];
   const k = fmFill({ c, z: 's', co: 'r', cc: d, fx: 'vn', sh: c, so: c });
   k.i = 3;
   return typeof fmDress === 'function' ? fmDress(k, a) : k;
@@ -1203,7 +1931,9 @@ const fmIset = o =>
 const fmIsig = o => (o ? [o.at, o.x, o.y, o.s].join() : '');
 function fmIsave(o) {
   const { im, ...q } = o;
-  return DBX.set('fmi:' + o.k, q).catch(() => toast('Картинка не сохранилась. Проверьте свободное место на устройстве.'));
+  return DBX.set('fmi:' + o.k, q).catch(() =>
+    toast('Картинка не сохранилась. Проверьте свободное место на устройстве.')
+  );
 }
 // рисунки на груди: система координат та же, что у рисунков формы
 function fmAds(x, k, cx, cy, sx, sy, sm) {
@@ -1219,7 +1949,8 @@ function fmAds(x, k, cx, cy, sx, sy, sm) {
     x.clip();
     x.imageSmoothingQuality = 'high';
     x.drawImage(o.im, o.x - w / 2, o.y - h / 2, w, h);
-  } else if (k.sp && typeof spLogo === 'function') spLogo(x, k.sp, 0, 138, 122, 52, k.n, sx / sy, fmBusy(k) && !sm ? fmIn(k.n) : 0);
+  } else if (k.sp && typeof spLogo === 'function')
+    spLogo(x, k.sp, 0, 138, 122, 52, k.n, sx / sy, fmBusy(k) && !sm ? fmIn(k.n) : 0);
   x.restore();
 }
 // ---------- тело в форме: спереди и сзади ----------
@@ -1237,7 +1968,10 @@ function fmBody(k, c, bk, no, nm, z = 1) {
 }
 // лучший полевой игрок клуба даёт номер и фамилию для спины
 function fmStar(c) {
-  const p = (c.sq || []).map(P).filter(p => p && p.pos[0] !== 'GK').sort((a, b) => b.o - a.o)[0];
+  const p = (c.sq || [])
+    .map(P)
+    .filter(p => p && p.pos[0] !== 'GK')
+    .sort((a, b) => b.o - a.o)[0];
   return p ? [p.no || 10, sn(p)] : [10, ''];
 }
 const FE = { i: 0, id: null };
@@ -1320,7 +2054,18 @@ const fmSw = (k, z) => {
   const x = c.getContext('2d');
   x.translate(36, 0);
   x.scale(0.36, 0.35);
-  fmDraw(x, fmFill({ c: k.c, sl: k.c, z, b: cdist(k.b, k.c) > 20 ? k.b : fmTn(k.c, 0.3), e: cdist(k.e, k.c) > 20 ? k.e : fmTn(k.c, 0.5), co: 'r', fx: 0 }));
+  fmDraw(
+    x,
+    fmFill({
+      c: k.c,
+      sl: k.c,
+      z,
+      b: cdist(k.b, k.c) > 20 ? k.b : fmTn(k.c, 0.3),
+      e: cdist(k.e, k.c) > 20 ? k.e : fmTn(k.c, 0.5),
+      co: 'r',
+      fx: 0,
+    })
+  );
   return c.toDataURL();
 };
 uReg(
@@ -1331,17 +2076,30 @@ uReg(
       k = fmKits(c)[i],
       o = FMI[fmIk(c, i)],
       my = (fmCd()[fmId(c)] || {})[i],
-      sg = (t, L, v, q) => `<h3>${t}</h3><div class="fm-chs">${L.map(([z, n]) => `<button class="${String(v) === z ? 'on' : ''}" data-a="fmV:${q}:${z}">${n}</button>`).join('')}</div>`;
+      sg = (t, L, v, q) =>
+        `<h3>${t}</h3><div class="fm-chs">${L.map(([z, n]) => `<button class="${String(v) === z ? 'on' : ''}" data-a="fmV:${q}:${z}">${n}</button>`).join('')}</div>`;
     return uPage({
       ...fmPg(c),
       k: 'formae',
       cls: 'fm-ed',
       tabs: FMNM.map((n, j) => [n, 'fmTb:' + j, j === i]),
-      b: `<div class="fm-big"><i id="fmf${i}" ${o ? 'class="mv"' : ''}></i><i id="fmb${i}"></i></div><div class="fm-set sc" data-k="fme${i}"><h3>Рисунок</h3><div class="fm-pts">${Object.keys(FMP)
-        .map(z => `<button class="${k.z === z ? 'on pri' : ''}" data-a="fmV:z:${z}"><img alt="" src="${fmSw(k, z)}"><span>${FMP[z][0]}</span></button>`)
-        .join('')}</div><h3>Цвета</h3><div class="fm-cls">${FMCL.filter(([q]) => (k.z !== 's' || (q !== 'b' && q !== 'e')) && (q !== 'uc' || k.u))
-        .map(([q, n]) => `<button data-a="fmC:${q}"><i style="background:${k[q] || k.c}"></i><span>${n}</span></button>`)
-        .join('')}</div>${sg('Воротник', Object.entries(FMO), k.co, 'co')}${sg('Отделка', Object.entries(FMU), k.u || 0, 'u')}${sg('Ткань', Object.entries(FMX), k.fx || 0, 'fx')}<h3>Своя картинка на грудь</h3>${
+      b: `<div class="fm-big"><i id="fmf${i}" ${o ? 'class="mv"' : ''}></i><i id="fmb${i}"></i></div><div class="fm-set sc" data-k="fme${i}"><h3>Рисунок</h3><div class="fm-pts">${Object.keys(
+        FMP
+      )
+        .map(
+          z =>
+            `<button class="${k.z === z ? 'on pri' : ''}" data-a="fmV:z:${z}"><img alt="" src="${fmSw(k, z)}"><span>${FMP[z][0]}</span></button>`
+        )
+        .join('')}</div><h3>Цвета</h3><div class="fm-cls">${FMCL.filter(
+        ([q]) => (k.z !== 's' || (q !== 'b' && q !== 'e')) && (q !== 'uc' || k.u)
+      )
+        .map(
+          ([q, n]) =>
+            `<button data-a="fmC:${q}"><i style="background:${k[q] || k.c}"></i><span>${n}</span></button>`
+        )
+        .join(
+          ''
+        )}</div>${sg('Воротник', Object.entries(FMO), k.co, 'co')}${sg('Отделка', Object.entries(FMU), k.u || 0, 'u')}${sg('Ткань', Object.entries(FMX), k.fx || 0, 'fx')}<h3>Своя картинка на грудь</h3>${
         o
           ? `<p class="m">Картинку можно двигать пальцем прямо на футболке.</p>${uRng('fmS', 'Размер', o.s, 20, 190, 2, v => Math.round(v / 1.9) + ' %')}${uRng('fmY', 'Выше или ниже', o.y, 30, 220, 2, v => Math.round(((v - 30) / 190) * 100) + ' %')}${uRng('fmX', 'Левее или правее', o.x, -80, 80, 2, v => (v > 0 ? '+' : '') + v)}<div class="u-bs"><button class="u-bt" data-a="fmIn">Другая картинка</button><button class="u-bt" data-a="fmI3">На все три формы</button><button class="u-bt" data-a="fmIx">Убрать</button></div>`
           : `<p class="m">Картинка хранится только на этом устройстве и в игру не входит.</p><div class="u-bs"><button class="u-bt w" data-a="fmIn">Выбрать картинку</button></div>`
@@ -1405,7 +2163,14 @@ async function fmTake(file) {
     x.drawImage(im, 0, 0, cv.width, cv.height);
     const d = await new Promise(r => cv.toBlob(r, 'image/webp', 0.92)),
       a = im.width / im.height,
-      o = { k: fmIk(c, i), d, x: 0, y: 128, s: a > 1 ? 110 : Math.max(24, Math.round(110 * a)), at: Date.now() };
+      o = {
+        k: fmIk(c, i),
+        d,
+        x: 0,
+        y: 128,
+        s: a > 1 ? 110 : Math.max(24, Math.round(110 * a)),
+        at: Date.now(),
+      };
     await fmIset(o);
     await fmIsave(o);
     fmFlush();
@@ -1433,7 +2198,12 @@ function fmMove(v) {
     if (e) e.replaceChildren(fmBody(fmKits(c)[FE.i], c, 0, '', '', 1));
   });
 }
-for (const [a, q] of [['fmS', 's'], ['fmX', 'x'], ['fmY', 'y']]) ACT[a] = v => fmMove({ [q]: +v });
+for (const [a, q] of [
+  ['fmS', 's'],
+  ['fmX', 'x'],
+  ['fmY', 'y'],
+])
+  ACT[a] = v => fmMove({ [q]: +v });
 ACT.fmIx = async () => {
   const k = fmIk(fmCur(), FE.i);
   delete FMI[k];
@@ -1470,9 +2240,15 @@ function fmDrag(c) {
     if (!s) return;
     const w = e.firstChild ? e.firstChild.getBoundingClientRect().width : 200,
       z = 324 / w,
-      v = { x: Math.round(clamp(s[2] + (q.clientX - s[0]) * z, -80, 80)), y: Math.round(clamp(s[3] + (q.clientY - s[1]) * z, 30, 220)) };
+      v = {
+        x: Math.round(clamp(s[2] + (q.clientX - s[0]) * z, -80, 80)),
+        y: Math.round(clamp(s[3] + (q.clientY - s[1]) * z, 30, 220)),
+      };
     fmMove(v);
-    for (const [k, n] of [['fmX', v.x], ['fmY', v.y]]) {
+    for (const [k, n] of [
+      ['fmX', v.x],
+      ['fmY', v.y],
+    ]) {
       const r = $('#r-' + k);
       if (r) r.value = n;
       const b = $('#v-' + k);
@@ -1485,7 +2261,7 @@ function fmDrag(c) {
 function fmDress(k, c) {
   const o = k.i != null && FMI[fmIk(c, k.i)],
     r = { ...k };
-  if (o) (r.im = fmIsig(o)), (r.ik = o.k);
+  if (o) ((r.im = fmIsig(o)), (r.ik = o.k));
   if (typeof spKit === 'function') Object.assign(r, spKit(c));
   if (!r.im && !r.sp && !r.sv) return k;
   return fmFill(r);
@@ -1493,5 +2269,7 @@ function fmDress(k, c) {
 // плитка в разделе клуба
 const fmTile = () =>
   uTc('go:forma', '', 'Форма', 'Три комплекта, рисунок, цвета и своя картинка', {
-    i: `<i class="fm-tl">${fmKits(uc()).map(k => `<img alt="" src="${fmIcon(k, 120)}">`).join('')}</i>`,
+    i: `<i class="fm-tl">${fmKits(uc())
+      .map(k => `<img alt="" src="${fmIcon(k, 120)}">`)
+      .join('')}</i>`,
   });

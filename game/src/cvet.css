@@ -1299,7 +1299,41 @@ html.cv .gb b.cd {
   text-transform: none;
 }
 html.cv .gb .huge {
-  font-size: 4rem !important;
+  font-size: 3.1rem !important;
+}
+/* гол: карточка внизу слева, праздник на поле она не закрывает */
+html.cv .gl {
+  place-items: end start;
+  padding: 0 0 calc(1.1rem + env(safe-area-inset-bottom)) calc(1.3rem + env(safe-area-inset-left));
+}
+html.cv .gl > .gb {
+  width: auto;
+  justify-content: flex-start;
+  gap: 1.1rem;
+  padding: 0.9rem 1.8rem 0.9rem 1.1rem;
+  border-radius: 1.6rem;
+  background: var(--gc, rgb(var(--d3)));
+  animation-name: gbin;
+}
+@keyframes gbin {
+  from {
+    transform: translateY(120%);
+    opacity: 0;
+  }
+}
+html.cv .gb .gf {
+  margin: -2.2rem 0 -0.9rem;
+  width: 6.2rem;
+  height: 7rem;
+}
+html.cv .gb small {
+  display: block;
+  margin-top: 0.1rem;
+  font: 500 1.05rem/1.2 var(--tx, inherit);
+  opacity: 0.85;
+}
+html.cv .cm.g {
+  display: none;
 }
 html.cv .hd-q {
   border: 0;

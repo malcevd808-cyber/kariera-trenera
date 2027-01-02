@@ -1331,7 +1331,7 @@ class Match {
     this.dead = null;
     this.b = { x: this.wx(i, PL + 1.2), y: this.b.ty ?? 34, z: 0, m: 'dead', own: null };
     this.flash = 1;
-    if (this.onGoal) this.onGoal(i, a);
+    if (this.onGoal) this.onGoal(i, a, as);
   }
   corner(i) {
     this.st.co[i]++;

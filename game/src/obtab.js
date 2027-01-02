@@ -144,7 +144,7 @@ const OBT = {
   "Antonio Rüdiger": [9, 1, 0, 5, 1, null, { pp: [30, 53.5, 11, 47, 110, 103, 34, 43], rc: 0.6, sq: 5, bn: 0, gy: 0, hl: 0.35, fd: 1, bw: [1, 0, 1, -1, 0, 0] }],
   "Antony|11011": [5, 3, 7, 1],
   "Cody Gakpo": [6, 33, 0, 4, 1, null, { pp: [30, 50, 13, 51, 110, 103, 31, 46], ln: 0.3, fd: 1, gy: 0, sq: 8, bn: 0, bw: [2, 2, 1, 0, 2, 0] }],
-  "Cristiano Ronaldo": [5, 16, 0, 0, 1, null, { g: 'Sports_Male_04', f: [5, 3, 7, 1, 0, -1, -2, 3, 3, -1, -1, 3], ec: 0, ln: 0.6, sl: 2, bt: 9, pp: [38.5, 56, 11.8, 49, 106, 98, 25, 46], fd: 3, sq: 9, bw: [2, 0, 3, 1, 2, 0], ri: 1, ck: 2, e: { cv: -6, es: -1 }, hl: 0.2 }],
+  "Cristiano Ronaldo": [6, 46, 0, 0, 1, null, { g: 'Sports_Male_04', f: [0, 3, 7, 1, 0, -1, -2, 3, 3, -1, -1, -5], ec: 0, ln: 0.75, sl: 2, bt: 9, pp: [37.5, 55, 12.4, 48, 104, 96, 27, 51], sq: 9, bw: [4, -2, 4, 1, -1, 1], ri: 1, ck: 2, e: { cv: -6, es: -1, jw: -3, jb: 6, ch: 4, cl: 4, ll: 7, ul: 4, mw: 6, mc: 3, chh: -4, nd: -5, lf: 5, ck: 5, fat: -3, ec: 3, ed: 3 }, hl: 0.2 }],
   "Denzel Dumfries": [7, 1, 0, 4],
   "Eduardo Camavinga": [10, 42, 0, 0, 0, null, { pp: [31, 55, 13, 52, 108, 98, 34, 47], ln: 1, gy: 0, tc: 4, fd: 2 }],
   "Emerson Palmieri": [4, 2, 0, 4],

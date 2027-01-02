@@ -32,7 +32,7 @@ import {
   ringMat,
   skinStyle,
 } from './pryadi.js';
-import { telo, canon, tkan, tkU, tkReady, bend, bones } from './telo.js';
+import { telo, canon, tkan, tkU, tkReady, bend, bones, T3, t3Ready, neck3 } from './telo.js';
 export { SKIN, HAIR };
 const V3 = T.Vector3,
   ss = (a, b, x) => ((x = Math.min(1, Math.max(0, (x - a) / (b - a)))), x * x * (3 - 2 * x)),
@@ -310,6 +310,7 @@ export class Kit {
     this.im = new Map();
   }
   async init() {
+    await t3Ready;
     await tkReady; // полотно формы должно быть на месте до первого портрета
     this.G = await new Golovy(this.b).init();
     return this;
@@ -351,11 +352,16 @@ export class Kit {
     // внутри ворота и рукава видна изнанка, а не фон
     m.side = T.DoubleSide;
     m.onBeforeCompile = q => tkan(q, U);
-    m.customProgramCacheKey = () => 'tkan2';
+    m.customProgramCacheKey = () => 'tkan3';
     me.onBeforeRender = () => bend(U, me.skeleton.boneMatrices, id);
   }
   // шея садится в ворот этого тела: ниже 158 см радиус берётся с прежней головы, она сшита с одеждой
-  collar(P, me) {
+  collar(P, me, t3) {
+    if (t3) {
+      neck3(P, this.G.H, me);
+      for (const i of this.G.neck()) P[i * 3 + 1] = Math.min(P[i * 3 + 1], 144.5 - this.G.H.org[1]);
+      return;
+    }
     const { G } = this,
       R = me.geometry.attributes.position,
       j = me.skeleton.bones.findIndex(b => b.name === 'Bip01_Head'),
@@ -500,10 +506,10 @@ export class Kit {
     g.morphAttributes.position = this.mo;
   }
   // голова одним куском: { me сетка, P, N место и нормали }
-  geo(ob, me, md) {
+  geo(ob, me, md, t3) {
     const { G } = this,
       P = G.shape(ob, md);
-    if (me) this.collar(P, me);
+    if (me) this.collar(P, me, t3);
     const N = G.normals(P),
       g = new T.BufferGeometry();
     g.setAttribute('position', new T.BufferAttribute(G.bone(P), 3));
@@ -1660,6 +1666,9 @@ export class Kit {
     const K = this,
       { G } = K,
       me = m.ms.find(x => x.material.name === 'head'),
+      bd = m.ms.find(x => x.material.name === 'body'),
+      // новое тело носит другой ворот, шея садится в него
+      t3 = !!(bd && bd.geometry.userData.t3),
       st = skinStyle(ob),
       out = x => {
         const i = m.ms.indexOf(x);
@@ -1670,7 +1679,7 @@ export class Kit {
         m.ms.splice(i, 1);
       };
     if (o.low) await K.raw(ob);
-    const { g, P, N } = K.geo(ob, me, o.md || (o.mid || o.low ? moodOf(ob) : null)),
+    const { g, P, N } = K.geo(ob, me, o.md || (o.mid || o.low ? moodOf(ob) : null), t3),
       par = me.parent;
     let L;
     if (o.low) {
@@ -1979,7 +1988,7 @@ export class Studio extends Press {
               bout: 0.1,
             }
           : moodOf(ob)),
-      { g, P, N } = K.geo(ob, me, md);
+      { g, P, N } = K.geo(ob, me, md, T3.on && T3.D ? 1 : 0);
     K.attrs(g);
     g.setIndex(big ? K.at.ix : md && md.zub ? K.at.zub : K.at.near);
     const mt = await K.wear(this, M[big ? 1 : 0], ob, st, big),

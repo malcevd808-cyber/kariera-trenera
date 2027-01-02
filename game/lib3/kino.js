@@ -24,7 +24,7 @@ c=mix(c,b.rgb,smoothstep(.04,.45,max(k,min(b.a,k*3.)))*uA);
 vec3 g=texture2D(tG,v).rgb;c+=max(g-.62,0.)*.75*uA;
 float l=dot(c,vec3(.3,.59,.11));
 // мягкий контраст, тёплый свет и прохладная тень
-vec3 d=clamp(c,0.,1.);d=mix(d,d*d*(3.-2.*d),.24);d=mix(vec3(dot(d,vec3(.3,.59,.11))),d,1.12)*1.07;d*=mix(uLo,uHi,smoothstep(.1,.8,l));
+vec3 d=clamp(c,0.,1.);d=mix(d,d*d*(3.-2.*d),.24);d=mix(vec3(dot(d,vec3(.3,.59,.11))),d,1.05)*1.07;d*=mix(uLo,uHi,smoothstep(.1,.8,l));
 vec2 q=v-.5;d*=1.-uV*smoothstep(.18,.78,dot(q,q)*1.9);
 gl_FragColor=vec4(mix(c,d,uA),1.);}`;
 export class Kino {

@@ -44,7 +44,7 @@ const MV = {
     }
     this.f = f;
     this.m = new Match(f, T, o);
-    this.m.onGoal = (i, a) => this.goal(i, a);
+    this.m.onGoal = (i, a, as) => this.goal(i, a, as);
     TX = null;
     this.paused = false;
     this.tx = 0;
@@ -147,7 +147,7 @@ const MV = {
       $('#cm')?.classList.add('off');
     }
   },
-  goal(i, a) {
+  goal(i, a, as) {
     if (i === this.m.usr) SFX.goal();
     else {
       SFX.whistle(1);
@@ -157,7 +157,7 @@ const MV = {
       e = $('#gl');
     if (!e) return;
     const th = compTh(this.f.k);
-    e.innerHTML = `<div class="gb" style="--gc:${c.c};--gt:${ink(c.c)};--g2:${th ? th.b : c.d}">${a.p ? face(a.p, 'gf') : ''}<span><span class="huge">Гол!</span><br><b class="cd">${esc(a.nm)}</b> <i>${this.m.clock()}′</i></span>${badge(C(i ? this.f.a : this.f.h), 'm')}</div>`;
+    e.innerHTML = `<div class="gb" style="--gc:${c.c};--gt:${ink(c.c)};--g2:${th ? th.b : c.d}">${a.p ? face(a.p, 'gf') : ''}<span><span class="huge">Гол!</span><br><b class="cd">${esc(a.nm)}</b> <i>${this.m.clock()}′</i>${as ? `<small>Пас: ${esc(as.nm)}</small>` : ''}</span>${badge(C(i ? this.f.a : this.f.h), 'm')}</div>`;
     mountKl();
     clearTimeout(this.gt);
     this.gt = setTimeout(

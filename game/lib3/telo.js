@@ -31,9 +31,244 @@ const PARTS = [/^[LR]_(Upper|Fore)/, /^[LR]_(Hand|Finger)/, /^[LR]_(Thigh|Calf)/
       M = new T.Matrix4().multiplyMatrices(me.skeleton.boneInverses[j], me.bindMatrix).invert();
     return new T.Vector3().setFromMatrixPosition(M.premultiply(C));
   };
+// ---------- тело 6.0: спортивное, форма из посчитанной ткани (art/telo), развёртка прежняя, поэтому все листы формы подходят ----------
+export const T3 = { D: null, on: 1, n0: 3288 };
+export const t3Ready = (typeof fetch === 'undefined' ? Promise.reject() : fetch('img/telo/t3.bin'))
+  .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('t3'))))
+  .then(b => {
+    const n = new Uint32Array(b, 0, 1)[0],
+      h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))),
+      o = 4 + n,
+      g = {};
+    for (const k in h.g) {
+      const r = h.g[k],
+        a = (A, q) => new A(b, o + r[q][0], r[q][1]);
+      g[k] = {
+        lo: r.lo,
+        hi: r.hi,
+        p: a(Uint16Array, 'p'),
+        n: a(Int8Array, 'n'),
+        u: a(Uint16Array, 'u'),
+        a: a(Uint8Array, 'a'),
+        i: a(Uint8Array, 'i'),
+        w: a(Uint16Array, 'w'),
+        t: a(Uint16Array, 't'),
+      };
+    }
+    T3.D = { ...h, g };
+  })
+  .catch(e => console.info('telo', e && e.message));
+// годится ли это тело: прежняя сетка футболиста, а не костюм
+const t3Ok = me => T3.on && T3.D && me.geometry.attributes.position.count === T3.n0;
+// из какой сетки собирать: матч берёт три дальности сразу
+const T3Q = q => (q > 1 ? ['hi'] : q > 0 ? ['md'] : ['m0', 'm1', 'm2']);
+function telo3(me, H, bl, q, top, lo, ft) {
+  const D = T3.D,
+    m = H.hb,
+    C = canon(me, H), // место в сантиметрах из осей этого тела
+    HI = new T.Matrix4()
+      .set(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11], 0, 0, 0, 1)
+      .invert(),
+    R0 = HI.multiply(new T.Matrix4().fromArray(D.hm).invert()), // из осей файла в сантиметры
+    R0n = new T.Matrix3().getNormalMatrix(R0),
+    CI = C.clone().invert(),
+    CIn = new T.Matrix3().getNormalMatrix(CI),
+    B = me.skeleton.bones,
+    id = D.bones.map(n =>
+      Math.max(
+        0,
+        B.findIndex(b => b.name === n)
+      )
+    ),
+    kd = D.bones.map(n => 1 + PARTS.findIndex(r => r.test(n.replace(/^Bip01_/, '')))),
+    L = T3Q(q).map(k => D.g[k]),
+    N = L.reduce((s, g) => s + g.p.length / 4, 0),
+    P = new Float32Array(N * 3),
+    Q = new Float32Array(N * 3),
+    U = new Float32Array(N * 2),
+    O = new Uint8Array(N * 2),
+    si = new Uint8Array(N * 4),
+    sw = new Float32Array(N * 4),
+    J = {},
+    I = [],
+    v = new T.Vector3(),
+    w = new T.Vector3();
+  for (const a of ['L', 'R'])
+    for (const b of ['UpperArm', 'Forearm', 'Hand', 'Thigh', 'Calf', 'Foot'])
+      J[a + b] = joint(me, C, a + '_' + b);
+  const sL = J.LThigh.x > 0 ? 1 : -1,
+    z0 = bl - 1,
+    seg = (a, b) => {
+      // от оси кости наружу
+      w.copy(b).sub(a);
+      const t = v.clone().sub(a).dot(w) / w.lengthSq();
+      return [t, v.x - a.x - w.x * t, v.y - a.y - w.y * t, v.z - a.z - w.z * t];
+    };
+  let b = 0;
+  for (const g of L) {
+    const n = g.p.length / 4,
+      s = [0, 1, 2].map(k => (g.hi[k] - g.lo[k]) / 65535),
+      T0 = [];
+    for (let i = 0; i < n; i++) {
+      const j = b + i,
+        pc = g.a[i * 4 + 2],
+        W = [0, 0, 0, 0, 0];
+      v.set(
+        g.lo[0] + g.p[i * 4] * s[0],
+        g.lo[1] + g.p[i * 4 + 1] * s[1],
+        g.lo[2] + g.p[i * 4 + 2] * s[2]
+      ).applyMatrix4(R0);
+      for (let z = 0; z < 4; z++) {
+        const q = g.i[i * 4 + z],
+          x = g.w[i * 4 + z] / 65535;
+        si[j * 4 + z] = id[q];
+        sw[j * 4 + z] = x;
+        W[kd[q]] += x;
+      }
+      // низкие гетры: выше их края сетка гетры ложится на ногу, она там закрашена кожей
+      if (lo && pc === 4) {
+        const t = ss(0.574, 0.59, g.u[i * 2 + 1] / 65535) * (g.a[i * 4 + 3] / 100 + 0.04);
+        if (t > 0.01) {
+          w.set(g.n[i * 4], g.n[i * 4 + 1], g.n[i * 4 + 2])
+            .applyMatrix3(R0n)
+            .normalize();
+          v.addScaledVector(w, -t);
+        }
+      }
+      // сложение: тоньше или крепче вокруг костей, форма на размер больше висит свободнее
+      const S = v.x * sL > 0 ? 'L' : 'R',
+        cl = pc === 2 || pc === 3;
+      let dx = 0,
+        dy = 0,
+        dz = 0;
+      if (W[1] > 0.01) {
+        const a = seg(J[S + 'UpperArm'], J[S + 'Forearm']),
+          c = a[0] > 1 ? seg(J[S + 'Forearm'], J[S + 'Hand']) : a,
+          k =
+            ((a[0] > 1 ? 0.045 * (1 - 0.6 * ss(0.5, 1, c[0])) : 0.06 * ss(-0.15, 0.25, a[0])) * z0 +
+              (cl ? 0.06 * ft * ss(0.3, 0.8, a[0]) : 0)) *
+            W[1];
+        dx += c[1] * k;
+        dy += c[2] * k;
+        dz += c[3] * k;
+      }
+      if (W[3] > 0.01) {
+        const up = v.y > J[S + 'Calf'].y,
+          a = up ? seg(J[S + 'Thigh'], J[S + 'Calf']) : seg(J[S + 'Calf'], J[S + 'Foot']),
+          k =
+            (0.05 * z0 * (up ? ss(0, 0.2, a[0]) : 1 - ss(0.6, 0.95, a[0])) +
+              (cl ? 0.07 * ft * ss(0.25, 0.72, a[0]) : 0)) *
+            W[3] *
+            (up ? ss(0, 4, Math.abs(v.x)) : 1);
+        dx += a[1] * k;
+        dz += a[3] * k;
+      }
+      if (W[0] > 0.01) {
+        const k =
+          (0.04 * z0 * ss(150, 140, v.y) * (1 - 0.35 * ss(118, 135, v.y)) +
+            (pc === 2 ? 0.05 * ft * ss(141, 113, v.y) : 0)) *
+          W[0];
+        dx += v.x * k;
+        dz += (v.z + 0.8) * k * 1.1;
+      }
+      v.x += dx;
+      v.y += dy;
+      v.z += dz;
+      T0.push(v.y);
+      v.applyMatrix4(CI).toArray(P, j * 3);
+      v.set(g.n[i * 4], g.n[i * 4 + 1], g.n[i * 4 + 2])
+        .applyMatrix3(R0n)
+        .applyMatrix3(CIn)
+        .normalize()
+        .toArray(Q, j * 3);
+      U[j * 2] = g.u[i * 2] / 65535;
+      U[j * 2 + 1] = g.u[i * 2 + 1] / 65535;
+      // тень в складках хранится наоборот: без неё ноль, как у прежних тел
+      O[j * 2] = 255 - g.a[i * 4];
+      O[j * 2 + 1] = 255 - g.a[i * 4 + 1];
+    }
+    const F = [];
+    for (let i = 0; i < g.t.length; i += 3) {
+      const [x, y, z] = [g.t[i], g.t[i + 1], g.t[i + 2]];
+      if (top && Math.max(T0[x], T0[y], T0[z]) < 118) continue;
+      F.push(x + b, y + b, z + b);
+    }
+    I.push(F);
+    b += n;
+  }
+  const G = new T.BufferGeometry();
+  G.setAttribute('position', new T.BufferAttribute(P, 3));
+  G.setAttribute('normal', new T.BufferAttribute(Q, 3));
+  G.setAttribute('uv', new T.BufferAttribute(U, 2));
+  G.setAttribute('skinIndex', new T.BufferAttribute(si, 4));
+  G.setAttribute('skinWeight', new T.BufferAttribute(sw, 4));
+  G.setAttribute('aO', new T.BufferAttribute(O, 2, true));
+  G.userData.t3 = 1;
+  G.userData.n0 = -1;
+  if (I.length > 1) G.userData.I = I;
+  G.setIndex(new T.BufferAttribute(new Uint16Array(I[0]), 1));
+  return G;
+}
+// шея прежней головы входит в ворот: ниже его края она уже кольца
+export function neck3(P, H, me) {
+  const D = T3.D;
+  if (!D) return 0;
+  const O = H.org,
+    m = H.hb,
+    v = new T.Vector3(),
+    n = 72,
+    R = new Float32Array(n),
+    Y = new Float32Array(n),
+    M = new T.Matrix4()
+      .set(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11], 0, 0, 0, 1)
+      .invert()
+      .multiply(new T.Matrix4().fromArray(D.hm).invert()),
+    C = [0, 0],
+    L = D.ring.map(q => v.fromArray(q).applyMatrix4(M).toArray());
+  for (const q of L) {
+    C[0] += q[0] / L.length;
+    C[1] += q[2] / L.length;
+  }
+  const A = L.map(q => [
+    Math.atan2(q[0] - C[0], q[2] - C[1]),
+    Math.hypot(q[0] - C[0], q[2] - C[1]),
+    q[1],
+  ]).sort((a, b) => a[0] - b[0]);
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * 6.28319 - 3.14159;
+    let k = A.findIndex(q => q[0] > a);
+    if (k < 0) k = 0;
+    const p = A[(k + A.length - 1) % A.length],
+      q = A[k],
+      d = (q[0] - p[0] + 6.28319) % 6.28319 || 1,
+      t = ((a - p[0] + 6.28319) % 6.28319) / d;
+    R[i] = p[1] + (q[1] - p[1]) * t;
+    Y[i] = p[2] + (q[2] - p[2]) * t;
+  }
+  for (let i = 0; i < P.length; i += 3) {
+    const y = P[i + 1] + O[1];
+    if (y > 160) continue;
+    const x = P[i] + O[0] - C[0],
+      z = P[i + 2] + O[2] - C[1],
+      a = ((Math.atan2(x, z) + 3.14159) / 6.28319) * n,
+      k = Math.floor(a) % n,
+      f = a - Math.floor(a),
+      r0 = R[k] * (1 - f) + R[(k + 1) % n] * f,
+      y0 = Y[k] * (1 - f) + Y[(k + 1) % n] * f,
+      r = Math.hypot(x, z) || 1;
+    if (z > 8 && y > 155) continue;
+    const e = ss(y0 + 4.5, y0 + 0.2, y),
+      g = r0 * (0.9 - 0.16 * ss(y0 - 0.5, y0 - 4, y)),
+      q = r + (Math.min(r, g) - r) * e;
+    P[i] = (x / r) * q + C[0] - O[0];
+    P[i + 2] = (z / r) * q + C[1] - O[2];
+  }
+  return 1;
+}
 // bl сложение -2…3, q густота: -1 как была, 0 матч, 1 сцены, 2 портрет, top: только выше пояса
 // lo: низкие гетры, резинки под коленом нет. ft: форма на размер больше, 0…2
 export function telo(me, H, bl, q, top, lo, ft = 0) {
+  if (q >= 0 && t3Ok(me)) return telo3(me, H, bl, q, top, lo, ft);
   const g = me.geometry,
     C = canon(me, H),
     n0 = g.attributes.position.count,
@@ -433,8 +668,8 @@ export function telo(me, H, bl, q, top, lo, ft = 0) {
 
 // ---------- складки ----------
 // Высота складки считается в позе привязки, сила берётся из позы: рука поднята, корпус согнут, бедро впереди.
-const TKV = `varying vec3 vB;uniform mat4 uB;`;
-const TKF = `varying vec3 vB;uniform vec4 uP1,uP2;uniform vec3 uP3;uniform float uTw,uLs,uLo,uFo;uniform sampler2D uTf;
+const TKV = `varying vec3 vB;uniform mat4 uB;attribute vec2 aO;varying vec2 vO;`;
+const TKF = `varying vec3 vB;varying vec2 vO;uniform vec4 uP1,uP2;uniform vec3 uP3;uniform float uTw,uLs,uLo,uFo;uniform sampler2D uTf;
 float rg(float a){a=.5+.5*sin(a);return a*a*(3.-2.*a);}
 float ga(float x,float m,float s){x=(x-m)/s;return exp(-x*x);}
 // место на развёртке: 1 футболка, 2 рукав, 3 шорты, 5 гетра, 6 рука
@@ -475,7 +710,7 @@ export function tkan(q, U, sheet) {
   Object.assign(q.uniforms, U);
   q.vertexShader = q.vertexShader
     .replace('#include <common>', '#include <common>\n' + TKV)
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvB=(uB*vec4(position,1.)).xyz;');
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvB=(uB*vec4(position,1.)).xyz;vO=aO;');
   const uv = sheet ? 'vec2(vMapUv.x*1.5,vMapUv.y)' : 'vMapUv',
     on = sheet ? 'if(vMapUv.x<.667)' : '';
   q.fragmentShader = q.fragmentShader
@@ -499,7 +734,10 @@ ${on}{vec2 tu=${uv};float tk=pt(tu);
   tkA=1.-.3*fa*(1.-smoothstep(0.,.55,h0));
  }}`
     )
-    .replace('#include <opaque_fragment>', 'outgoingLight*=mix(1.,tkA,.6)*tkW;\n#include <opaque_fragment>');
+    .replace(
+      '#include <opaque_fragment>',
+      `outgoingLight*=mix(1.,tkA,.6)*tkW;outgoingLight*=1.-.5*smoothstep(.1,.85,gl_FrontFacing?vO.x:vO.y);\n#include <opaque_fragment>`
+    );
 }
 // снимок полотна спортивной футболки, один на все сцены. Пока он не пришёл, вместо него ровный серый цвет
 export const TKN = new T.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
