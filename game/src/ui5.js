@@ -131,7 +131,7 @@ const MV = {
     if (f || s !== this.ls) {
       this.ls = s;
       const e = $('#sc');
-      if (e) e.textContent = m.s[0] + ' : ' + m.s[1];
+      if (e) TO.sc(e, m.s);
     }
     const l = m.log[0];
     if (l && l !== this.ll) {
@@ -156,8 +156,9 @@ const MV = {
     const c = this.v.k[i],
       e = $('#gl');
     if (!e) return;
+    TO.goal(i, this.f, this.v.k);
     const th = compTh(this.f.k);
-    e.innerHTML = `<div class="gb" style="--gc:${c.c};--gt:${ink(c.c)};--g2:${th ? th.b : c.d}">${a.p ? face(a.p, 'gf') : ''}<span><span class="huge">Гол!</span><br><b class="cd">${esc(a.nm)}</b> <i>${this.m.clock()}′</i>${as ? `<small>Пас: ${esc(as.nm)}</small>` : ''}</span>${badge(C(i ? this.f.a : this.f.h), 'm')}</div>`;
+    e.innerHTML = `<div class="gb ${SET.spd > 2 ? '' : 'sm'}" style="--gc:${c.c};--gt:${ink(c.c)};--g2:${th ? th.b : c.d}">${a.p ? face(a.p, 'gf') : ''}<span><span class="huge">Гол!</span><br><b class="cd">${esc(a.nm)}</b> <i>${this.m.clock()}′</i>${as ? `<small>Пас: ${esc(as.nm)}</small>` : ''}</span>${badge(C(i ? this.f.a : this.f.h), 'm')}</div>`;
     mountKl();
     clearTimeout(this.gt);
     this.gt = setTimeout(
@@ -336,7 +337,7 @@ SCR.match = () => {
   const m = MV.m,
     f = m.f,
     k = kits(C(f.h), C(f.a));
-  return `<div style="position:absolute;inset:0;background:#0F2A2E"><canvas id="mv"></canvas><div class="sb sb-${(compTh(f.k) || { sb: 'square' }).sb} ${compTh(f.k) ? 'th' : ''}"><span class="k" style="background:${k[0].c}"></span><span class="n">${esc(C(f.h).ab)}</span><span class="s" id="sc"></span><span class="n">${esc(C(f.a).ab)}</span><span class="k" style="background:${k[1].c}"></span><span class="t" id="ck"></span></div><div class="mc"><button data-a="mvS" id="sp" aria-label="Скорость">${SET.spd}×</button><button data-a="mvC" aria-label="Камера">${IC.cam}</button><button data-a="mvP:tac" aria-label="Тактика и замены">${IC.tac}</button><button data-a="mvP:stat" aria-label="Пауза">${IC.pause}</button><button data-a="mvK" aria-label="До конца матча">${IC.skip}</button></div><div class="cm" id="cm"></div><div class="gl" id="gl"></div><div id="ov"></div></div>`;
+  return `<div style="position:absolute;inset:0;background:#0F2A2E"><canvas id="mv"></canvas>${TO.html(f, k)}<div class="mc"><button data-a="mvS" id="sp" aria-label="Скорость">${SET.spd}×</button><button data-a="mvC" aria-label="Камера">${IC.cam}</button><button data-a="mvP:tac" aria-label="Тактика и замены">${IC.tac}</button><button data-a="mvP:stat" aria-label="Пауза">${IC.pause}</button><button data-a="mvK" aria-label="До конца матча">${IC.skip}</button></div><div class="cm" id="cm"></div><div class="gl" id="gl"></div><div id="ov"></div></div>`;
 };
 SCR.match.after = () => MV.mount();
 ACT.play = () => {

@@ -5,7 +5,7 @@ from lib import *
 JS = r"""async () => {
   const E = [], w = t => new Promise(r => setTimeout(r, t)), R = document.documentElement; SET.hn = 0; SET.lvp = 0; G.cer = null;
   if (!R.classList.contains('cv') || R.dataset.th !== 'cv') E.push('новый вид не включён сам');
-  for (const k of Object.keys(CVC)) for (const f of [k, k + '-b']) { if (f === 'tac') continue; const i = new Image(); i.src = `img/cv/${f}.webp`; try { await i.decode(); if (i.naturalWidth < 1600) E.push('мелкая картинка ' + f); } catch (e) { E.push('нет картинки ' + f); } }
+  for (const k of [...Object.keys(CVC), 'vs']) for (const f of k === 'vs' ? ['vs'] : [k, k + '-b']) { if (f === 'tac' || f === 'dra') continue; const i = new Image(); i.src = `img/cv/${f}.webp`; try { await i.decode(); if (i.naturalWidth < 1600) E.push('мелкая картинка ' + f); } catch (e) { E.push('нет картинки ' + f); } }
   for (const k of Object.values(CVN)) { const i = new Image(); i.src = `img/af/${k}.webp`; try { await i.decode(); } catch (e) { E.push('нет снимка ' + k); } }
   const box = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.display !== 'none' && e.offsetParent !== null ? r : null; },
     hit = (a, b, q = 3) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > q && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > q,

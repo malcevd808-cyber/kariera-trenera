@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        t: [imena, cvet, zameny, hod, centr, glava, plan, temy, clicks, screens, draft, penalti, season, klub, muzey, telefon, media, deals, feed, preseason, taktika3, sborn, kabinet, faces, forma, oblik, gala, pole3, styk, scenes, trsb, standart, zhiv, mayka]
+        t: [imena, cvet, zameny, hod, centr, glava, plan, temy, clicks, screens, draft, penalti, tablo, season, klub, muzey, telefon, media, deals, feed, preseason, taktika3, sborn, kabinet, faces, forma, oblik, gala, pole3, styk, scenes, trsb, standart, zhiv, mayka]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
