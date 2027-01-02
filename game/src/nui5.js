@@ -35,7 +35,7 @@ uReg(
       r = (a, n, x, on) =>
         `<button class="u-rw ${on ? 'on pri' : ''} ${x ? 'big' : ''}" data-a="${a}"><b class="wd">${n}</b>${x ? `<small class="ell">${x}</small>` : ''}</button>`;
     U.tb = '';
-    return `<div class="ux mm u-mm ${SET.me ? 'me' : ''}" style="${uSty(s)}"><div class="u-bg">${UFAC}</div>${SET.me ? '<img class="u-me" alt="" src="img/me.webp" onerror="this.remove()">' : ''}<div class="u-mtr">${tro(menuTro(m))}</div><header class="u-hd"><span class="u-sp"></span><div class="mnow">${MUS.pill()}</div></header><div class="u-mnu"><h1 class="wd">Карьера<br>тренера</h1><p class="m">Сезон 2026/27</p>${uRows(
+    return `<div class="ux mm u-mm ${SET.me ? 'me' : ''}" style="${uSty(s)}"><div class="u-bg">${UFAC}</div>${SET.me ? '<img class="u-me" alt="" src="img/me.webp" onerror="this.remove()">' : ''}<div class="u-mtr">${tro(menuTro(m))}</div><header class="u-hd"><span class="u-sp"></span><div class="mnow">${MUS.pill()}</div></header><div class="u-mnu"><h1 class="wd">Карьера <br>тренера</h1><p class="m">Сезон 2026/27</p>${uRows(
       [
         m &&
           r(

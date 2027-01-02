@@ -1310,6 +1310,12 @@ export class Crew {
     AR.forEach((k, n) => {
       const f = this.f(k),
         m = this.flags[n];
+      // команда радуется прямо у бровки: боковой судья не бежит сквозь обнимающихся
+      if (f && f.me.visible && Math.max(...S.cheer) > 0.02) {
+        let q = 0;
+        for (const g of S.figs) if (g !== f && g.on && g.k < 100 && Math.hypot(g.x - f.x, g.z - f.z) < 3.2) q++;
+        if (q > 2) f.show(false);
+      }
       m.visible = !!f && f.me.visible;
       if (m.visible) S.grip(f, 14, m, 0.08);
     });

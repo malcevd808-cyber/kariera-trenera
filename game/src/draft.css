@@ -987,8 +987,22 @@ html:not(.tb) .df-cm span {
 html:not(.tb) .df-br {
   padding-top: 0;
 }
-html:not(.tb) .u-mm .u-rw {
-  min-height: 2.15rem;
-  padding-top: 0.2rem;
-  padding-bottom: 0.2rem;
+/* телефон: пять строк меню встают над нижними кнопками */
+html:not(.tb) .ux.u-mm .u-mnu h1 br {
+  display: none;
+}
+html:not(.tb) .ux.u-mm .u-mnu h1 {
+  font-size: 1.35rem;
+  white-space: nowrap;
+}
+html:not(.tb) .ux.u-mm .u-mnu .u-rw {
+  min-height: 0 !important;
+  height: auto !important;
+  padding-top: 0.78rem !important;
+  padding-bottom: 0.78rem !important;
+}
+html:not(.tb) .ux.u-mm .u-mnu .u-rw.on,
+html:not(.tb) .ux.u-mm .u-mnu .u-rw:first-child {
+  padding-top: 0.45rem !important;
+  padding-bottom: 0.45rem !important;
 }

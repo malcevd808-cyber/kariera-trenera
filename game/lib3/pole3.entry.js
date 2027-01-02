@@ -40,7 +40,7 @@ void main(){
  c*=mix(1.,.2+l1*1.85,k1*.95)*mix(1.,.58+l2*.98,k2*.7);
  c*=mix(vec3(1.),g1*2.2+.06,k1*.3);
  // короткая рябь стрижки: издали поле не выглядит пластиком
- {vec2 mp=vec2(p.x*.55,p.y*1.5);float m1=texture2D(tN,mp*.21).b,m2=texture2D(tN,p*.77).g;c*=1.+((m1-.5)*.42+(m2-.5)*.34)*clamp(1.35-D/120.,0.,1.)*(1.-k1*.6);}
+ {vec2 mp=vec2(p.x*.55,p.y*1.5);float m1=texture2D(tN,mp*.21).b;c*=1.+(m1-.5)*.55*clamp(1.35-D/120.,0.,1.)*(1.-k1*.6);}
  // разметка 12 см, углы и дуги считаются точно
  float a=max(fw.x,fw.y),ax=fw.x,ay=fw.y,L=0.,w=.06;
  float inX=step(q.x,52.56),inY=step(q.y,34.06);
